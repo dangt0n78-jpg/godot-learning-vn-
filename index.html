@@ -1,0 +1,110 @@
+<!DOCTYPE html>
+<html lang="vi">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Godot 2D Academy VN — Học Godot 4 &amp; GDScript Trực Quan</title>
+  <link rel="icon" type="image/png" href="assets/logo.png" />
+  <link rel="stylesheet" href="css/styles.css" />
+</head>
+<body>
+  <!-- Top Navigation Header (Inspired by GDQuest Learn GDScript) -->
+  <header class="topbar">
+    <div class="topbar-left">
+      <button id="brand-home-btn" class="brand" type="button" title="Về Khóa Học Hiện Tại">
+        <span class="brand-logo">
+          <img src="assets/logo.png" alt="Godot Logo" class="brand-logo-img" />
+        </span>
+        <span class="brand-text">
+          <strong>Godot 2D Academy VN</strong>
+          <small>Godot 4.x • Thực Hành Trực Quan</small>
+        </span>
+      </button>
+
+      <nav class="main-nav" aria-label="Điều hướng chính">
+        <button class="nav-tab active" data-view="lesson" type="button">
+          <svg class="ui-svg" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M4 19.5A2.5 2.5 0 0 1 6.5 17H20"/><path d="M6.5 2H20v20H6.5A2.5 2.5 0 0 1 4 19.5v-15A2.5 2.5 0 0 1 6.5 2z"/></svg>
+          Khóa Học &amp; Thực Hành
+        </button>
+        <button class="nav-tab" data-view="nodes" type="button">
+          <svg class="ui-svg" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><rect x="3" y="3" width="7" height="7" rx="1"/><rect x="14" y="3" width="7" height="7" rx="1"/><rect x="14" y="14" width="7" height="7" rx="1"/><path d="M10 6.5h4M6.5 10v7.5h7.5"/></svg>
+          Từ Điển Node 2D &amp; 3D
+        </button>
+        <button class="nav-tab" data-view="playground" type="button">
+          <svg class="ui-svg" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><polygon points="5 3 19 12 5 21 5 3"/></svg>
+          Phòng Thí Nghiệm
+        </button>
+        <button class="nav-tab" data-view="bugs" type="button">
+          <svg class="ui-svg" viewBox="0 0 24 24" width="15" height="15" fill="none" stroke="currentColor" stroke-width="2"><path d="M12 22s8-4 8-10V5l-8-3-8 3v7c0 6 8 10 8 10z"/></svg>
+          Cẩm Nang Né Lỗi
+        </button>
+      </nav>
+    </div>
+
+    <div class="topbar-right">
+      <div class="stat-pill" title="Tiến độ hoàn thành bài học">
+        <svg class="ui-svg" viewBox="0 0 24 24" width="14" height="14" fill="none" stroke="#3bf39f" stroke-width="2.6"><polyline points="20 6 9 17 4 12"/></svg>
+        <span id="lessons-progress-text">0 / 34 bài</span>
+      </div>
+      <button id="sound-toggle-btn" class="icon-btn" type="button" title="Bật / Tắt âm thanh hiệu ứng">
+        🔊
+      </button>
+    </div>
+  </header>
+
+  <!-- Active Context Banner -->
+  <div id="context-banner" class="context-banner">
+    <div class="context-mascot" aria-hidden="true">
+      <img src="assets/logo.png" alt="" width="28" height="28" />
+    </div>
+    <div class="context-info">
+      <div class="context-breadcrumb" id="context-breadcrumb">
+        Đang tải khóa học...
+      </div>
+      <div class="context-goal" id="context-goal">
+        <strong>Bạn đang học về cái gì:</strong> Khám phá từng phần kiến thức chuyên sâu trong Godot 4.
+      </div>
+    </div>
+    <div class="context-actions" id="context-actions"></div>
+  </div>
+
+  <!-- Main Workspace -->
+  <main class="main-container">
+    <!-- VIEW 1: COURSE OUTLINER & INTERACTIVE STUDIO -->
+    <section id="view-lesson" class="app-view active"></section>
+
+    <!-- VIEW 2: COMPLETE NODE2D & NODE3D ENCYCLOPEDIA -->
+    <section id="view-nodes" class="app-view"></section>
+
+    <!-- VIEW 3: FREE PLAYGROUND LAB -->
+    <section id="view-playground" class="app-view"></section>
+
+    <!-- VIEW 4: ZERO-BUG GUIDE & CHEATSHEET -->
+    <section id="view-bugs" class="app-view"></section>
+  </main>
+
+  <!-- Toast Notification -->
+  <div id="toast-container" class="toast-container" aria-live="polite"></div>
+
+  <!-- Core Engines -->
+  <script src="js/engine/sound.js"></script>
+  <script src="js/engine/gdscript_runner.js"></script>
+  <script src="js/engine/code_editor.js"></script>
+  <script src="js/engine/sim_shared.js"></script>
+  <script src="js/engine/simulators_part1.js"></script>
+  <script src="js/engine/simulators_part2.js"></script>
+  <script src="js/engine/simulators.js"></script>
+
+  <!-- Curriculum & Encyclopedia Data -->
+  <script src="js/data/courses.js"></script>
+  <script src="js/data/lessons_part1.js"></script>
+  <script src="js/data/lessons_part2.js"></script>
+  <script src="js/data/lessons_part3.js"></script>
+  <script src="js/data/nodes_2d.js"></script>
+  <script src="js/data/nodes_3d.js"></script>
+  <script src="js/data/bug_guide.js"></script>
+
+  <!-- Main Application Controller -->
+  <script src="js/app.js"></script>
+</body>
+</html>
