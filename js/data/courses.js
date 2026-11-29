@@ -1,5 +1,5 @@
 /* =========================================================
-   Curriculum Architecture: 8 Named 2D Courses, 16 Sub-Courses, 34 Lessons
+   Curriculum Architecture: 8 Named 2D Courses, 18 Sub-Courses, 34 Lessons
    Focused solely on 2D Game Development (3D remains in Node Dictionary)
    ========================================================= */
 (function (global) {

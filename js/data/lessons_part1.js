@@ -21,19 +21,43 @@
       ],
       sections: [
         {
-          heading: "Node là gạch lắp ghép, Scene là mô hình hoàn chỉnh",
-          bodyHtml: `<p>Mỗi Node trong Godot chỉ phụ trách một nhiệm vụ duy nhất: <code class="inline">Sprite2D</code> lo hiển thị ảnh, <code class="inline">Timer</code> lo đếm giờ, <code class="inline">AudioStreamPlayer2D</code> lo phát tiếng. Khi lưu nhóm Node này thành tệp <code class="inline">.tscn</code>, bạn tạo ra một <strong>Scene</strong> để thả vào bất kỳ màn chơi nào.</p>`
+          heading: "1. Tư duy Kiến trúc Node & Cây Cảnh (Scene Tree)",
+          bodyHtml: `<p>Khác với nhiều game engine khác, mọi thứ trong Godot đều được lắp ghép từ các <strong>Node</strong> (nút). Mỗi loại Node chỉ làm thật tốt <strong>một nhiệm vụ duy nhất</strong>:</p>
+          <ul>
+            <li><code class="inline">Sprite2D</code> chỉ lo hiển thị hình ảnh 2D lên màn hình.</li>
+            <li><code class="inline">CollisionShape2D</code> chỉ định nghĩa hình khối va chạm vật lý (vòng tròn, hình hộp, viên nhộng).</li>
+            <li><code class="inline">Timer</code> chỉ đếm ngược thời gian rồi phát tín hiệu khi hết giờ.</li>
+            <li><code class="inline">AudioStreamPlayer2D</code> chỉ phát âm thanh tại một vị trí trong không gian 2D.</li>
+          </ul>
+          <p>Các Node xếp chồng theo quan hệ <strong>Cha - Con</strong> tạo thành <strong>Scene Tree</strong> (Cây Cảnh). Khi Scene được nạp vào game, hàm <code class="inline">_ready()</code> của các <em>Node Con chạy trước</em>, rồi mới tới <code class="inline">_ready()</code> của <em>Node Cha</em> — nhờ vậy Node Cha luôn yên tâm rằng toàn bộ con của mình đã sẵn sàng!</p>`
         },
         {
-          heading: "Truy cập Node con an toàn với @onready",
-          bodyHtml: `<p>Ký hiệu <code class="inline">$TenNode</code> là viết tắt của <code class="inline">get_node("TenNode")</code>. Nếu khai báo biến ở đầu file, bắt buộc dùng <code class="inline">@onready</code> để chờ các Node con gắn vào Scene Tree xong rồi mới lấy tham chiếu.</p>`,
+          heading: "2. Đóng gói thành Scene (.tscn) để tái sử dụng",
+          bodyHtml: `<p>Một nhóm Node gắn kết với nhau (ví dụ <code class="inline">Player</code> + <code class="inline">BodySprite</code> + <code class="inline">HitboxShape</code>) khi lưu bằng <code class="inline">Ctrl + S</code> sẽ trở thành tệp <strong>Scene (<code class="inline">.tscn</code>)</strong>. Từ đó bạn có thể kéo thả (<strong>Instantiate Child Scene</strong>) tệp này tạo ra 10 hay 100 bản sao trong màn chơi chính.</p>
+          <p><strong>Quy ước đặt tên chuẩn Godot 4:</strong> Tên Node viết hoa chữ cái đầu từng từ theo kiểu <code class="inline">PascalCase</code> (ví dụ: <code class="inline">BodySprite</code>, <code class="inline">PlayerHurtbox</code>), còn tên tệp <code class="inline">.tscn</code> / <code class="inline">.gd</code> viết chữ thường nối bằng gạch dưới <code class="inline">snake_case</code> (ví dụ: <code class="inline">player.tscn</code>, <code class="inline">enemy_slime.gd</code>).</p>`
+        },
+        {
+          heading: "3. Truy cập Node con an toàn bằng @onready và $TenNode",
+          bodyHtml: `<p>Ký hiệu <code class="inline">$TenNode</code> thực chất là cách viết rút gọn của <code class="inline">get_node("TenNode")</code>. Nếu bạn cần lấy Node cháu nằm sâu hơn một bậc, chỉ cần nối bằng dấu gạch chéo như đường dẫn thư mục: <code class="inline">$WeaponPivot/SwordSprite</code>.</p>
+          <p><strong>Tại sao phải có <code class="inline">@onready</code>?</strong> Mọi biến khai báo ở cấp độ tệp (ngoài hàm) đều được khởi tạo <em>trước khi</em> các Node con gắn xong vào Scene Tree. Từ khóa <code class="inline">@onready</code> báo cho Godot trì hoãn việc chạy biểu thức <code class="inline">$BodySprite</code> cho tới ngay trước khoảnh khắc <code class="inline">_ready()</code> thực thi.</p>`,
           code: `extends Node2D
 
+# Sai: var body = $BodySprite  -> De gay loi null!
+# Dung: them @onready de cho cay Node con nap hoan tat
 @onready var body: Sprite2D = $BodySprite
+@onready var hitbox: CollisionShape2D = $HitboxShape
 
 func _ready() -> void:
 \tbody.visible = true
-\tprint("Player da san sang")`
+\tprint("Player va toan bo Node con da san sang!")`
+        },
+        {
+          heading: "4. Mẹo thao tác nhanh trong Godot Editor",
+          bodyHtml: `<ol>
+            <li>Bấm <strong>Ctrl + A</strong> để mở cửa sổ thêm Node con nhanh vào Node đang chọn.</li>
+            <li>Bấm <strong>Ctrl + Shift + A</strong> để chèn một Scene (<code class="inline">.tscn</code>) khác làm con trực tiếp (Instantiate).</li>
+            <li>Bật <strong>Scene Unique Name</strong> (chuột phải vào Node -> <em>Access as Unique Name</em>, hiện biểu tượng <code class="inline">%</code>) nếu muốn gọi <code class="inline">%HPBar</code> ổn định ngay cả khi bạn di chuyển UI đó vào sâu thêm vài cấp Container.</li>
+          </ol>`
         }
       ],
       commonBug: {
@@ -89,18 +113,37 @@ func _ready() -> void:
       ],
       sections: [
         {
-          heading: "Trục Y trong game 2D hướng xuống dưới",
-          bodyHtml: `<p>Gốc tọa độ <code class="inline">(0, 0)</code> nằm ở góc trên-trái màn hình. Tăng <code class="inline">Y</code> làm vật đi xuống, giảm <code class="inline">Y</code> (hoặc cộng số âm) mới đưa vật bay lên trời.</p>`
+          heading: "1. Hệ trục tọa độ 2D: Trục +Y hướng xuống dưới",
+          bodyHtml: `<p>Khác với đồ thị toán học trên giấy (trục Y hướng lên), thế giới đồ họa 2D và game engine đặt gốc tọa độ <code class="inline">(0, 0)</code> ở <strong>góc trên-bên trái</strong>:</p>
+          <ul>
+            <li>Tăng giá trị <code class="inline">X</code>: đối tượng đi sang <strong>phải</strong> (<code class="inline">Vector2.RIGHT = (1, 0)</code>).</li>
+            <li>Tăng giá trị <code class="inline">Y</code>: đối tượng đi <strong>xuống dưới</strong> (<code class="inline">Vector2.DOWN = (0, 1)</code>).</li>
+            <li>Muốn nhân vật <strong>nhảy lên trời</strong>, vận tốc <code class="inline">velocity.y</code> phải mang <strong>số âm</strong> (<code class="inline">Vector2.UP = (0, -1)</code>)!</li>
+          </ul>`
         },
         {
-          heading: "Local position vs global_position",
-          bodyHtml: `<p>Kéo Node Cha trong mô phỏng bên phải: khi Cha xoay hoặc tịnh tiến, <code class="inline">position</code> của Con so với Cha giữ nguyên không đổi, nhưng <code class="inline">global_position</code> trên thế giới thay đổi theo Cha.</p>`,
+          heading: "2. Xoay (Radian vs Degrees) & Phóng to/nhỏ (Scale)",
+          bodyHtml: `<p>Mọi thuộc tính góc <code class="inline">rotation</code> trong code GDScript đều dùng đơn vị <strong>Radian</strong> (1 vòng tròn = <code class="inline">TAU</code> ≈ 6.283 rad, 90 độ = <code class="inline">PI / 2</code>). Nếu muốn làm việc bằng độ (0–360) cho dễ hình dung, bạn có hai lựa chọn sạch sẽ:</p>
+          <ul>
+            <li>Dùng trực tiếp thuộc tính <code class="inline">rotation_degrees = 45.0</code>.</li>
+            <li>Hoặc đổi bằng hàm có sẵn <code class="inline">deg_to_rad(45.0)</code> và <code class="inline">rad_to_deg(angle)</code>.</li>
+          </ul>
+          <p><strong>Lưu ý Scale:</strong> Thuộc tính <code class="inline">scale</code> mặc định là <code class="inline">Vector2(1, 1)</code>. Tránh đặt <code class="inline">scale</code> âm lên các Node vật lý như <code class="inline">CharacterBody2D</code> — muốn lật hình nhân vật trái/phải hãy dùng <code class="inline">$Sprite2D.flip_h = true</code>.</p>`
+        },
+        {
+          heading: "3. Local position vs Global global_position (Kế thừa Cha-Con)",
+          bodyHtml: `<p>Khi Node Con (như <code class="inline">Turret</code> hoặc đầu nòng súng <code class="inline">Muzzle</code>) nằm dưới Node Cha (<code class="inline">Tank</code>), thuộc tính <code class="inline">position</code> và <code class="inline">rotation</code> là <strong>tọa độ cục bộ (Local)</strong> tính theo hệ quy chiếu của Cha.</p>
+          <p>Nếu tháp pháo quay 45 độ, đầu nòng <code class="inline">Muzzle</code> vẫn có <code class="inline">position = Vector2(40, 0)</code> không đổi, nhưng vị trí thực sự trên bản đồ thế giới (<code class="inline">global_position</code> và <code class="inline">global_rotation</code>) đã xoay theo! Khi sinh viên đạn ra bản đồ chính, bạn <strong>luôn phải lấy <code class="inline">$Turret/Muzzle.global_position</code></strong>.</p>`,
           code: `extends Node2D
 
 func _ready() -> void:
-\tposition = Vector2(150, 80)
-\trotation_degrees = 45.0 # Hoac rotation = deg_to_rad(45.0)
-\tscale = Vector2(1.5, 1.5)`
+\tposition = Vector2(200, 150)          # Toa do so voi Node Cha
+\trotation_degrees = 45.0               # Xoay 45 do (tuong duong deg_to_rad(45))
+\tscale = Vector2(1.5, 1.5)             # Phong to 1.5 lan
+
+func get_muzzle_world_pos() -> Vector2:
+\t# Lay vi tri thuc te tren ban do de sinh vien dan dung dau nong
+\treturn $Turret/Muzzle.global_position`
         }
       ],
       commonBug: {
@@ -154,13 +197,33 @@ func _ready() -> void:
       ],
       sections: [
         {
-          heading: "Static Typing & @export trong Godot 4",
-          bodyHtml: `<p>Thử sửa trực tiếp tên, tốc độ, máu và màu trong bảng <strong>Inspector</strong> ở mô phỏng bên phải! Định kiểu rõ ràng giúp Godot gợi ý hàm nhanh hơn và bắt lỗi sai kiểu ngay khi gõ.</p>`,
+          heading: "1. Biến (var), Hằng số (const) & Kiểu dữ liệu cơ bản",
+          bodyHtml: `<p>GDScript 4 cung cấp 4 kiểu dữ liệu nền tảng xuất hiện trong mọi script 2D: <code class="inline">int</code> (số nguyên), <code class="inline">float</code> (số thập phân), <code class="inline">String</code> (chuỗi chữ), <code class="inline">bool</code> (<code class="inline">true</code>/<code class="inline">false</code>), cùng với kiểu hình học cực quan trọng là <code class="inline">Vector2(x, y)</code>.</p>
+          <p>Những thông số cố định suốt ván chơi như trọng lực chuẩn hoặc máu tối đa nên khai báo bằng từ khóa <code class="inline">const</code> và viết HOA toàn bộ (ví dụ: <code class="inline">const GRAVITY: float = 980.0</code>) để tránh vô tình sửa nhầm trong code.</p>`
+        },
+        {
+          heading: "2. Tại sao nên dùng Static Typing (: int / :=) trong Godot 4?",
+          bodyHtml: `<p>Bạn có thể viết lỏng <code class="inline">var hp = 100</code>, nhưng viết rõ kiểu <code class="inline">var hp: int = 100</code> (hoặc để trình biên dịch tự suy luận bằng toán tử <code class="inline">:=</code>) mang lại 3 lợi ích lớn:</p>
+          <ul>
+            <li><strong>Bắt lỗi ngay khi gõ:</strong> Nếu gán nhầm chữ <code class="inline">"100"</code> vào biến <code class="inline">int</code>, Godot Editor báo đỏ ngay lập tức thay vì đợi lúc chơi tới đoạn đó mới crash.</li>
+            <li><strong>Tự động gợi ý thông minh:</strong> Khi gõ <code class="inline">dir.</code>, Editor hiện ngay <code class="inline">normalized()</code>, <code class="inline">length()</code>, <code class="inline">angle()</code> vì đã biết chắc <code class="inline">dir</code> là <code class="inline">Vector2</code>.</li>
+            <li><strong>Chạy nhanh hơn:</strong> GDScript 4 tối ưu hóa rất mạnh cho biến và hàm khai báo rõ kiểu trả về (<code class="inline">-&gt; void</code>, <code class="inline">-&gt; int</code>).</li>
+          </ul>`
+        },
+        {
+          heading: "3. Đưa biến lên Inspector bằng @export để thiết kế màn chơi nhanh",
+          bodyHtml: `<p>Thêm chú thích <code class="inline">@export</code> trước <code class="inline">var</code> sẽ đưa biến đó ra bảng <strong>Inspector</strong> bên phải Godot Editor. Game Designer (hoặc chính bạn) có thể tinh chỉnh tốc độ chạy, lực nhảy, màu sắc cho từng quái vật mà <strong>không cần chạm vào một dòng code nào</strong>! Các bản sao khác nhau của cùng một Scene có thể giữ thông số riêng ngay trên bản đồ.</p>`,
           code: `extends Node2D
 
 const MAX_HP: int = 200
+
+@export_group("Chi so nhan vat")
 @export var hero_name: String = "Gobot"
-@export var speed: float = 160.0
+@export_range(50.0, 600.0, 10.0) var speed: float = 160.0
+@export var team_color: Color = Color(0.25, 0.72, 1.0)
+
+# Toan tu ':=' tu suy luan kieu Vector2 tu gia tri ben phai
+var start_offset := Vector2(0, -16)
 var current_hp: int = 100`
         }
       ],
@@ -215,14 +278,34 @@ var current_hp: int = 100`
       ],
       sections: [
         {
-          heading: "So sánh trực tiếp trên đường đua 60 FPS vs 144 FPS",
-          bodyHtml: `<p>Quan sát 4 làn đua bên phải: 2 xe trên quên nhân <code class="inline">delta</code> nên xe 144 FPS lao đi mất hút; 2 xe dưới nhân <code class="inline">speed * delta</code> nên luôn chạy cùng một tốc độ thực tế!</p>`,
+          heading: "1. Vòng lặp Game Real-Time & Toán học đằng sau delta",
+          bodyHtml: `<p>Game hoạt động giống như một cuốn sách lật tranh liên tục nhiều lần mỗi giây (Frame Per Second — <strong>FPS</strong>). Mỗi khung hình, Godot gọi hàm cập nhật và truyền vào biến <code class="inline">delta</code>: đây chính là <strong>khoảng thời gian (tính bằng giây)</strong> trôi qua kể từ khung hình trước đó.</p>
+          <ul>
+            <li>Trên màn hình 60 FPS: <code class="inline">delta</code> ≈ <code class="inline">1 / 60 = 0.0167</code> giây.</li>
+            <li>Trên màn hình gaming 144 FPS: <code class="inline">delta</code> ≈ <code class="inline">1 / 144 = 0.0069</code> giây.</li>
+          </ul>
+          <p>Nếu bạn cộng trực tiếp <code class="inline">position.x += 3</code> không nhân <code class="inline">delta</code>, máy 144 FPS sẽ đẩy nhân vật đi nhanh gấp 2.4 lần máy 60 FPS! Khi viết <code class="inline">position.x += speed * delta</code>, trong đúng 1 giây mọi máy đều cộng đủ 60 × (speed/60) = 144 × (speed/144) = <strong>chính xác <code class="inline">speed</code> pixel/giây</strong>.</p>`
+        },
+        {
+          heading: "2. Phân biệt chuẩn xác _process(delta) vs _physics_process(delta)",
+          bodyHtml: `<p>Godot tách vòng lặp thành hai hàm riêng biệt với mục đích rất rõ ràng:</p>
+          <ul>
+            <li><code class="inline">_process(delta)</code>: Chạy đồng bộ với tốc độ vẽ màn hình (nhịp <code class="inline">delta</code> thay đổi liên tục theo tải GPU). Rất hợp cho hiệu ứng thị giác, nhấp nháy đèn, xoay đồng hồ UI, cập nhật shader.</li>
+            <li><code class="inline">_physics_process(delta)</code>: Chạy theo nhịp tim vật lý cố định (mặc định <strong>60 tick/giây</strong>, <code class="inline">delta = 0.01667s</code> bất kể màn hình 60Hz hay 240Hz). Mọi logic di chuyển <code class="inline">CharacterBody2D</code>, gọi <code class="inline">move_and_slide()</code>, kiểm tra va chạm, bắn tia <code class="inline">RayCast2D</code> <strong>luôn phải đặt ở đây</strong> để không bao giờ bị xuyên tường!</li>
+          </ul>`,
           code: `extends Node2D
 
-var speed: float = 150.0
+@export var speed: float = 150.0
+var elapsed_time: float = 0.0
 
 func _process(delta: float) -> void:
+\t# Hieu ung hinh anh chay muot theo FPS man hinh
+\telapsed_time += delta
 \tposition.x += speed * delta`
+        },
+        {
+          heading: "3. Tối ưu CPU bằng set_process(false)",
+          bodyHtml: `<p>Nếu bạn có 200 vật phẩm trang trí đang nằm yên chờ người chơi tới gần mới lắc lư, đừng để 200 hàm <code class="inline">_process()</code> chạy không công mỗi frame! Bạn có thể gọi <code class="inline">set_process(false)</code> trong <code class="inline">_ready()</code> và chỉ bật lại <code class="inline">set_process(true)</code> khi Camera/Player tiến vào tầm kích hoạt.</p>`
         }
       ],
       commonBug: {
@@ -276,16 +359,41 @@ func _process(delta: float) -> void:
       ],
       sections: [
         {
-          heading: "Túi đồ bằng Array & Chỉ số bằng Dictionary",
-          bodyHtml: `<p>Thao tác thử với Túi đồ (Array) và Bảng chỉ số (Dictionary) ở mô phỏng bên phải. Luôn kiểm tra <code class="inline">dict.has(key)</code> hoặc dùng <code class="inline">dict.get(key, 0)</code> để không bị lỗi thiếu khóa.</p>`,
+          heading: "1. Rẽ nhánh thông minh với if/elif và match",
+          bodyHtml: `<p>Ngoài cấu trúc điều kiện quen thuộc <code class="inline">if / elif / else</code> (kết hợp toán tử logic chữ tiếng Anh <code class="inline">and</code>, <code class="inline">or</code>, <code class="inline">not</code> cho dễ đọc), GDScript 4 sở hữu câu lệnh <code class="inline">match</code> gọn gàng hơn hẳn <code class="inline">switch-case</code> ở C/Java và <strong>không cần viết <code class="inline">break</code></strong> giữa các nhánh!</p>`
+        },
+        {
+          heading: "2. Vòng lặp for, range() & từ khóa continue / break",
+          bodyHtml: `<p>Trong GDScript, bạn có thể lặp theo số đếm với <code class="inline">for i in 5:</code> (chạy từ 0 đến 4) hoặc <code class="inline">for i in range(1, 10, 2):</code>, hoặc lặp trực tiếp qua từng phần tử của mảng: <code class="inline">for item in bag:</code>.</p>
+          <ul>
+            <li><code class="inline">continue</code>: Bỏ qua phần code còn lại của lượt hiện tại để nhảy sang phần tử kế tiếp (rất hữu ích để lọc bỏ giá trị rỗng hoặc bằng 0).</li>
+            <li><code class="inline">break</code>: Thoát ngay lập tức ra khỏi vòng lặp (thường dùng khi đã tìm thấy vật phẩm mong muốn).</li>
+          </ul>`
+        },
+        {
+          heading: "3. Danh sách dữ liệu bằng Array & Từ điển chỉ số bằng Dictionary",
+          bodyHtml: `<p><code class="inline">Array</code> lưu danh sách có thứ tự (đánh chỉ số bắt đầu từ <code class="inline">0</code>; chỉ số âm <code class="inline">-1</code> lấy phần tử cuối cùng). Bạn nên dùng Typed Array như <code class="inline">Array[String]</code> để đảm bảo an toàn kiểu.</p>
+          <p><code class="inline">Dictionary</code> lưu dữ liệu theo cặp <strong>Khóa : Giá trị</strong> (Key-Value) rất thích hợp làm bảng chỉ số nhân vật hoặc file Save JSON. Hãy luôn ưu tiên <code class="inline">stats.get("mana", 0)</code> thay vì viết thẳng <code class="inline">stats["mana"]</code> nếu không chắc khóa đó đã tồn tại hay chưa.</p>`,
           code: `var bag: Array[String] = ["Kiem go", "Binh mau"]
 var stats: Dictionary = {"hp": 100, "atk": 20}
 
+func check_state(state_name: String) -> void:
+\tmatch state_name:
+\t\t"IDLE":
+\t\t\tprint("Dang dung yen")
+\t\t"RUN", "DASH":
+\t\t\tprint("Dang di chuyen toc do cao")
+\t\t_:
+\t\t\tprint("Trang thai mac dinh")
+
 func calc_total(nums: Array) -> int:
-\tvar sum = 0
+\tvar sum := 0
 \tfor n in nums:
+\t\tif n <= 0:
+\t\t\tcontinue
 \t\tsum += n
-\treturn sum`
+\tvar mana: int = stats.get("mana", 0) # An toan khong bao gio crash
+\treturn sum + mana`
         }
       ],
       commonBug: {
@@ -341,27 +449,45 @@ func calc_total(nums: Array) -> int:
       ],
       sections: [
         {
-          heading: "Đầy đủ quy trình 3 bước cho Custom Signal",
-          bodyHtml: `<p>Nhiều người mới chỉ học <code class="inline">emit()</code> mà quên phần quan trọng thứ hai: <strong>nối dây <code class="inline">.connect()</code> bằng code</strong>! Nếu không kết nối, phát tín hiệu đi sẽ không có ai nghe.</p>`,
+          heading: "1. Kiến trúc 'Call Down, Signal Up' trong Godot",
+          bodyHtml: `<p>Quy tắc vàng giúp dự án game lớn không biến thành đống dây rối: <strong>Node Cha gọi thẳng hàm xuống Node Con (Call Down), còn Node Con phát Signal ngược lên cho ai muốn nghe (Signal Up)</strong>.</p>
+          <p>Ví dụ: <code class="inline">Player</code> không cần biết trong màn chơi có <code class="inline">HUD</code> hay <code class="inline">AudioManager</code> hay không. Khi mất máu, <code class="inline">Player</code> chỉ phát tín hiệu <code class="inline">health_changed(new_hp)</code> ra ngoài — nhờ thế bạn có thể bấm <strong>F6</strong> chạy thử riêng Scene <code class="inline">player.tscn</code> mà không hề gặp lỗi thiếu HUD!</p>`
+        },
+        {
+          heading: "2. Quy trình 3 bước đầy đủ cho Custom Signal trong Godot 4",
+          bodyHtml: `<ol>
+            <li><strong>Bước 1 — Khai báo:</strong> Dùng từ khóa <code class="inline">signal health_changed(new_hp: int)</code> ở đầu script.</li>
+            <li><strong>Bước 2 — Kết nối (.connect):</strong> Trong <code class="inline">_ready()</code> của Node quản lý (hoặc của chính Node đó), nối tín hiệu vào hàm xử lý bằng <code class="inline">health_changed.connect(_on_health_changed)</code>. Trong Godot 4, có thể đính kèm thêm tham số cố định bằng <code class="inline">.bind(extra_arg)</code>!</li>
+            <li><strong>Bước 3 — Phát tín hiệu (.emit):</strong> Khi sự kiện xảy ra, gọi <code class="inline">health_changed.emit(hp)</code>.</li>
+          </ol>`,
           code: `extends Node2D
 
+# Buoc 1: Khai bao Custom Signal kem tham so ro rang
 signal health_changed(new_hp: int)
 
 var hp: int = 100
 var hud_hp: int = 100
 
 func _ready() -> void:
-\t# Buoc 2: Ket noi signal voi ham xu ly (connect)
+\t# Buoc 2: Ket noi signal bang code GDScript 4
 \thealth_changed.connect(_on_health_changed)
 \ttake_damage(25)
 
 func take_damage(amount: int) -> void:
 \thp = max(0, hp - amount)
-\t# Buoc 3: Phat tin hieu kem du lieu
+\t# Buoc 3: Phat tin hieu len cho moi Node dang lang nghe
 \thealth_changed.emit(hp)
 
 func _on_health_changed(new_hp: int) -> void:
 \thud_hp = new_hp`
+        },
+        {
+          heading: "3. Quản lý hàng loạt đối tượng bằng Node Groups",
+          bodyHtml: `<p>Ngoài Signal, Godot còn có hệ thống <strong>Groups</strong> (như gắn nhãn phân loại: <code class="inline">"enemies"</code>, <code class="inline">"player_attack"</code>, <code class="inline">"saveable"</code>) trong tab <em>Node -> Groups</em> của Editor hoặc qua code:</p>
+          <ul>
+            <li><code class="inline">add_to_group("enemies")</code> & <code class="inline">node.is_in_group("enemies")</code> để nhận diện nhanh khi va chạm.</li>
+            <li><code class="inline">get_tree().call_group("enemies", "freeze_all")</code> để ra lệnh đồng loạt cho mọi quái vật cùng lúc mà không cần tự giữ mảng tham chiếu.</li>
+          </ul>`
         }
       ],
       commonBug: {
@@ -418,16 +544,33 @@ func _on_health_changed(new_hp: int) -> void:
       ],
       sections: [
         {
-          heading: "Tại sao phải dùng Input.get_vector()?",
-          bodyHtml: `<p><code class="inline">Input.get_vector("left", "right", "up", "down")</code> tự động chuẩn hóa độ dài về tối đa <code class="inline">1.0</code> và hỗ trợ sẵn cả cần gạt tay cầm Analog!</p>`,
+          heading: "1. Cấu hình CharacterBody2D chuẩn cho game Top-Down",
+          bodyHtml: `<p>Khi tạo nhân vật di chuyển 8 hướng nhìn từ trên xuống (như Zelda, Hades, Vampire Survivors), hãy kiểm tra ngay hai thiết lập trong Godot Editor để nhân vật không bị vướng khựng:</p>
+          <ul>
+            <li>Trong <strong>Inspector của CharacterBody2D</strong>: đổi thuộc tính <code class="inline">Motion Mode</code> từ <em>Grounded</em> sang <strong>Floating</strong> (giúp mọi mặt va chạm đều cho trượt ngang tự nhiên mà không phân biệt sàn hay tường).</li>
+            <li>Trong <code class="inline">CollisionShape2D</code> ở chân nhân vật: ưu tiên dùng <strong>CircleShape2D</strong> hoặc <strong>CapsuleShape2D</strong> thay vì hình vuông. Hình vuông dễ kẹt góc 90 độ khi đi sượt qua mép cột TileMap!</li>
+          </ul>`
+        },
+        {
+          heading: "2. Input Map & Sức mạnh của Input.get_vector()",
+          bodyHtml: `<p>Trước tiên vào <em>Project -> Project Settings -> Input Map</em>, khai báo 4 hành động <code class="inline">move_left</code>, <code class="inline">move_right</code>, <code class="inline">move_up</code>, <code class="inline">move_down</code> (gắn cả WASD lẫn phím mũi tên/D-pad).</p>
+          <p>Nếu người mới cộng X/Y thủ công khi giữ đồng thời Phải + Xuống, vector thu được là <code class="inline">(1, 1)</code> có độ dài bằng <code class="inline">1.414</code> — khiến nhân vật <strong>chạy chéo nhanh hơn 41%</strong> so với đi thẳng! Hàm <code class="inline">Input.get_vector()</code> của Godot 4 tự động tính cả 4 hướng, chuẩn hóa độ dài về tối đa <code class="inline">1.0</code> và xử lý sẵn vùng chết (deadzone) cho cần analog tay cầm.</p>`
+        },
+        {
+          heading: "3. Tăng tốc & Phanh mượt bằng velocity.move_toward()",
+          bodyHtml: `<p>Thay vì gán cứng <code class="inline">velocity = dir * speed</code> làm nhân vật giật cục tức thì, hãy để <code class="inline">velocity</code> tiến dần về mục tiêu thông qua hàm <code class="inline">move_toward(dich, buoc_nhay)</code>. Cuối cùng gọi <code class="inline">move_and_slide()</code> rỗng tham số (chuẩn Godot 4) bên trong <code class="inline">_physics_process(delta)</code>.</p>`,
           code: `extends CharacterBody2D
 
 @export var speed: float = 220.0
 @export var accel: float = 1200.0
+@export var friction: float = 1400.0
 
 func _physics_process(delta: float) -> void:
 \tvar dir: Vector2 = Input.get_vector("move_left", "move_right", "move_up", "move_down")
-\tvelocity = velocity.move_toward(dir * speed, accel * delta)
+\tif dir != Vector2.ZERO:
+\t\tvelocity = velocity.move_toward(dir * speed, accel * delta)
+\telse:
+\t\tvelocity = velocity.move_toward(Vector2.ZERO, friction * delta)
 \tmove_and_slide()`
         }
       ],
@@ -484,17 +627,42 @@ func _physics_process(delta: float) -> void:
       ],
       sections: [
         {
-          heading: "Công thức Nhảy mượt có Coyote Time",
-          bodyHtml: `<p>Chơi thử trong màn mô phỏng bên phải: thử bước ra khỏi mép bệ xanh rồi mới bấm Space trong 0.14 giây để cảm nhận Coyote Time!</p>`,
-          code: `if is_on_floor():
-\tcoyote_timer = 0.14
-else:
-\tcoyote_timer -= delta
-\tvelocity.y += gravity * delta
+          heading: "1. Thiết lập Grounded Platformer & Trọng lực kép",
+          bodyHtml: `<p>Với game đi cảnh Platformer (Celeste, Mario, Hollow Knight), giữ nguyên <code class="inline">Motion Mode = Grounded</code> trên <code class="inline">CharacterBody2D</code> để Godot nhận diện tự động <code class="inline">is_on_floor()</code>, <code class="inline">is_on_wall()</code> và <code class="inline">is_on_ceiling()</code>.</p>
+          <p><strong>Mẹo tạo lực nhảy đầm tay:</strong> Cho trọng lực lúc đang rơi xuống (<code class="inline">velocity.y &gt; 0</code>) mạnh hơn một chút (~1.3 lần) so với lúc đang bay lên, giúp nhân vật không bị cảm giác "lơ lửng như trên mặt trăng".</p>`
+        },
+        {
+          heading: "2. Nhảy biến thiên (Variable Jump Height)",
+          bodyHtml: `<p>Nếu người chơi chỉ nhấp nhẹ nút Space, nhân vật nên nhảy thấp; nếu giữ chặt nút Space, nhân vật mới nhảy hết tầm cao. Cách làm cực kỳ đơn giản: ngay tại khung hình người chơi thả nút nhảy khi nhân vật vẫn đang bay lên (<code class="inline">Input.is_action_just_released("jump") and velocity.y &lt; 0</code>), hãy cắt giảm một nửa <code class="inline">velocity.y *= 0.5</code>!</p>`
+        },
+        {
+          heading: "3. Coyote Time & Jump Buffer — Bí quyết điều khiển phản hồi tức thì",
+          bodyHtml: `<p>Hai kỹ thuật "lừa cảm giác" mà mọi game Platformer hay đều áp dụng bằng bộ đếm thời gian nhỏ tính bằng giây:</p>
+          <ul>
+            <li><strong>Coyote Time (~0.12s–0.14s):</strong> Khi vừa chạy trượt ra khỏi mép vực được 0.1 giây, dù <code class="inline">is_on_floor()</code> đã thành <code class="inline">false</code>, bộ đếm <code class="inline">coyote_timer</code> vẫn còn dương nên bấm Nhảy vẫn ăn! Phải nhớ <strong>đặt ngay <code class="inline">coyote_timer = 0.0</code> sau khi nhảy</strong> để tránh nhảy đúp trên không.</li>
+            <li><strong>Jump Buffer (~0.12s):</strong> Khi nhân vật sắp chạm đất mà người chơi bấm Space sớm 2-3 khung hình, ta lưu ý định đó vào <code class="inline">jump_buffer_timer</code>; ngay khoảnh khắc chân vừa chạm sàn, nhân vật lập tức bật nhảy lên luôn!</li>
+          </ul>`,
+          code: `var coyote_timer: float = 0.0
+var jump_buffer: float = 0.0
 
-if Input.is_action_just_pressed("jump") and coyote_timer > 0.0:
-\tvelocity.y = JUMP_VELOCITY
-\tcoyote_timer = 0.0`
+func _physics_process(delta: float) -> void:
+\tif is_on_floor():
+\t\tcoyote_timer = 0.14
+\telse:
+\t\tcoyote_timer -= delta
+\t\tvelocity.y += gravity * delta
+
+\tif Input.is_action_just_pressed("jump"):
+\t\tjump_buffer = 0.12
+\telse:
+\t\tjump_buffer -= delta
+
+\tif jump_buffer > 0.0 and coyote_timer > 0.0:
+\t\tvelocity.y = JUMP_VELOCITY
+\t\tcoyote_timer = 0.0
+\t\tjump_buffer = 0.0
+
+\tmove_and_slide()`
         }
       ],
       commonBug: {
@@ -552,21 +720,35 @@ if Input.is_action_just_pressed("jump") and coyote_timer > 0.0:
       ],
       sections: [
         {
-          heading: "So sánh thực tế cả 4 loại PhysicsBody2D qua Code",
-          bodyHtml: `<p>Mỗi loại Body sinh ra cho một nhiệm vụ riêng và có API riêng trong GDScript:</p>`,
-          code: `# 1. StaticBody2D: Tuong/San bat dong (co the tao bang chuyen!)
+          heading: "1. Bảng phân vai 4 loại PhysicsBody2D trong Godot 4",
+          bodyHtml: `<p>Chọn đúng loại Body ngay từ đầu giúp bạn tiết kiệm hàng giờ sửa lỗi va chạm kỳ quặc:</p>
+          <ul>
+            <li><code class="inline">StaticBody2D</code>: Tường gạch, mặt đất bất động. Có thể đặt <code class="inline">constant_linear_velocity</code> để biến mặt sàn thành băng chuyền kéo vật khác trôi theo!</li>
+            <li><code class="inline">AnimatableBody2D</code>: Sàn bay di chuyển, thang máy, cửa trượt. Nhờ bật <code class="inline">sync_to_physics = true</code>, nó tự tính vận tốc bề mặt để kéo Player đứng trên nó đi cùng mà không bị trượt chân.</li>
+            <li><code class="inline">RigidBody2D</code>: Thùng gỗ, quả bóng, tảng đá lăn tự do dưới tác động của trọng lực, khối lượng (<code class="inline">mass</code>) và ma sát thực tế.</li>
+            <li><code class="inline">CharacterBody2D</code>: Nhân vật hoặc AI tự chủ, di chuyển mượt qua hệ thống <code class="inline">velocity</code> + <code class="inline">move_and_slide()</code> do code bạn hoàn toàn kiểm soát.</li>
+          </ul>`
+        },
+        {
+          heading: "2. Cách tương tác đúng với RigidBody2D (Không ép position!)",
+          bodyHtml: `<p>Vì <code class="inline">RigidBody2D</code> thuộc quyền quản lý toàn phần của Physics Server, bạn tuyệt đối không sửa trực tiếp <code class="inline">position</code> mỗi frame. Muốn đẩy hoặc ném thùng gỗ, hãy truyền lực qua <code class="inline">apply_central_impulse(Vector2)</code> (cú hích tức thời một lần) hoặc <code class="inline">apply_force(Vector2)</code> (lực đẩy liên tục như gió thổi).</p>`,
+          code: `# 1. StaticBody2D: Lam bang chuyen keo Player sang phai
 $Conveyor.constant_linear_velocity = Vector2(90, 0)
 
-# 2. AnimatableBody2D: San di chuyen day duoc Player theo
+# 2. AnimatableBody2D: Thang may dong bo vat ly chinh xac
 $MovingLift.sync_to_physics = true
 $MovingLift.position.x += 60 * delta
 
-# 3. RigidBody2D: Dung xung luc/luc day (KHONG gan position truc tiep!)
+# 3. RigidBody2D: Day bang xung luc, chinh do nay qua PhysicsMaterial
 $WoodCrate.apply_central_impulse(Vector2(200, -300))
 
-# 4. CharacterBody2D: Nhan vat dieu khien bang velocity + move_and_slide()
+# 4. CharacterBody2D: Chuyen dong qua velocity va move_and_slide()
 velocity = Vector2(120, 0)
 move_and_slide()`
+        },
+        {
+          heading: "3. Kết nối vật thể bằng Joint2D (Bản lề, Lò xo)",
+          bodyHtml: `<p>Để ghép nhiều vật thể vật lý thành cầu treo đung đưa, con lắc hoặc xe có nhún giảm xóc, hãy đặt Node <code class="inline">PinJoint2D</code> hoặc <code class="inline">DampedSpringJoint2D</code> vào cảnh rồi chọn đường dẫn tới 2 vật thể cần nối ở mục <code class="inline">Node A</code> và <code class="inline">Node B</code> trong Inspector.</p>`
         }
       ],
       commonBug: {
@@ -622,22 +804,29 @@ move_and_slide()`
       ],
       sections: [
         {
-          heading: "Quy trình chuẩn chỉnh Collision trong Godot Editor",
-          bodyHtml: `<p>Trong dự án thật, 95% việc lọc va chạm được <strong>bấm chọn trực tiếp trong Editor</strong> chứ không viết code thủ công:</p>
-          <ol>
-            <li>Vào <strong>Project -> Project Settings -> Layer Names -> 2D Physics</strong>, đặt tên rõ ràng cho Layer 1 (Player), Layer 2 (Enemy), Layer 3 (Wall), Layer 4 (Coin).</li>
-            <li>Chọn Node trong Scene Tree -> nhìn sang <strong>Inspector -> Collision</strong>.</li>
-            <li><strong>Layer</strong> = "Tôi thuộc nhóm nào?". <strong>Mask</strong> = "Tôi muốn va chạm / quét những nhóm nào?".</li>
-          </ol>
-          <p>Thử tích các ô Layer/Mask trong bảng Inspector mô phỏng bên phải để xem kết quả ngay lập tức!</p>`
+          heading: "1. Hiểu đúng 100% hai khái niệm Layer và Mask",
+          bodyHtml: `<p>Gần như mọi người mới học Godot đều từng nhầm lẫn hai ô này. Hãy ghi nhớ câu thần chú ngắn gọn:</p>
+          <ul>
+            <li><strong>Collision Layer ("Tôi là ai / Tôi đứng ở tầng nào?"):</strong> Xác định danh tính vật lý của chính Node hiện tại để Node khác nhìn thấy.</li>
+            <li><strong>Collision Mask ("Tôi muốn quét / va chạm vào ai?"):</strong> Danh sách các Layer mà Node này sẽ tương tác cùng.</li>
+          </ul>
+          <p><strong>Ví dụ thực tế:</strong> Đạn của Player có <code class="inline">Layer = PlayerBullet</code> và <code class="inline">Mask = Enemy, Wall</code> (<em>tắt Player</em>). Lúc này Player cũng không cần tích Mask PlayerBullet, nên viên đạn bay xuyên qua người bắn an toàn và chỉ nổ khi chạm Quái hoặc Tường!</p>`
         },
         {
-          heading: "Khi nào mới cần chỉnh Mask bằng GDScript?",
-          bodyHtml: `<p>Chỉ dùng code khi vật thể đổi trạng thái đột ngột (ví dụ: nhân vật lướt Dash xuyên qua kẻ địch trong 0.2 giây rồi bật lại va chạm):</p>`,
-          code: `# Tat tam thoi Mask 2 (Enemy) khi Dash xuyen qua quai
-$CollisionBody.set_collision_mask_value(2, false)
-await get_tree().create_timer(0.2).timeout
-$CollisionBody.set_collision_mask_value(2, true)`
+          heading: "2. Quy trình chuẩn cấu hình trong Godot Editor (95% trường hợp)",
+          bodyHtml: `<ol>
+            <li>Mở <strong>Project -> Project Settings -> Layer Names -> 2D Physics</strong>, đặt tên rõ ràng cho từng ô số: Layer 1 = <code class="inline">World</code>, Layer 2 = <code class="inline">Player</code>, Layer 3 = <code class="inline">Enemy</code>, Layer 4 = <code class="inline">PlayerAttack</code>, Layer 5 = <code class="inline">Pickup</code>.</li>
+            <li>Chọn từng Scene -> mở nhóm <strong>Collision</strong> trong Inspector -> bấm bật/tắt đúng các ô vuông có sẵn tên chú thích (rê chuột lên từng ô vuông sẽ hiện tên Layer bạn vừa đặt!).</li>
+          </ol>`
+        },
+        {
+          heading: "3. Khi nào mới cần thay đổi Layer / Mask bằng GDScript?",
+          bodyHtml: `<p>Chỉ chỉnh bằng code khi nhân vật thay đổi trạng thái nhất thời giữa lúc chơi — ví dụ kỹ năng <strong>Lướt (Dash)</strong> cho phép đi xuyên qua quái vật trong 0.2 giây, hoặc hiệu ứng nhảy xuống xuyên sàn một chiều:</p>`,
+          code: `# Tat tam thoi Mask 3 (Enemy) khi thuc hien cu luot xuyen quai
+func dash_through_enemies() -> void:
+\tset_collision_mask_value(3, false)
+\tawait get_tree().create_timer(0.2).timeout
+\tset_collision_mask_value(3, true)`
         }
       ],
       commonBug: {
@@ -693,9 +882,21 @@ $CollisionBody.set_collision_mask_value(2, true)`
       ],
       sections: [
         {
-          heading: "Tách Hitbox và Hurtbox khỏi va chạm thân thể",
-          bodyHtml: `<p>Thân thể di chuyển (<code class="inline">CharacterBody2D</code>) chỉ lo đứng lên sàn và không kẹt tường; còn sát thương kiếm chém đặt trên hai <code class="inline">Area2D</code> riêng là <strong>Hitbox</strong> (vũ khí) và <strong>Hurtbox</strong> (cơ thể nhận đòn).</p>`,
-          code: `extends Area2D # Hurtbox cua Enemy
+          heading: "1. Area2D làm gì khác với PhysicsBody2D?",
+          bodyHtml: `<p>Nếu <code class="inline">StaticBody2D</code> giống bức tường gạch chặn đứng bước chân, thì <code class="inline">Area2D</code> giống như <strong>tia cảm biến cửa tự động</strong>: vật thể đi xuyên qua thoải mái, nhưng ngay khoảnh khắc chạm vào hay rời ra, <code class="inline">Area2D</code> lập tức bắn ra tín hiệu (<code class="inline">signal</code>).</p>
+          <ul>
+            <li><code class="inline">body_entered(body)</code> / <code class="inline">body_exited(body)</code>: kích hoạt khi chạm vào PhysicsBody2D (Player, Enemy, TileMapLayer). Rất hợp cho vùng nhặt đồng xu, bẫy gai, cổng dịch chuyển.</li>
+            <li><code class="inline">area_entered(area)</code> / <code class="inline">area_exited(area)</code>: kích hoạt khi hai <code class="inline">Area2D</code> giao nhau — nền tảng của hệ thống Hitbox / Hurtbox!</li>
+          </ul>`
+        },
+        {
+          heading: "2. Thiết kế kiến trúc Hitbox & Hurtbox tách biệt",
+          bodyHtml: `<p>Trong game hành động chuẩn, đừng gán sát thương lên thân thể <code class="inline">CharacterBody2D</code> chính (vì bạn muốn quái vẫn trượt vật lý trên sàn dù đang miễn nhiễm sát thương!). Thay vào đó, hãy tạo 2 <code class="inline">Area2D</code> chuyên biệt:</p>
+          <ul>
+            <li><strong>Hitbox (Area2D trên lưỡi kiếm / đạn):</strong> Chứa thông số sát thương <code class="inline">damage</code>, bình thường bật <code class="inline">disabled = true</code> và chỉ mở khóa đúng những frame vung kiếm.</li>
+            <li><strong>Hurtbox (Area2D trên cơ thể nhân vật/quái):</strong> Luôn lắng nghe signal <code class="inline">area_entered</code>; khi chạm Hitbox hợp lệ (hoặc dùng Collision Layer tách phe Ta/Địch), trừ máu rồi bật nhấp nháy bất tử tạm thời.</li>
+          </ul>`,
+          code: `extends Area2D # Script dat tren Hurtbox cua Enemy
 
 signal damaged(amount: int)
 
@@ -704,7 +905,13 @@ func _ready() -> void:
 
 func _on_area_entered(hitbox: Area2D) -> void:
 \tif hitbox.is_in_group("player_attack"):
-\t\tdamaged.emit(25)`
+\t\tdamaged.emit(25)
+\t\t# Tat vung nhan don an toan sau khi tinh toan vat ly
+\t\t$HurtShape.set_deferred("disabled", true)`
+        },
+        {
+          heading: "3. Quy tắc vàng: Không khóa va chạm trực tiếp khi Callback đang chạy",
+          bodyHtml: `<p>Trong lúc hàm <code class="inline">_on_area_entered</code> hoặc <code class="inline">_on_body_entered</code> đang thực thi, bộ xử lý vật lý Physics Server đang khóa cây hình học. Nếu viết thẳng <code class="inline">$Shape.disabled = true</code>, Godot sẽ báo lỗi đỏ ở Debugger! Luôn viết <code class="inline">$Shape.set_deferred("disabled", true)</code> để Godot xếp hàng đổi trạng thái an toàn vào cuối frame.</p>`
         }
       ],
       commonBug: {
@@ -760,12 +967,34 @@ func _on_area_entered(hitbox: Area2D) -> void:
       ],
       sections: [
         {
-          heading: "Quái tự quay đầu khi hết nền đất bằng RayCast2D",
-          bodyHtml: `<p>Đặt một <code class="inline">RayCast2D</code> nhô ra trước mũi chân nhân vật chĩa thẳng xuống <code class="inline">Vector2(0, 32)</code>. Chừng nào <code class="inline">is_colliding()</code> còn trả về <code class="inline">true</code> thì nền đất vẫn còn; hễ thành <code class="inline">false</code> là sắp rơi xuống vực!</p>`,
+          heading: "1. RayCast2D — Cảm biến tia laser siêu nhẹ tức thì",
+          bodyHtml: `<p><code class="inline">RayCast2D</code> bắn ra một tia thẳng vô hình từ gốc Node tới điểm <code class="inline">target_position</code> (mặc định hướng xuống <code class="inline">(0, 50)</code>) để kiểm tra vật cản trên đường đi chỉ trong một phép toán nhẹ tênh.</p>
+          <p>Ba hàm quan trọng nhất bạn cần thuộc lòng:</p>
+          <ul>
+            <li><code class="inline">is_colliding()</code>: Trả về <code class="inline">true</code> nếu tia đang đâm trúng ít nhất 1 vật thuộc <code class="inline">collision_mask</code>.</li>
+            <li><code class="inline">get_collider()</code>: Lấy tham chiếu chính Node vừa bị tia đâm trúng (rất tiện để kiểm tra <code class="inline">if collider.is_in_group("player"):</code> cho tầm nhìn AI!).</li>
+            <li><code class="inline">get_collision_point()</code> & <code class="inline">get_collision_normal()</code>: Lấy tọa độ điểm va chạm chính xác để vẽ tia laser dừng đúng vào tường và bắn tia lửa dội ngược!</li>
+          </ul>`
+        },
+        {
+          heading: "2. Ứng dụng: Quái đi tuần tự quay đầu khi hết nền đất",
+          bodyHtml: `<p>Đặt một Node <code class="inline">LedgeRay</code> (<code class="inline">RayCast2D</code>) làm con của <code class="inline">Guard</code>, dịch ra trước mũi chân nhân vật (ví dụ <code class="inline">position = Vector2(20, 0)</code>) và chĩa xuống dưới <code class="inline">target_position = Vector2(0, 32)</code>. Khi quái đang đứng trên sàn mà tia không còn đụng đất nữa (<code class="inline">not $LedgeRay.is_colliding()</code>), lập tức đảo hướng đi và lật luôn vị trí X của tia sang phía bên kia!</p>`,
           code: `func check_ledge() -> void:
 \tif is_on_floor() and not $LedgeRay.is_colliding():
 \t\tfacing_dir *= -1
-\t\t$LedgeRay.position.x *= -1`
+\t\t$LedgeRay.position.x *= -1
+
+func can_see_player(player_pos: Vector2) -> bool:
+\t$VisionRay.target_position = to_local(player_pos)
+\t$VisionRay.force_raycast_update() # Cap nhat ngay lap tuc trong cung 1 frame!
+\tif $VisionRay.is_colliding():
+\t\treturn $VisionRay.get_collider().is_in_group("player")
+\treturn false`
+        },
+        {
+          heading: "3. ShapeCast2D & Lệnh force_raycast_update()",
+          bodyHtml: `<p>Tia <code class="inline">RayCast2D</code> chỉ mảnh 1 điểm ảnh, đôi khi dễ lọt qua khe hẹp hoặc không phát hiện đủ bề rộng thân người. Khi cần dò cả một <strong>khối hình tròn hoặc hình chữ nhật</strong> (ví dụ kiểm tra phía trên đầu có trần thấp trước khi đứng dậy từ tư thế cúi), hãy dùng <strong><code class="inline">ShapeCast2D</code></strong>!</p>
+          <p><strong>Lưu ý quan trọng:</strong> Theo mặc định, tia chỉ tự cập nhật dữ liệu mỗi nhịp <code class="inline">_physics_process</code>. Nếu bạn vừa thay đổi <code class="inline">target_position</code> trong code và muốn hỏi kết quả ngay ở dòng tiếp theo, bắt buộc phải gọi <code class="inline">force_raycast_update()</code>.</p>`
         }
       ],
       commonBug: {

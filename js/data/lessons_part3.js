@@ -18,20 +18,34 @@
       ],
       sections: [
         {
-          heading: "Quy trình Save / Load an toàn bằng JSON & FileAccess",
-          bodyHtml: `<p>Tuyệt đối không ghi vào <code class="inline">res://</code> vì khi xuất thành <code class="inline">.exe</code> hay <code class="inline">.apk</code>, thư mục gốc bị đóng gói chỉ-đọc! Hãy dùng <code class="inline">user://save.json</code>. Thử lưu, xóa RAM và tải lại trong mô phỏng bên phải!</p>`,
-          code: `const SAVE_PATH = "user://save.json"
+          heading: "1. Sự khác biệt sống còn giữa res:// và user://",
+          bodyHtml: `<p>Khi nhấn F5 chạy thử trong Godot Editor, thư mục dự án <code class="inline">res://</code> có vẻ cho phép ghi tệp bình thường. <strong>Nhưng</strong> ngay khi bạn Export game thành file <code class="inline">.exe</code>, <code class="inline">.apk</code> hay chạy trên trình duyệt Web, toàn bộ <code class="inline">res://</code> bị đóng gói nén chặt ở chế độ <strong>Chỉ đọc (Read-only)</strong>!</p>
+          <p>Do đó mọi dữ liệu sinh ra lúc người chơi đang chơi (tiến trình màn, vàng, cài đặt âm thanh) BẮT BUỘC phải lưu vào đường dẫn đặc biệt <strong><code class="inline">user://</code></strong> — Godot sẽ tự động ánh xạ nó vào thư mục AppData an toàn trên từng hệ điều hành Windows, macOS, Linux hay IndexedDB của trình duyệt.</p>`
+        },
+        {
+          heading: "2. Quy trình Save / Load an toàn bằng FileAccess & JSON",
+          bodyHtml: `<ol>
+            <li>Gom toàn bộ dữ liệu cần lưu vào một <code class="inline">Dictionary</code> gọn nhẹ.</li>
+            <li>Chuyển thành chuỗi chữ bằng <code class="inline">JSON.stringify(data)</code> và mở tệp ở chế độ ghi <code class="inline">FileAccess.WRITE</code> để lưu.</li>
+            <li>Khi đọc lại lúc mở game: <strong>luôn kiểm tra <code class="inline">FileAccess.file_exists(SAVE_PATH)</code> trước</strong>! Lần đầu người chơi cài game chưa hề có file save; nếu thiếu bước này game sẽ lỗi <code class="inline">null</code> và văng ngay ở màn hình chào!</li>
+          </ol>`,
+          code: `const SAVE_PATH: String = "user://save.json"
 
 func save_game(data: Dictionary) -> void:
-\tvar file = FileAccess.open(SAVE_PATH, FileAccess.WRITE)
-\tfile.store_string(JSON.stringify(data))
+\tvar file := FileAccess.open(SAVE_PATH, FileAccess.WRITE)
+\tif file:
+\t\tfile.store_string(JSON.stringify(data))
 
 func load_game() -> Dictionary:
 \tif not FileAccess.file_exists(SAVE_PATH):
 \t\treturn {"level": 1, "gold": 0}
-\tvar file = FileAccess.open(SAVE_PATH, FileAccess.READ)
+\tvar file := FileAccess.open(SAVE_PATH, FileAccess.READ)
 \tvar parsed = JSON.parse_string(file.get_as_text())
-\treturn parsed if parsed is Dictionary else {}`
+\treturn parsed if parsed is Dictionary else {"level": 1, "gold": 0}`
+        },
+        {
+          heading: "3. Lưu ý kiểu dữ liệu khi làm việc với JSON",
+          bodyHtml: `<p>Định dạng JSON chỉ hỗ trợ chuỗi, số, boolean, mảng và từ điển — nó <strong>không hiểu kiểu <code class="inline">Vector2</code> hay <code class="inline">Color</code></strong>! Trước khi lưu tọa độ người chơi, hãy tách riêng thành hai trường số <code class="inline">"pos_x": global_position.x, "pos_y": global_position.y</code> rồi ghép lại thành <code class="inline">Vector2(pos_x, pos_y)</code> khi tải.</p>`
         }
       ],
       commonBug: {
@@ -87,13 +101,21 @@ func load_game() -> Dictionary:
       ],
       sections: [
         {
-          heading: "Autoload sống ở đâu trong Scene Tree?",
-          bodyHtml: `<p>Nhấn các nút trong cây Scene Tree bên phải và thử bấm <strong>change_scene_to_file(Level_2)</strong>! Khi chuyển màn, Godot xóa bỏ toàn bộ nhánh <code class="inline">Level_1</code> và nạp <code class="inline">Level_2</code> vào dưới <code class="inline">/root</code>, nhưng các Autoload (<code class="inline">GameManager</code>, <code class="inline">EventBus</code>) vẫn đứng vững trên đầu cây!</p>`,
-          code: `# event_bus.gd (Autoload: EventBus)
+          heading: "1. Autoload (Singletons) nằm ở đâu trên Scene Tree?",
+          bodyHtml: `<p>Khi game chạy, Godot tạo một cửa sổ gốc vô hình ở đỉnh cao nhất tên là <strong><code class="inline">/root</code></strong>. Màn chơi hiện tại (như <code class="inline">Level_1</code>) chỉ là một Node con nằm dưới <code class="inline">/root</code>: mỗi khi gọi <code class="inline">change_scene_to_file()</code>, Godot xóa sổ toàn bộ nhánh <code class="inline">Level_1</code> và nạp <code class="inline">Level_2</code> vào thế chỗ.</p>
+          <p>Còn những Node được đăng ký làm <strong>Autoload</strong> lại đứng ngang hàng ngay dưới <code class="inline">/root</code>! Chúng được khởi tạo từ lúc mở game và <strong>tồn tại xuyên suốt mọi màn chơi</strong> mà không bị xóa đi — lý tưởng để giữ điểm số, kho đồ tổng, chuyển cảnh kèm màn hình tối dần và trình phát nhạc nền liên tục.</p>`
+        },
+        {
+          heading: "2. Thiết kế EventBus & Khai báo trong Project Settings",
+          bodyHtml: `<ol>
+            <li>Tạo script <code class="inline">event_bus.gd</code> (chỉ chứa toàn khai báo <code class="inline">signal</code> toàn cục như <code class="inline">signal enemy_defeated(points: int)</code>) và <code class="inline">game_manager.gd</code>.</li>
+            <li>Mở <strong>Project -> Project Settings -> Globals -> Autoload</strong> -> chọn tệp và bấm <strong>Add</strong>. Từ nay mọi script ở bất cứ đâu đều gọi được thẳng <code class="inline">EventBus.enemy_defeated.emit(10)</code> mà không cần biết vị trí cây Node!</li>
+          </ol>`,
+          code: `# event_bus.gd (Autoload ten: EventBus)
 extends Node
 signal enemy_defeated(points: int)
 
-# game_manager.gd (Autoload: GameManager)
+# game_manager.gd (Autoload ten: GameManager)
 extends Node
 var total_score: int = 0
 
@@ -105,6 +127,10 @@ func _on_enemy_defeated(pts: int) -> void:
 
 func reset_run() -> void:
 \ttotal_score = 0`
+        },
+        {
+          heading: "3. Đừng quên hàm reset_run() khi bấm Chơi Lại!",
+          bodyHtml: `<p>Vì Autoload bất tử xuyên màn, lệnh <code class="inline">get_tree().reload_current_scene()</code> <strong>CHỈ khởi động lại bản đồ màn chơi, KHÔNG tự đặt lại các biến trên <code class="inline">GameManager</code></strong>! Luôn viết hàm <code class="inline">GameManager.reset_run()</code> để trả máu, vàng, điểm số về ban đầu trước khi vào ván mới.</p>`
         }
       ],
       commonBug: {
@@ -161,16 +187,31 @@ func reset_run() -> void:
       ],
       sections: [
         {
-          heading: "Cách dùng Path2D + PathFollow2D trong Editor và Code",
-          bodyHtml: `<p>1. Chọn <code class="inline">Path2D</code> -> dùng thanh công cụ vẽ điểm trên góc trên Viewport để chấm lộ trình.<br/>
-          2. Thêm <code class="inline">PathFollow2D</code> làm con trực tiếp; kéo thanh <em>PathFollow2D progress_ratio</em> ở mô phỏng bên phải để thấy đối tượng chạy dọc đường cong.<br/>
-          3. Nếu làm máy cưa tròn hoặc nhân vật Top-Down không muốn bị lộn đầu khi đi ngược, hãy tắt <code class="inline">rotates = false</code> trên PathFollow2D.</p>`,
+          heading: "1. Thiết lập Path2D & PathFollow2D trong Godot Editor",
+          bodyHtml: `<p>Muốn tạo bẫy lưỡi cưa chạy dọc hành lang, đoàn tàu lượn hay đội hình quái Tower Defense đi theo cung đường uốn lượn mà không phải lập trình tọa độ phức tạp, hãy dùng cặp bài trùng <code class="inline">Path2D</code> + <code class="inline">PathFollow2D</code>:</p>
+          <ol>
+            <li>Thêm Node <code class="inline">Path2D</code> -> nhìn thanh công cụ phía trên Viewport bấm công cụ <em>Add Point</em> chấm lần lượt từng điểm neo tạo đường cong <code class="inline">Curve2D</code> (có nút <em>Close Curve</em> nếu muốn thành vòng khép kín).</li>
+            <li>Thêm <code class="inline">PathFollow2D</code> làm <strong>con trực tiếp của <code class="inline">Path2D</code></strong> rồi đặt lưỡi cưa / lính gác làm con của <code class="inline">PathFollow2D</code>.</li>
+          </ol>`
+        },
+        {
+          heading: "2. Phân biệt progress vs progress_ratio & Thuộc tính rotates",
+          bodyHtml: `<ul>
+            <li><strong><code class="inline">progress</code>:</strong> Quãng đường đã đi tính bằng đơn vị <strong>pixel</strong>. Nên dùng khi muốn đối tượng di chuyển với tốc độ cố định (ví dụ <code class="inline">120 px/s</code>) dù đường dài hay ngắn.</li>
+            <li><strong><code class="inline">progress_ratio</code>:</strong> Tỉ lệ chuẩn hóa từ <code class="inline">0.0</code> (điểm đầu) tới <code class="inline">1.0</code> (điểm cuối). Rất tiện để làm tuần tra qua lại (Ping-Pong) hoặc đặt sẵn nhiều vật ở 25%, 50%, 75% đường!</li>
+            <li><strong><code class="inline">rotates</code>:</strong> Mặc định bật <code class="inline">true</code> khiến Node con tự xoay mũi theo tiếp tuyến đường cong (hợp cho xe cộ/tên lửa). Nhưng nếu làm nhân vật Top-Down hoặc bệ đỡ đứng ngang, hãy đặt <strong><code class="inline">rotates = false</code></strong> kẻo nhân vật lộn ngược đầu khi quay lại!</li>
+          </ul>`,
           code: `extends PathFollow2D
 
 @export var patrol_speed: float = 120.0
 
 func _process(delta: float) -> void:
+\t# Tu dong lap lai neu loop = true
 \tprogress += patrol_speed * delta`
+        },
+        {
+          heading: "3. Ghi chú nhỏ: Path2D không tự vẽ đường khi vào game",
+          bodyHtml: `<p>Đường kẻ màu vàng/xanh của <code class="inline">Path2D</code> chỉ hiển thị trong Editor để bạn thiết kế. Nếu bạn muốn người chơi nhìn thấy đường ray tàu hoặc mũi tên dẫn đường khi đang chơi, chỉ cần chép mảng điểm <code class="inline">$Path2D.curve.get_baked_points()</code> đưa vào thuộc tính <code class="inline">points</code> của một Node <code class="inline">Line2D</code>!</p>`
         }
       ],
       commonBug: {
@@ -226,16 +267,20 @@ func _process(delta: float) -> void:
       ],
       sections: [
         {
-          heading: "Các bước thiết lập Navigation2D trong Godot Editor",
+          heading: "1. Quy trình dựng bản đồ Navigation2D trong Godot Editor",
           bodyHtml: `<ol>
-            <li>Thêm <code class="inline">NavigationRegion2D</code> vào Scene -> tạo <em>New NavigationPolygon</em> -> vẽ vùng sàn bao quanh bản đồ.</li>
-            <li>Trong mục <strong>Geometry -> Parsed Geometry Type</strong> chọn <em>Static Colliders</em> (hoặc đưa tường vào nhóm nguồn) rồi bấm nút <strong>Bake NavigationPolygon</strong> trên thanh công cụ để Godot tự khoét lỗ các bức tường!</li>
-            <li>Gắn <code class="inline">NavigationAgent2D</code> làm con của <code class="inline">CharacterBody2D</code>. Mỗi frame gọi <code class="inline">get_next_path_position()</code> rồi tính hướng đi bằng <code class="inline">direction_to()</code>!</li>
-          </ol>`,
+            <li>Thêm Node <code class="inline">NavigationRegion2D</code> vào màn chơi -> trong Inspector tạo mới <strong>NavigationPolygon</strong> rồi vẽ bao viền toàn bộ khu vực sàn đi được (hoặc bao phủ TileMap).</li>
+            <li>Trong Inspector của <code class="inline">NavigationPolygon</code>, mở mục <strong>Geometry -> Parsed Geometry Type</strong> chọn <em>Static Colliders</em> để Godot nhận diện tự động tất cả bức tường vật lý (<code class="inline">StaticBody2D</code>, <code class="inline">TileMapLayer</code>) nằm trong vùng đó.</li>
+            <li>Bấm nút <strong>Bake NavigationPolygon</strong> trên thanh công cụ phía trên Viewport: Godot sẽ tự khoét rỗng các khối tường và chừa lại khoảng đệm an toàn quanh góc tường theo <code class="inline">Agent Radius</code>!</li>
+          </ol>`
+        },
+        {
+          heading: "2. Điều khiển AI bám đường với NavigationAgent2D",
+          bodyHtml: `<p>Gắn Node <code class="inline">NavigationAgent2D</code> làm con trực tiếp của quái (<code class="inline">CharacterBody2D</code>). Thay vì đuổi thẳng mặt vào tường, ta chỉ việc gán đích đến <code class="inline">agent.target_position = player.global_position</code>, rồi mỗi frame hỏi mốc rẽ tiếp theo qua <code class="inline">get_next_path_position()</code> và tính hướng di chuyển:</p>`,
           code: `extends CharacterBody2D
 
 @onready var agent: NavigationAgent2D = $NavAgent
-var speed: float = 130.0
+@export var speed: float = 130.0
 
 func _physics_process(_delta: float) -> void:
 \tif agent.is_navigation_finished():
@@ -243,6 +288,14 @@ func _physics_process(_delta: float) -> void:
 \tvar next_pt: Vector2 = agent.get_next_path_position()
 \tvelocity = global_position.direction_to(next_pt) * speed
 \tmove_and_slide()`
+        },
+        {
+          heading: "3. Ba mẹo tránh lỗi & tối ưu FPS với NavigationAgent2D",
+          bodyHtml: `<ul>
+            <li><strong>Không cập nhật đường đi từ frame 0:</strong> NavigationServer cần 1 nhịp vật lý để đồng bộ bản đồ vừa nạp — nếu vừa vào <code class="inline">_ready()</code> đã tính đường đi sẽ ra vector rỗng. Hãy dùng <code class="inline">await get_tree().physics_frame</code> hoặc <code class="inline">Timer</code> định kỳ.</li>
+            <li><strong>Không tính lại path mỗi frame cho 100 con quái:</strong> Dùng một <code class="inline">Timer</code> cứ <code class="inline">0.2s–0.4s</code> mới cập nhật <code class="inline">target_position</code> một lần để tiết kiệm hàng chục lần CPU!</li>
+            <li><strong>Bật Avoidance:</strong> Tích <code class="inline">Avoidance Enabled = true</code> trên <code class="inline">NavigationAgent2D</code> giúp đàn quái tự né nhau ra thay vì dồn cục vào cùng một điểm.</li>
+          </ul>`
         }
       ],
       commonBug: {
@@ -297,33 +350,44 @@ func _physics_process(_delta: float) -> void:
       ],
       sections: [
         {
-          heading: "Kiến trúc Object Pool đầy đủ 3 bước trong GDScript",
-          bodyHtml: `<p>Quan sát dãy ô nhớ <strong>Pool Array (12 slots)</strong> ở mô phỏng bên phải: khi đạn bay qua vạch đỏ <code class="inline">VisibleOnScreen</code>, nó chuyển sang <em>FREE</em> để lần bắn sau lấy lại chính ô đó (<strong>New Allocations = 0</strong>)!</p>`,
+          heading: "1. Vì sao instantiate() + queue_free() liên tục làm khựng game?",
+          bodyHtml: `<p>Trong game bắn súng hoặc Bullet Hell, nếu mỗi giây bạn tạo mới 300 viên đạn bằng <code class="inline">instantiate()</code> rồi vài giây sau lại xóa bằng <code class="inline">queue_free()</code>, hệ điều hành liên tục phải cấp phát vùng nhớ mới, nạp cấu trúc Node vào Scene Tree rồi lại dọn rác bộ nhớ — tạo ra những cú tụt khung hình giật cục khó chịu (stutter).</p>
+          <p>Kỹ thuật <strong>Object Pooling</strong> giải quyết triệt để: tạo sẵn 100 viên đạn từ lúc tải màn chơi và giữ chúng "ngủ đông" trong mảng <code class="inline">pool</code>. Khi bắn chỉ việc lấy 1 viên đang rảnh đánh thức dậy; bay khỏi màn hình thì cho nó ngủ lại để lần sau dùng tiếp -> <strong>0 lần cấp phát bộ nhớ mới!</strong></p>`
+        },
+        {
+          heading: "2. Viết hoàn chỉnh bộ quản lý BulletPool trong GDScript",
+          bodyHtml: `<p>Mỗi viên đạn nên gắn thêm Node <code class="inline">VisibleOnScreenNotifier2D</code>: ngay khi viên đạn bay vượt ra khỏi khung nhìn Camera, signal <code class="inline">screen_exited</code> sẽ phát ra để tự thu hồi viên đạn về lại trạng thái nghỉ trong Pool!</p>`,
           code: `# BulletPool.gd
 extends Node
 
-var bullet_scene: PackedScene = preload("res://bullet.tscn")
-var pool: Array = []
+var bullet_scene: PackedScene = preload("res://scenes/bullet.tscn")
+var pool: Array[Area2D] = []
 
 func _ready() -> void:
-\tfor i in 50:
-\t\tvar b = bullet_scene.instantiate()
+\tfor i in 60:
+\t\tvar b: Area2D = bullet_scene.instantiate()
 \t\t_deactivate(b)
 \t\tadd_child(b)
 \t\tpool.append(b)
 
-func spawn_bullet(pos: Vector2) -> Node:
+func spawn_bullet(pos: Vector2) -> Area2D:
 \tfor b in pool:
 \t\tif not b.visible:
 \t\t\tb.global_position = pos
 \t\t\tb.visible = true
-\t\t\tb.monitoring = true
+\t\t\tb.set_deferred("monitoring", true)
+\t\t\tb.set_physics_process(true)
 \t\t\treturn b
 \treturn null
 
-func _deactivate(b: Node) -> void:
+func _deactivate(b: Area2D) -> void:
 \tb.visible = false
-\tb.monitoring = false`
+\tb.set_deferred("monitoring", false)
+\tb.set_physics_process(false)`
+        },
+        {
+          heading: "3. Cảnh báo: Ẩn hình (visible = false) KHÔNG tắt va chạm!",
+          bodyHtml: `<p>Lỗi hay gặp nhất khi mới tự code Object Pool là chỉ gán <code class="inline">b.visible = false</code> khi đạn trúng tường! Thực chất Node ẩn hình vẫn âm thầm bay tiếp trong không gian và hộp va chạm <code class="inline">Area2D</code> vẫn kích hoạt làm chết oan con quái phía sau! Luôn khóa đủ cả 3 thứ: <strong><code class="inline">visible = false</code>, <code class="inline">monitoring = false</code> (dùng <code class="inline">set_deferred</code>), và <code class="inline">set_physics_process(false)</code></strong>.</p>`
         }
       ],
       commonBug: {
@@ -376,21 +440,31 @@ func _deactivate(b: Node) -> void:
       ],
       sections: [
         {
-          heading: "So sánh Draw Calls: Sprite2D vs MultiMeshInstance2D",
-          bodyHtml: `<p>Kéo thanh trượt <strong>MultiMeshInstance2D Count</strong> ở mô phỏng bên phải lên 4.000: số Draw Call vẫn chỉ là <strong>1</strong>! Khi dùng trong Godot Editor:</p>
-          <ol>
-            <li>Thêm <code class="inline">MultiMeshInstance2D</code>, gán <strong>Texture</strong> hình ngọn cỏ.</li>
-            <li>Mục <strong>Multimesh</strong> tạo <em>New MultiMesh</em> -> đặt <em>Mesh = New QuadMesh</em> (Size = kích thước 1 ngọn cỏ), chọn <strong>Transform Format = 2D</strong>.</li>
-            <li>Dùng code phân bố vị trí từng bản sao ở <code class="inline">_ready()</code>!</li>
+          heading: "1. Draw Calls là gì & Sức mạnh của GPU Instancing 2D?",
+          bodyHtml: `<p>Mỗi Node <code class="inline">Sprite2D</code> độc lập trên màn hình đòi hỏi CPU phải gửi lệnh vẽ (<em>Draw Call</em>) riêng lẻ xuống card đồ họa kèm chi phí quản lý cây Scene Tree, biến đổi ma trận và tín hiệu. Thả 3.000 ngọn cỏ hay 3.000 giọt mưa bằng <code class="inline">Sprite2D</code> riêng lẻ sẽ kéo tụt FPS xuống dưới 20 ngay tức thì!</p>
+          <p><strong><code class="inline">MultiMeshInstance2D</code></strong> gói toàn bộ hàng nghìn bản sao giống nhau (cỏ rung rinh, cánh hoa rơi, mảnh vỡ vụn, đám đông nền) vào <strong>DUY NHẤT 1 Draw Call</strong> bằng kỹ thuật GPU Instancing!</p>`
+        },
+        {
+          heading: "2. Thiết lập MultiMeshInstance2D chuẩn trong Godot Editor",
+          bodyHtml: `<ol>
+            <li>Thêm Node <code class="inline">MultiMeshInstance2D</code> vào Scene -> kéo thả hình ảnh ngọn cỏ vào mục <strong>Texture</strong> trong Inspector.</li>
+            <li>Ở mục <strong>Multimesh</strong> tạo <em>New MultiMesh</em> -> bấm mở rộng nó ra, ở dòng <strong>Mesh</strong> chọn <em>New QuadMesh</em> và đặt <strong>Size</strong> đúng bằng kích thước pixel ngọn cỏ (ví dụ <code class="inline">32 x 32</code> — chú ý nếu quên tạo QuadMesh sẽ không thấy gì hiện ra!).</li>
+            <li>Mục <strong>Transform Format</strong> phải đặt là <strong>2D</strong> (trước khi gán số lượng <code class="inline">instance_count</code>!).</li>
           </ol>`,
           code: `extends MultiMeshInstance2D
 
 func populate(count: int) -> void:
+\t# LUON dat transform_format = TRANSFORM_2D truoc khi dat instance_count!
 \tmultimesh.transform_format = MultiMesh.TRANSFORM_2D
 \tmultimesh.instance_count = count
 \tfor i in count:
-\t\tvar pos = Vector2(randf_range(0, 1200), randf_range(0, 600))
-\t\tmultimesh.set_instance_transform_2d(i, Transform2D(0.0, pos))`
+\t\tvar pos := Vector2(randf_range(0.0, 1200.0), randf_range(0.0, 600.0))
+\t\tvar rot := randf_range(-0.15, 0.15)
+\t\tmultimesh.set_instance_transform_2d(i, Transform2D(rot, pos))`
+        },
+        {
+          heading: "3. Khi nào KHÔNG nên dùng MultiMeshInstance2D?",
+          bodyHtml: `<p>Vì hàng nghìn bản sao dùng chung 1 lưới và nằm chung 1 Node, từng ngọn cỏ riêng lẻ <strong>không có hitbox va chạm vật lý hay script riêng</strong>. Hãy kết hợp: dùng <code class="inline">MultiMeshInstance2D</code> cho cảnh quan nền số lượng khổng lồ, còn quái vật/đạn tương tác giữ nguyên ở Node Scene + Object Pool.</p>`
         }
       ],
       commonBug: {
@@ -446,21 +520,33 @@ func populate(count: int) -> void:
       ],
       sections: [
         {
-          heading: "Hiểu rõ lerp() / mix() và gắn ShaderMaterial trong Editor",
-          bodyHtml: `<p>Hãy bấm chọn từng Node trong <strong>Scene Tree bên phải</strong> để gắn ShaderMaterial và bật/tắt <code class="inline">BackBufferCopy</code>!</p>
+          heading: "1. Giải phẫu một 2D Shader (CanvasItem) trong Godot",
+          bodyHtml: `<p>Shader là chương trình nhỏ chạy song song cho hàng triệu điểm ảnh cùng lúc trực tiếp trên GPU. Để tạo Shader 2D trong Godot, chọn Node (như <code class="inline">Sprite2D</code>) -> mở <strong>Inspector -> CanvasItem -> Material -> New ShaderMaterial -> New Shader</strong>.</p>
           <ul>
-            <li><strong>lerp(a, b, t) và mix(a, b, t)</strong>: Nội suy tuyến tính: tại <code class="inline">t = 0.0</code> kết quả là <code class="inline">a</code>; tại <code class="inline">t = 1.0</code> kết quả là <code class="inline">b</code>; tại <code class="inline">t = 0.5</code> là trung bình cộng. Trong GDScript tên là <code class="inline">lerp()</code>, còn trong ngôn ngữ Shader tên là <code class="inline">mix()</code>!</li>
-            <li><strong>BackBufferCopy</strong>: Nếu bạn muốn làm mặt nước hoặc tấm kính làm nhòe/bẻ cong các vật thể ĐẰNG SAU nó bằng <code class="inline">hint_screen_texture</code>, hãy đặt vật thể kính làm con của <code class="inline">BackBufferCopy</code> (Copy Mode = Viewport hoặc Rect) để Godot chép ảnh màn hình nền ra trước khi vẽ kính!</li>
-          </ul>`,
+            <li>Dòng đầu tiên luôn phải là <code class="inline">shader_type canvas_item;</code>.</li>
+            <li>Từ khóa <code class="inline">uniform</code> giúp bạn đẩy thông số ra bảng <em>Shader Parameters</em> trên Inspector và điều khiển động từ GDScript bằng <code class="inline">material.set_shader_parameter("flash_amount", 1.0)</code>!</li>
+            <li>Hàm <code class="inline">fragment()</code> chạy cho từng pixel một: đọc màu gốc tại điểm <code class="inline">UV</code> qua <code class="inline">texture(TEXTURE, UV)</code> rồi xuất kết quả cuối vào biến <code class="inline">COLOR</code>.</li>
+          </ul>`
+        },
+        {
+          heading: "2. Hiểu sâu lerp() (GDScript) và mix() (Shader)",
+          bodyHtml: `<p>Hàm nội suy tuyến tính nhận 3 tham số: <code class="inline">(giá_trị_A, giá_trị_B, tỉ_lệ_t)</code> với <code class="inline">t</code> chạy từ <code class="inline">0.0</code> đến <code class="inline">1.0</code>. Tại <code class="inline">0.0</code> trả về đúng A, tại <code class="inline">1.0</code> trả về đúng B, tại <code class="inline">0.5</code> lấy trung bình cộng chính giữa! Trong GDScript hàm này tên là <strong><code class="inline">lerp()</code></strong>, còn trong ngôn ngữ GDShader tên là <strong><code class="inline">mix()</code></strong>.</p>`,
           code: `// hit_flash.gdshader
 shader_type canvas_item;
 uniform float flash_amount : hint_range(0.0, 1.0) = 0.0;
 
 void fragment() {
 \tvec4 base = texture(TEXTURE, UV);
-\t// mix() trong Shader giong het lerp() trong GDScript:
+\t// mix() pha tu mau goc sang trang tinh ma van giu nguyen do trong suot (base.a)
 \tCOLOR = mix(base, vec4(1.0, 1.0, 1.0, base.a), flash_amount);
 }`
+        },
+        {
+          heading: "3. Local to Scene = true & Kỹ thuật BackBufferCopy",
+          bodyHtml: `<ul>
+            <li><strong>Chống lây Shader giữa các quái:</strong> Mặc định <code class="inline">ShaderMaterial</code> là Resource dùng chung. Nếu 1 con quái bị chém làm cả đàn quái lóe trắng theo, hãy vào Inspector của <em>ShaderMaterial -> Resource -> tích bật <strong>Local to Scene = true</strong></em>!</li>
+            <li><strong>BackBufferCopy cho hiệu ứng Kính/Nước:</strong> Khi viết Shader bẻ cong cảnh vật đằng sau bằng <code class="inline">uniform sampler2D screen_tex : hint_screen_texture;</code>, hãy đặt Node nước/kính làm con của Node <strong><code class="inline">BackBufferCopy</code></strong> (<code class="inline">Copy Mode = Viewport</code>) để Godot chép sạch ảnh màn hình phía sau ra bộ nhớ đệm trước khi Shader đọc vào!</li>
+          </ul>`
         }
       ],
       commonBug: {
@@ -519,13 +605,41 @@ void fragment() {
       ],
       sections: [
         {
-          heading: "Kết nối Timer tự động sinh quái theo đợt",
-          bodyHtml: `<p>Dùng <code class="inline">$SpawnTimer.timeout.connect(_on_spawn_tick)</code> để sinh quái đều đặn theo nhịp mà không phải tự cộng biến thời gian trong <code class="inline">_process()</code>!</p>`,
+          heading: "1. Cấu trúc hệ thống Wave Spawner bền vững",
+          bodyHtml: `<p>Trong các game sinh tồn (Vampire Survivors, Brotato) hay thủ thành, thay vì đặt 50 con quái sẵn lên bản đồ, ta tạo một Node quản lý <code class="inline">WaveSpawner</code> kết hợp 3 thành phần gọn gàng:</p>
+          <ul>
+            <li><strong><code class="inline">SpawnTimer</code> (<code class="inline">Timer</code>):</strong> Cứ mỗi <code class="inline">wait_time</code> (ví dụ 1.2 giây) bắn tín hiệu <code class="inline">timeout</code> để sinh ra 1 con quái thay vì nổ ra cùng lúc gây giật hình.</li>
+            <li><strong>Nhóm các điểm <code class="inline">SpawnPoints</code> (<code class="inline">Marker2D</code>):</strong> Đặt trực quan ngoài viền đấu trường để lấy tọa độ sinh quái bằng <code class="inline">marker.global_position</code>.</li>
+            <li><strong>Signal <code class="inline">wave_started</code> / <code class="inline">wave_cleared</code>:</strong> Phát thông báo lên HUD hiển thị banner "ĐỢT 2 BẮT ĐẦU!" sạch sẽ theo nguyên tắc Signal Up.</li>
+          </ul>`
+        },
+        {
+          heading: "2. Tính toán nhịp độ & Theo dõi số quái còn sống",
+          bodyHtml: `<p>Đừng bao giờ hẹn giờ cứng 30 giây là tự qua Wave tiếp theo vì người chơi có thể kẹt lại chưa đánh xong quái đợt cũ! Cách chính xác nhất là đếm biến <code class="inline">alive_enemies</code> (tăng khi spawn, và kết nối signal <code class="inline">enemy.tree_exited.connect(_on_enemy_removed)</code> hoặc signal chết riêng để trừ đi 1). Khi cả quái chờ sinh và quái còn sống đều về 0 mới mở đợt mới!</p>`,
           code: `signal wave_started(wave_num: int)
 
+@export var wave: int = 1
+var enemies_left_to_spawn: int = 0
+
+func _ready() -> void:
+\t$SpawnTimer.timeout.connect(_on_spawn_tick)
+\tstart_wave(wave)
+
 func start_wave(wave_num: int) -> void:
+\tenemies_left_to_spawn = wave_num * 3 + 2
 \twave_started.emit(wave_num)
-\t$SpawnTimer.start()`
+\t$SpawnTimer.start()
+
+func _on_spawn_tick() -> void:
+\tif enemies_left_to_spawn > 0:
+\t\tenemies_left_to_spawn -= 1
+\t\t# _spawn_enemy_at_safe_marker()
+\tif enemies_left_to_spawn <= 0:
+\t\t$SpawnTimer.stop()`
+        },
+        {
+          heading: "3. Lọc điểm Marker2D an toàn tránh mọc ngay trên đầu Player",
+          bodyHtml: `<p>Trước khi chọn ngẫu nhiên một <code class="inline">Marker2D</code> để thả quái mới, hãy lọc qua điều kiện khoảng cách: <code class="inline">if marker.global_position.distance_to(player.global_position) &gt; 240.0:</code>. Nếu tất cả đều gần quá thì chọn điểm xa Player nhất để người chơi luôn kịp phản ứng!</p>`
         }
       ],
       commonBug: {
@@ -582,15 +696,31 @@ func start_wave(wave_num: int) -> void:
       ],
       sections: [
         {
-          heading: "Tính hướng bay của viên đạn từ góc xoay cây súng",
-          bodyHtml: `<p>Khi cây súng xoay theo chuột bằng <code class="inline">look_at()</code>, vector đơn vị chỉ hướng của đầu nòng súng là <code class="inline">Vector2.RIGHT.rotated(global_rotation)</code>. Nhân vector này với <code class="inline">bullet_speed</code> là đạn bay chuẩn xác về phía tâm ngắm!</p>`,
+          heading: "1. Lắp ráp Scene Tree Vũ khí xoay theo chuột 360 độ",
+          bodyHtml: `<p>Để tách riêng cây súng khỏi hoạt ảnh chạy của thân nhân vật, hãy đặt súng ở một trục xoay riêng tên <code class="inline">WeaponPivot</code> (<code class="inline">Node2D</code>) tại tâm vai nhân vật, chứa <code class="inline">GunSprite</code>, đầu nòng <code class="inline">Muzzle</code> (<code class="inline">Marker2D</code> đặt ngay đầu nòng) và <code class="inline">FireCooldown</code> (<code class="inline">Timer</code> với <code class="inline">one_shot = true</code>).</p>
+          <p>Trong <code class="inline">_process()</code>, gọi duy nhất <code class="inline">$WeaponPivot.look_at(get_global_mouse_position())</code>! <strong>Mẹo thẩm mỹ bắt buộc:</strong> Khi chĩa súng sang bên trái màn hình (<code class="inline">cos(rotation) &lt; 0</code> hay <code class="inline">abs(rotation_degrees) &gt; 90</code>), cây súng bị quay lộn ngược bụng lên trời — hãy gán <code class="inline">$GunSprite.flip_v = true</code> để tay cầm luôn hướng xuống đất!</p>`
+        },
+        {
+          heading: "2. Tính vector đạn bay chuẩn từ góc xoay & Khống chế Fire Rate",
+          bodyHtml: `<p>Viên đạn sinh ra ở <code class="inline">$WeaponPivot/Muzzle.global_position</code> (nhớ thêm đạn vào World/Projectiles container chứ không làm con của Player, kẻo khi Player đi sang phải cả đàn đạn bay ngang theo!). Hướng bay chuẩn xác dọc theo nòng súng tính bằng công thức cực ngắn: <strong><code class="inline">Vector2.RIGHT.rotated(global_rotation)</code></strong>.</p>`,
           code: `func fire() -> void:
 \tif not can_fire:
 \t\treturn
 \tcan_fire = false
 \t$FireCooldown.start()
-\tvar dir := Vector2.RIGHT.rotated(rotation)
-\tvar bullet_vel := dir * 600.0`
+
+\tvar dir: Vector2 = Vector2.RIGHT.rotated($WeaponPivot.global_rotation)
+\tvar bullet = bullet_scene.instantiate()
+\tbullet.global_position = $WeaponPivot/Muzzle.global_position
+\tbullet.velocity = dir * 600.0
+\tget_tree().current_scene.add_child(bullet)`
+        },
+        {
+          heading: "3. Phân biệt Đạn bay (Projectile) vs Súng Laser tức thời (Hitscan)",
+          bodyHtml: `<ul>
+            <li><strong>Projectile:</strong> Viên đạn vật lý có thời gian bay xuyên qua màn hình (tên lửa, cầu lửa, cung tên) — cần tốc độ, Collision/Area2D hoặc Object Pool.</li>
+            <li><strong>Hitscan (Laser/Sniper):</strong> Không tạo viên đạn! Ngay lúc bóp cò, chĩa một <code class="inline">RayCast2D</code> dọc theo nòng súng -> gọi <code class="inline">force_raycast_update()</code> -> lấy <code class="inline">get_collision_point()</code> gây sát thương tức thì trong 0.001 giây và chớp một đoạn <code class="inline">Line2D</code> sáng rực nối từ <code class="inline">Muzzle</code> tới điểm trúng!</li>
+          </ul>`
         }
       ],
       commonBug: {
@@ -643,16 +773,32 @@ func start_wave(wave_num: int) -> void:
       ],
       sections: [
         {
-          heading: "5 Kiểm tra bắt buộc trước khi bấm Export Project",
+          heading: "1. Cấu hình Window Stretch cho mọi độ phân giải màn hình",
+          bodyHtml: `<p>Trước khi đóng gói phát hành, hãy vào <strong>Project -> Project Settings -> Display -> Window -> Stretch</strong> kiểm tra ngay hai dòng quan trọng:</p>
+          <ul>
+            <li><strong>Mode = <code class="inline">canvas_items</code></strong> (với game vẽ vector/HD: chữ và hình tự sắc nét theo độ phân giải màn hình người chơi) hoặc <strong><code class="inline">viewport</code></strong> (với game Pixel Art: giữ đúng từng ô pixel vuông vức cổ điển).</li>
+            <li><strong>Aspect = <code class="inline">expand</code></strong> (tận dụng thêm không gian hai bên trên màn hình Ultrawide) hoặc <strong><code class="inline">keep</code></strong> (giữ tỉ lệ 16:9 cố định kèm dải đen hai bên tránh lộ rìa bản đồ bí mật).</li>
+          </ul>`
+        },
+        {
+          heading: "2. Bốn lỗi chết người khiến game chạy trên Windows nhưng hỏng khi Export",
           bodyHtml: `<ol>
-            <li><strong>Window Stretch Mode</strong>: Vào <em>Project Settings -> Display -> Window -> Stretch</em>, đặt <strong>Mode = canvas_items</strong> (hoặc <em>viewport</em> cho Pixel Art) và <strong>Aspect = expand</strong> (hoặc keep).</li>
-            <li><strong>Phân biệt chữ Hoa/Thường trong đường dẫn</strong>: Windows bỏ qua <code class="inline">Player.png</code> vs <code class="inline">player.png</code>, nhưng sau khi Export thành gói PCK hoặc chạy trên Web/Linux/Android sẽ bị lỗi thiếu file ngay lập tức!</li>
-            <li><strong>Dữ liệu Save phải dùng user://</strong>, không dùng <code class="inline">res://</code>.</li>
-            <li><strong>Tắt Debug Collision Shapes</strong> và kiểm tra <strong>Monitors / Profiler</strong> ở đáy Editor xem Draw Calls & FPS có ổn định không.</li>
-          </ol>`,
-          code: `# Kiem tra he dieu hanh & che do chay trong Godot 4:
-if OS.has_feature("web"):
-\tprint("Dang chay tren trinh duyet HTML5!")`
+            <li><strong>Sai chữ Hoa/Thường trong đường dẫn:</strong> Windows bỏ qua sự khác biệt giữa <code class="inline">"res://Scenes/player.tscn"</code> và thư mục thật tên <code class="inline">scenes</code>, nhưng hệ thống file PCK nén, HTML5 Web, Linux và Android phân biệt nghiêm ngặt và báo lỗi crash 100%! Hãy thống nhất toàn bộ tên thư mục và tệp bằng chữ thường <code class="inline">snake_case</code>.</li>
+            <li><strong>Ghi file Save vào <code class="inline">res://</code>:</strong> Phải luôn dùng <code class="inline">user://</code>.</li>
+            <li><strong>Quên đặt Main Scene:</strong> Kiểm tra <em>Project Settings -> Application -> Run -> Main Scene</em> đã trỏ đúng tới Menu Chính chưa.</li>
+            <li><strong>Quên tắt Debug Collision Shapes</strong> trong menu Debug trước khi test bản Release cuối cùng.</li>
+          </ol>`
+        },
+        {
+          heading: "3. Soi hiệu năng với Debugger Profiler & Quy trình Export",
+          bodyHtml: `<p>Trong lúc chơi thử bản cuối trên Editor, mở bảng dưới cùng chọn <strong>Debugger -> Monitors</strong> và <strong>Profiler</strong> để kiểm tra ba chỉ số vàng: <em>FPS</em> luôn ổn định ở 60+, <em>Node Count</em> không tăng vọt không phanh (dấu hiệu rò rỉ đạn chưa <code class="inline">queue_free</code> hoặc chưa dùng Pool), và kiểm tra thời gian chạy từng hàm.</p>
+          <p>Cuối cùng vào <strong>Editor -> Manage Export Templates</strong> tải gói mẫu đúng phiên bản Godot của bạn, rồi chọn <strong>Project -> Export</strong> để xuất ra Windows (<code class="inline">.exe</code>), Linux hay HTML5 Web (<code class="inline">.html</code> chơi ngay trên Itch.io)!</p>`,
+          code: `# Kiem tra nen tang dang chay trong code GDScript 4:
+func _ready() -> void:
+\tif OS.has_feature("web"):
+\t\tprint("Dang chay tren trinh duyet HTML5!")
+\telif OS.has_feature("mobile"):
+\t\t$TouchControlsHUD.visible = true`
         }
       ],
       commonBug: {

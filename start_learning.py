@@ -19,7 +19,7 @@ def main():
     socketserver.TCPServer.allow_reuse_address = True
     with socketserver.TCPServer(("127.0.0.1", PORT), handler) as httpd:
         url = f"http://127.0.0.1:{PORT}/index.html"
-        print(f"Godot Quest VN dang chay tai: {url}")
+        print(f"Godot 2D Learning dang chay tai: {url}")
         print("Nhan Ctrl+C de dung server.")
         threading.Timer(0.6, lambda: webbrowser.open(url)).start()
         try:

@@ -21,12 +21,32 @@
       ],
       sections: [
         {
-          heading: "Khi nào dùng AnimatedSprite2D vs AnimationPlayer?",
-          bodyHtml: `<p>Quan sát thanh Timeline bên phải: <code class="inline">AnimatedSprite2D</code> chỉ đổi ảnh từng khung; trong khi <code class="inline">AnimationPlayer</code> thêm được nhiều Track song song (Track 1 đổi frame ảnh, Track 2 bật <code class="inline">Hitbox.disabled = false</code> đúng ở 0.4s–0.7s, Track 3 gọi hàm phát âm thanh).</p>`,
+          heading: "1. Phân biệt Sprite2D, AnimatedSprite2D và AnimationPlayer",
+          bodyHtml: `<p>Godot cung cấp ba công cụ hoạt ảnh 2D phục vụ từ nhu cầu đơn giản đến phức tạp:</p>
+          <ul>
+            <li><code class="inline">Sprite2D</code> (chỉnh <code class="inline">Hframes</code> / <code class="inline">Vframes</code>): Tốt cho đồ vật tĩnh hoặc Spritesheet được điều khiển trực tiếp bởi <code class="inline">AnimationPlayer</code>.</li>
+            <li><code class="inline">AnimatedSprite2D</code>: Tạo nhanh chuỗi khung hình <code class="inline">idle</code>, <code class="inline">run</code>, <code class="inline">jump</code> thông qua cửa sổ <em>SpriteFrames</em> ở đáy Editor, gọi <code class="inline">play("run")</code> là chạy ngay.</li>
+            <li><code class="inline">AnimationPlayer</code>: Siêu mạnh vì có <strong>nhiều Track chạy song song theo thời gian</strong> — vừa đổi hình, vừa di chuyển vị trí kiếm, vừa bật <code class="inline">Hitbox.disabled = false</code> đúng 0.1 giây vung xuống, vừa gọi hàm phát tiếng!</li>
+          </ul>`
+        },
+        {
+          heading: "2. Đồng bộ Timeline & Call Method Track trong Editor",
+          bodyHtml: `<ol>
+            <li>Chọn <code class="inline">AnimationPlayer</code> -> mở tab <strong>Animation</strong> dưới đáy Editor -> tạo animation mới tên <code class="inline">slash</code>.</li>
+            <li>Bấm dấu <strong>+ Add Track -> Property Track</strong> để khóa (bấm biểu tượng chìa khóa) thuộc tính <code class="inline">frame</code> hoặc <code class="inline">disabled</code> của <code class="inline">HitboxShape</code> tại từng mốc giây chính xác (0.0s, 0.4s, 0.7s).</li>
+            <li>Muốn gọi hàm như <code class="inline">spawn_dust()</code> đúng lúc chân chạm đất, chọn <strong>+ Add Track -> Call Method Track</strong> trỏ tới Node chứa script!</li>
+          </ol>`
+        },
+        {
+          heading: "3. Lật hướng & Chống xung đột Animation bằng code",
+          bodyHtml: `<p>Luôn ưu tiên thuộc tính <code class="inline">sprite.flip_h = (dir_x &lt; 0)</code> thay vì gán âm <code class="inline">scale.x = -1</code> lên thân <code class="inline">CharacterBody2D</code> (tránh lỗi đảo chiều tính toán vật lý trong Godot). Đồng thời giữ một biến cờ trạng thái (như <code class="inline">is_attacking</code>) để logic chạy/đứng yên không ngắt ngang đòn đánh đang phát!</p>`,
           code: `@onready var sprite: AnimatedSprite2D = $AnimatedSprite2D
 @onready var anim_player: AnimationPlayer = $AnimationPlayer
 
-func update_move_anim(dir_x: float) -> void:
+func update_move_anim(dir_x: float, is_attacking: bool) -> void:
+\tif is_attacking:
+\t\tanim_player.play("slash")
+\t\treturn # Dung lai, khong cho run/idle ghi de len don danh!
 \tif abs(dir_x) > 0.1:
 \t\tsprite.flip_h = dir_x < 0
 \t\tsprite.play("run")
@@ -86,22 +106,40 @@ func update_move_anim(dir_x: float) -> void:
       ],
       sections: [
         {
-          heading: "Vượt ra ngoài tween_property(): Parallel, Interval, Callback & Kill",
-          bodyHtml: `<p>Mặc định các bước của <code class="inline">Tween</code> chạy <strong>tuần tự</strong> (xong bước 1 mới tới bước 2). Muốn vừa phóng to vừa đổi màu cùng lúc, hãy bật <code class="inline">set_parallel(true)</code> rồi nối <code class="inline">chain()</code> hoặc <code class="inline">tween_callback(queue_free)</code> ở cuối!</p>`,
+          heading: "1. Tạo Tween bằng code & API đầy đủ trong Godot 4",
+          bodyHtml: `<p>Nếu <code class="inline">AnimationPlayer</code> dùng cho hoạt ảnh định sẵn, thì <strong><code class="inline">Tween</code></strong> sinh ra để tạo hiệu ứng động tức thời (câu chữ bay lên, nút bấm nảy to, lóe đỏ trúng đòn, mở rương) ngay trong GDScript mà không cần tạo Node trung gian.</p>
+          <p>Mặc định các dòng <code class="inline">tween_property()</code> xếp hàng <strong>chạy tuần tự</strong> từng bước một. Nhưng bạn hoàn toàn làm chủ được nhịp điệu bằng 4 lệnh sau:</p>
+          <ul>
+            <li><code class="inline">set_parallel(true)</code>: Bật chế độ cho nhiều <code class="inline">tween_property</code> tiếp theo chạy <strong>đồng thời cùng lúc</strong> (ví dụ: vừa phóng to vừa đổi màu đỏ).</li>
+            <li><code class="inline">chain()</code>: Ngắt chế độ song song để quay lại chạy nối tiếp sau khi nhóm trước kết thúc.</li>
+            <li><code class="inline">tween_interval(0.05)</code>: Chèn khoảng nghỉ chờ ngắn giữa các nhịp hiệu ứng.</li>
+            <li><code class="inline">tween_callback(func_ref)</code>: Tự động kích hoạt một hàm hậu kỳ (như <code class="inline">queue_free</code> hoặc reset cờ) ngay khi Tween hoàn tất!</li>
+          </ul>`
+        },
+        {
+          heading: "2. Quy tắc an toàn: Luôn kill() Tween cũ đang chạy dở",
+          bodyHtml: `<p>Khi người chơi nhấp chuột tấn công liên tục 5 lần mỗi giây vào một con quái, nếu mỗi lần bạn lại gọi <code class="inline">create_tween()</code> mới mà không hủy cái cũ, 5 Tween sẽ tranh nhau ghi đè lên cùng một thuộc tính <code class="inline">scale</code> làm vật thể giật rung điên cuồng! Giải pháp chuẩn là lưu Tween vào biến toàn lớp và gọi <code class="inline">flash_tween.kill()</code> trước khi tạo lại.</p>`,
           code: `var flash_tween: Tween
 
 func play_hit_tween() -> void:
 \tif flash_tween and flash_tween.is_valid():
-\t\tflash_tween.kill() # Huy tween cu tranh giat cuc!
+\t\tflash_tween.kill() # Huy tween cu truoc khi chay hieu ung moi!
+
 \tflash_tween = create_tween().set_parallel(true)
 \tflash_tween.tween_property(self, "scale", Vector2(1.25, 0.8), 0.1)
 \tflash_tween.tween_property(self, "modulate", Color(1, 0.4, 0.4, 1), 0.1)
 \tflash_tween.chain().tween_interval(0.05)
+\tflash_tween.chain().tween_property(self, "scale", Vector2.ONE, 0.12)
 \tflash_tween.chain().tween_callback(_on_hit_finished)`
         },
         {
-          heading: "AnimationTree StateMachine",
-          bodyHtml: `<p>Trong Inspector của <code class="inline">AnimationTree</code>: gắn <code class="inline">Anim Player</code> tới AnimationPlayer thật, đặt <code class="inline">Tree Root = AnimationNodeStateMachine</code>, bật <code class="inline">Active = true</code>. Trong code điều chuyển mượt bằng <code class="inline">$AnimationTree.get("parameters/playback").travel("Run")</code>.</p>`
+          heading: "3. Điều phối AnimationTree StateMachine",
+          bodyHtml: `<p>Khi nhân vật có nhiều hoạt ảnh phức tạp cần pha chuyển mượt (Idle <-> Run <-> Jump <-> Fall), hãy thêm Node <code class="inline">AnimationTree</code>:</p>
+          <ol>
+            <li>Trong Inspector: mục <strong>Anim Player</strong> chọn tới <code class="inline">AnimationPlayer</code> chứa dữ liệu, <strong>Tree Root</strong> chọn <em>New AnimationNodeStateMachine</em>, và tick <strong>Active = true</strong>.</li>
+            <li>Trong đồ thị dưới đáy Editor, nối mũi tên giữa các trạng thái và đặt điều kiện chuyển tiếp.</li>
+            <li>Trong code GDScript, ra lệnh chuyển trạng thái qua playback controller: <code class="inline">$AnimationTree.get("parameters/playback").travel("Run")</code>.</li>
+          </ol>`
         }
       ],
       commonBug: {
@@ -156,29 +194,37 @@ func play_hit_tween() -> void:
       ],
       sections: [
         {
-          heading: "Hiểu nhanh 4 cài đặt quan trọng của Camera2D trong Editor",
-          bodyHtml: `<p>Kéo Player trong mô phỏng bên phải để quan sát trực quan 4 vùng này:</p>
+          heading: "1. Cấu hình Camera2D trong Scene Tree & Inspector",
+          bodyHtml: `<p>Cách dễ nhất để Camera bám theo nhân vật là thả Node <code class="inline">Camera2D</code> làm <strong>con trực tiếp của <code class="inline">Player</code></strong> tại tọa độ cục bộ <code class="inline">(0, 0)</code> và đảm bảo <code class="inline">Enabled = true</code> trong Inspector.</p>
           <ul>
-            <li><strong>Position Smoothing</strong>: Bật lên để Camera đuổi theo có độ trễ mượt, không bị giật cục theo từng bước chân.</li>
-            <li><strong>Drag Horizontal / Vertical Enabled</strong>: Tạo hộp vùng tự do ở giữa (nét đứt vàng) — nhân vật đi nhẹ trong hộp đó Camera sẽ đứng yên tránh chóng mặt.</li>
-            <li><strong>Limit (Left, Top, Right, Bottom)</strong>: Khóa khung hình không vượt qua mép tường bản đồ (viền đỏ).</li>
+            <li><strong>Position Smoothing:</strong> Tick bật <em>Enabled</em> và đặt tốc độ khoảng <code class="inline">5.0–8.0</code> để Camera lướt đuổi theo nhẹ nhàng, tránh giật cứng mỗi khi nhân vật đổi hướng.</li>
+            <li><strong>Zoom:</strong> Đặt <code class="inline">Vector2(2, 2)</code> để phóng to x2 cho game Pixel Art, hoặc nhỏ hơn <code class="inline">1.0</code> để bao quát toàn cảnh chiến trường rộng.</li>
           </ul>`
         },
         {
-          heading: "Screen Shake dễ hiểu bằng biến trauma (0.0 -> 1.0)",
-          bodyHtml: `<p>Ý tưởng cực đơn giản: giữ 1 thanh năng lượng rung <code class="inline">trauma</code> từ <code class="inline">0</code> đến <code class="inline">1</code>. Mỗi frame giảm dần <code class="inline">trauma</code> về <code class="inline">0</code>, còn biên độ rung bằng <code class="inline">trauma * trauma * max_offset</code> gán vào thuộc tính <code class="inline">offset</code> của Camera2D (giữ nguyên <code class="inline">position</code> để không hỏng Smoothing)!</p>`,
+          heading: "2. Hiểu rõ Drag Margins (Vùng tự do) & Map Limits (Giới hạn viền)",
+          bodyHtml: `<p>Hai thiết lập cực quan trọng giúp nâng tầm độ chuyên nghiệp của màn hình game 2D:</p>
+          <ul>
+            <li><strong>Drag Horizontal / Vertical Enabled:</strong> Vẽ ra một hộp chữ nhật tự do ở chính giữa màn hình. Nhân vật đi lại bên trong hộp đó Camera sẽ đứng yên, chỉ khi đẩy chạm mép hộp Camera mới kéo theo — giúp mắt người chơi không bị mỏi khi nhảy qua lại bước ngắn!</li>
+            <li><strong>Limit (Left, Top, Right, Bottom):</strong> Đặt tọa độ biên của bản đồ TileMap. Camera sẽ dừng lại đúng mép tường thay vì lia ra ngoài khoảng không màu xám trống rỗng!</li>
+          </ul>`
+        },
+        {
+          heading: "3. Thuật toán Screen Shake chuẩn bằng biến trauma (rung trên offset)",
+          bodyHtml: `<p>Thay vì cộng/trừ ngẫu nhiên lộn xộn vào <code class="inline">position</code> (sẽ phá hỏng tâm bám của Camera2D và làm hỏng Smoothing), hãy giữ một thanh năng lượng rung <code class="inline">trauma</code> từ <code class="inline">0.0</code> đến <code class="inline">1.0</code>, bình phương lên (<code class="inline">trauma * trauma</code>) để cảm giác rung giảm dần thật tự nhiên, rồi gán độ lệch vào thuộc tính <strong><code class="inline">offset</code></strong>!</p>`,
           code: `extends Camera2D
 
 var trauma: float = 0.0
-var max_offset: float = 16.0
+@export var max_offset: float = 16.0
+@export var decay_rate: float = 2.0
 
 func trigger_shake(power: float) -> void:
 \ttrauma = min(1.0, trauma + power)
 
 func _process(delta: float) -> void:
 \tif trauma > 0.0:
-\t\ttrauma = max(0.0, trauma - 2.0 * delta)
-\t\tvar amount = trauma * trauma * max_offset
+\t\ttrauma = max(0.0, trauma - decay_rate * delta)
+\t\tvar amount := trauma * trauma * max_offset
 \t\toffset = Vector2(randf_range(-amount, amount), randf_range(-amount, amount))
 \telse:
 \t\toffset = Vector2.ZERO`
@@ -237,15 +283,33 @@ func _process(delta: float) -> void:
       ],
       sections: [
         {
-          heading: "3 Kỹ thuật Game Feel cốt lõi trong 2D",
-          bodyHtml: `<ul>
-            <li><strong>Knockback</strong>: Tính vector từ tâm kẻ đánh tới người nhận đòn <code class="inline">attacker_pos.direction_to(global_position) * force</code>, cộng vào <code class="inline">velocity</code> rồi cho giảm dần bằng <code class="inline">move_toward()</code>.</li>
-            <li><strong>Dash</strong>: Khóa hướng di chuyển trong <code class="inline">0.15s</code> với vận tốc cao gấp 2.5 lần chạy thường, tạm bỏ qua trọng lực.</li>
-            <li><strong>Hitstop</strong>: Giảm <code class="inline">Engine.time_scale = 0.05</code> trong 0.08 giây thực rồi trả về <code class="inline">1.0</code>.</li>
-          </ul>`,
+          heading: "1. Ba trụ cột tạo 'Sức nặng' (Game Feel) khi chiến đấu",
+          bodyHtml: `<p>Cùng một thanh kiếm trừ 20 máu, vì sao game indie đỉnh cao đánh rất sướng tay còn game thử nghiệm lại thấy "trơn tuột"? Câu trả lời nằm ở 3 phản hồi đồng bộ diễn ra trong phần nhỏ của một giây:</p>
+          <ul>
+            <li><strong>Knockback (Đẩy lùi):</strong> Tác động tức thời một xung lực hất văng đối thủ rời khỏi điểm trúng đòn.</li>
+            <li><strong>Hitstop (Khựng nhịp thời gian):</strong> Làm chậm toàn bộ thế giới trong tích tắc (~0.06–0.09 giây) ngay khoảnh khắc kiếm chạm thịt để bộ não cảm nhận lực va đập.</li>
+            <li><strong>Dash + Cooldown:</strong> Kỹ năng lướt bứt tốc ngắn giúp né đòn kịch tính, có hồi chiêu rõ ràng để tránh spam vô hạn.</li>
+          </ul>`
+        },
+        {
+          heading: "2. Knockback chuẩn hướng bằng direction_to() & Lướt Dash",
+          bodyHtml: `<p>Hàm <code class="inline">a.direction_to(b)</code> tự động lấy vector từ nguồn A trỏ tới nạn nhân B và chuẩn hóa độ dài về <code class="inline">1.0</code>. Bạn chỉ cần nhân với <code class="inline">force</code> gán vào <code class="inline">velocity</code> (rồi cho ma sát ở <code class="inline">_physics_process</code> hãm dần bằng <code class="inline">move_toward</code>).</p>
+          <p>Với kỹ năng <strong>Dash</strong>, gắn 2 Node <code class="inline">Timer</code> (bật <code class="inline">one_shot = true</code>): <code class="inline">DashTimer</code> (0.16s) quyết định quãng đường lướt tốc độ cao, còn <code class="inline">DashCooldown</code> (0.8s) mở khóa lại biến cờ <code class="inline">can_dash = true</code> khi <code class="inline">timeout</code>!</p>`,
           code: `func apply_knockback(source_pos: Vector2, force: float) -> void:
 \tvar push_dir := source_pos.direction_to(global_position)
-\tvelocity = push_dir * force`
+\tvelocity = push_dir * force
+
+func start_dash(dir: Vector2) -> void:
+\tif not can_dash or dir == Vector2.ZERO:
+\t\treturn
+\tcan_dash = false
+\tvelocity = dir.normalized() * 500.0
+\t$DashCooldown.start()`
+        },
+        {
+          heading: "3. Cạm bẫy kinh điển của Hitstop khi dùng Engine.time_scale",
+          bodyHtml: `<p>Khi tạo Hitstop bằng <code class="inline">Engine.time_scale = 0.05</code> (làm game chậm đi 20 lần), nếu bạn gọi nhầm <code class="inline">await get_tree().create_timer(0.08).timeout</code> thông thường, chiếc Timer đó cũng bị làm chậm đi 20 lần và kẹt game tới <strong>1.6 giây</strong>!</p>
+          <p>Hãy luôn truyền tham số thứ tư <code class="inline">ignore_time_scale = true</code>: <code class="inline">get_tree().create_timer(0.08, true, false, true)</code> để Timer đếm chính xác theo đồng hồ thực bên ngoài, rồi lập tức trả <code class="inline">Engine.time_scale = 1.0</code>!</p>`
         }
       ],
       commonBug: {
@@ -302,11 +366,27 @@ func _process(delta: float) -> void:
       ],
       sections: [
         {
-          heading: "TileMapLayer (Godot 4.3+) & Quy tắc Y-Sort",
-          bodyHtml: `<p>Godot 4.3+ khuyến cáo tách từng lớp thành một Node <code class="inline">TileMapLayer</code> độc lập (Ground, Walls, Decor) dùng chung một <code class="inline">TileSet</code>. Trong game Top-Down, đặt <code class="inline">y_sort_enabled = true</code> trên Node cha và kéo Offset của Sprite sao cho tâm nằm ngay dưới CHÂN nhân vật và GỐC cây!</p>`,
+          heading: "1. Chuyển sang TileMapLayer (Chuẩn hiện đại từ Godot 4.3+)",
+          bodyHtml: `<p>Trước Godot 4.3, tất cả lớp gạch nền, tường và cây cỏ nhồi chung vào một Node <code class="inline">TileMap</code> duy nhất rất khó sắp thứ tự trên/dưới. Từ Godot 4.3+, mỗi lớp là một Node <strong><code class="inline">TileMapLayer</code> độc lập</strong> (ví dụ: <code class="inline">GroundLayer</code>, <code class="inline">WallLayer</code>, <code class="inline">DecorLayer</code>) dùng chung một tài nguyên <code class="inline">TileSet</code>.</p>
+          <p>Cách tách này cho phép bạn chen <code class="inline">Player</code> vào đúng giữa lớp nền dưới chân và lớp tán lá trên đầu dễ dàng qua thứ tự trong Scene Tree!</p>`
+        },
+        {
+          heading: "2. Chiều sâu chuyển động với Parallax2D",
+          bodyHtml: `<p>Godot 4.3+ đơn giản hóa hệ thống phông nền cuốn thành Node <code class="inline">Parallax2D</code> (thay thế cặp <code class="inline">ParallaxBackground</code>/<code class="inline">ParallaxLayer</code> rườm rà cũ):</p>
+          <ul>
+            <li><code class="inline">scroll_scale</code>: Tỉ lệ tốc độ trôi so với Camera. Đặt <code class="inline">Vector2(0.2, 0.0)</code> cho dãy núi xa, <code class="inline">Vector2(0.6, 0.0)</code> cho hàng cây trung cảnh.</li>
+            <li><code class="inline">repeat_size</code>: Chiều rộng/cao của tấm ảnh lặp lại để tạo bầu trời vô tận không bao giờ bị hụt mép.</li>
+            <li><code class="inline">autoscroll</code>: Tạo mây bay hoặc sương mù tự động trôi ngang ngay cả khi nhân vật đứng yên.</li>
+          </ul>`
+        },
+        {
+          heading: "3. Nguyên tắc vàng Y-Sort cho góc nhìn 2.5D Top-Down",
+          bodyHtml: `<p>Trong game góc nhìn hơi nghiêng (Stardew Valley, Hyper Light Drifter), khi nhân vật đi lên phía sau thân cây thì phải bị tán cây che, còn khi bước xuống dưới gốc cây thì phải đứng đè lên trước thân cây. Godot xử lý tự động điều này qua thuộc tính <strong><code class="inline">y_sort_enabled = true</code></strong> đặt trên Node cha chứa chung cả Cây, Tảng đá và Nhân vật.</p>
+          <p><strong>Bí quyết bắt buộc:</strong> Bộ Y-Sort luôn so sánh tọa độ Y của <strong>điểm tâm (Origin)</strong> từng Node. Do đó bạn PHẢI kéo <code class="inline">Offset</code> của Sprite nhân vật và Sprite cây lên phía trên sao cho dấu thập tâm <code class="inline">(0, 0)</code> nằm ngay tại <strong>đế giày nhân vật</strong> và <strong>gốc rễ cây</strong>!</p>`,
           code: `extends Node2D
 
 func _ready() -> void:
+\t# Bat Y-Sort tren nhom chua Player, Enemy va Tree (cac Sprite cung cap)
 \t$Entities.y_sort_enabled = true
 \t$SkyParallax.scroll_scale = Vector2(0.25, 0.0)
 \t$SkyParallax.autoscroll = Vector2(-20.0, 0.0)`
@@ -369,20 +449,31 @@ func _ready() -> void:
       ],
       sections: [
         {
-          heading: "Hiểu sâu 3 thành phần Ánh sáng 2D trong Godot Editor",
-          bodyHtml: `<ul>
-            <li><strong>1. CanvasModulate</strong>: Hoạt động bằng phép <em>nhân màu (Multiply)</em> lên mọi CanvasItem cùng CanvasLayer. Chọn màu tối (VD <code class="inline">#1a2038</code>) để làm ban đêm — nhớ tách UI sang <code class="inline">CanvasLayer</code> khác nếu không thanh máu cũng tối thui!</li>
-            <li><strong>2. PointLight2D</strong>: Bắt buộc gán <strong>Texture</strong> (trong Inspector chọn <em>New GradientTexture2D -> Fill = Radial</em> từ trắng vào trong suốt). Chọn <strong>Blend Mode = Add</strong> để đèn cộng sáng rực, hoặc <strong>Mix</strong> để pha màu tự nhiên. Bật <strong>Shadow -> Enabled = true</strong> để có bóng đổ.</li>
-            <li><strong>3. LightOccluder2D</strong>: Vẽ đa giác <code class="inline">OccluderPolygon2D</code> trong Inspector. Mẹo quan trọng: đặt đa giác nằm hơi lọt vào <em>bên trong lõi tường</em> hoặc chỉnh <strong>SDF / Cull Mode (Clockwise / CounterClockwise)</strong> để mặt trước của tường vẫn nhận được ánh sáng đèn mà phía sau mới đổ bóng đen!</li>
-          </ul>`,
+          heading: "1. Nguyên lý nhân màu của CanvasModulate & Quy tắc tách HUD",
+          bodyHtml: `<p><code class="inline">CanvasModulate</code> hoạt động bằng phép tính <strong>nhân màu (Multiply)</strong> lên toàn bộ mọi Node <code class="inline">CanvasItem</code> nằm cùng một <code class="inline">CanvasLayer</code> với nó.</p>
+          <p>Nếu bạn đặt màu trắng <code class="inline">#ffffff</code> (1.0, 1.0, 1.0), thế giới giữ nguyên ánh sáng ban ngày; khi nội suy dần sang xanh tím đậm ban đêm <code class="inline">#1a2038</code>, toàn cảnh tối xuống tự nhiên. <strong>Quan trọng:</strong> Vì HUD (thanh máu, mini-map) luôn phải sáng rõ nên bắt buộc phải đặt HUD bên trong một Node <code class="inline">CanvasLayer</code> tách biệt!</p>`
+        },
+        {
+          heading: "2. Thiết lập PointLight2D từng bước trong Inspector",
+          bodyHtml: `<ol>
+            <li>Thêm Node <code class="inline">PointLight2D</code> (ví dụ gắn trên ngọn đuốc).</li>
+            <li>Mục <strong>Texture</strong> (bắt buộc không được để trống!): bấm tạo <em>New GradientTexture2D</em> -> mở phần <strong>Fill</strong> đổi từ <em>Linear</em> sang <strong>Radial</strong> -> chỉnh điểm tâm là màu trắng sáng mờ dần ra viền trong suốt (Alpha = 0).</li>
+            <li>Chỉnh <strong>Color</strong> sang vàng cam ấm, điều chỉnh cường độ <strong>Energy</strong> (1.2–2.0) và chọn <strong>Blend Mode = Add</strong> (cộng sáng rực rỡ) hoặc <strong>Mix</strong> (pha màu mềm mại).</li>
+            <li>Mở mục <strong>Shadow</strong> -> bật <strong>Enabled = true</strong> để đèn biết tính tia chặn bóng đổ.</li>
+          </ol>`
+        },
+        {
+          heading: "3. Tạo bóng đổ sắc nét với LightOccluder2D không làm đen tường",
+          bodyHtml: `<p>Gắn <code class="inline">LightOccluder2D</code> lên cột đá hoặc bức tường rồi vẽ đa giác <strong>OccluderPolygon2D</strong> trong Inspector. Một lỗi thẩm mỹ rất hay gặp là bóng đen che luôn cả bề mặt gạch phía trước tường: hãy thu đa giác hơi lọt vào <em>bên trong lõi tường</em>, hoặc chỉnh thuộc tính <strong>Cull Mode</strong> (<code class="inline">Clockwise</code> / <code class="inline">CounterClockwise</code>) và <strong>Range -> Item Cull Mask</strong> để chỉ phần phía sau tường mới đổ bóng!</p>`,
           code: `extends Node2D
 
 func set_day_night(night_factor: float) -> void:
-\t# night_factor = 0.0 (ban ngay trang) -> 1.0 (dem xanh dam)
-\tvar day_col = Color(1.0, 1.0, 1.0, 1.0)
-\tvar night_col = Color(0.12, 0.16, 0.32, 1.0)
+\t# night_factor = 0.0 (ban ngay trang) -> 1.0 (dem toi xanh tham)
+\tvar day_col := Color(1.0, 1.0, 1.0, 1.0)
+\tvar night_col := Color(0.12, 0.16, 0.32, 1.0)
 \t$CanvasModulate.color = lerp(day_col, night_col, night_factor)
-\t$TorchLight.energy = lerp(0.0, 1.8, night_factor)`
+\t$TorchLight.energy = lerp(0.0, 1.8, night_factor)
+\t$TorchLight.visible = night_factor > 0.1`
         }
       ],
       commonBug: {
@@ -441,13 +532,31 @@ func set_day_night(night_factor: float) -> void:
       ],
       sections: [
         {
-          heading: "Cấu hình vụ nổ One-Shot đúng cách",
-          bodyHtml: `<p>Bấm nút <em>Bắn GPUParticles2D</em> trong mô phỏng bên phải để quan sát các hạt bung ra đồng thời (<code class="inline">explosiveness = 1.0</code>). Khi hiệu ứng kết thúc, kết nối signal <code class="inline">finished</code> để tự xóa tránh rò rỉ bộ nhớ!</p>`,
+          heading: "1. GPUParticles2D vs CPUParticles2D — Chọn loại nào?",
+          bodyHtml: `<p>Godot 4 có hai hệ thống hạt song song phục vụ từng hoàn cảnh khác nhau:</p>
+          <ul>
+            <li><code class="inline">GPUParticles2D</code>: Toàn bộ vị trí, vận tốc, lực hấp dẫn của hàng nghìn hạt được tính thẳng trên card đồ họa (GPU) qua tài nguyên <code class="inline">ParticleProcessMaterial</code>. Siêu mượt cho mưa rơi dày, lửa trại rực, bụi phép hàng trăm hạt.</li>
+            <li><code class="inline">CPUParticles2D</code>: Chạy hoàn toàn trên CPU. Dùng khi bạn xuất game HTML5 WebGL cũ (nơi GPU Compute Shader đôi khi hạn chế) hoặc chỉ cần ít hạt đơn giản không cần Shader phức tạp. (Editor có nút bấm chuyển đổi qua lại chỉ 1 click!).</li>
+          </ul>`
+        },
+        {
+          heading: "2. Bộ thông số quan trọng nhất trong ParticleProcessMaterial",
+          bodyHtml: `<ul>
+            <li><strong>Amount & Lifetime:</strong> Tổng số lượng hạt sống đồng thời và tuổi thọ mỗi hạt tính bằng giây.</li>
+            <li><strong>Explosiveness (0.0 -> 1.0):</strong> Giá trị <code class="inline">0.0</code> phun hạt rải đều liên tục (khói ống khói); đặt <code class="inline">1.0</code> toàn bộ hạt bung nổ đồng loạt cùng 1 khung hình (tia lửa va chạm, nổ bom).</li>
+            <li><strong>Spread & Initial Velocity:</strong> Góc tỏa (180 độ bung tròn mọi hướng, 25 độ phun tia hẹp) và tốc độ ban đầu Min–Max để từng hạt bay khác nhau tự nhiên.</li>
+            <li><strong>Scale / Color Ramp:</strong> Thu nhỏ dần hạt trước khi biến mất hoặc đổi màu từ vàng sáng -> cam -> khói xám mờ dần (Alpha về 0) thay vì tắt phụt đột ngột!</li>
+          </ul>`
+        },
+        {
+          heading: "3. Tự động hủy hạt One-Shot bằng signal finished",
+          bodyHtml: `<p>Với hiệu ứng nổ ngắn sinh ra khi quái chết, hãy bật <code class="inline">one_shot = true</code>, gắn hàm dọn dẹp vào tín hiệu <code class="inline">finished</code> rồi gọi <code class="inline">restart()</code> (hoặc <code class="inline">emitting = true</code>). Ngay khi hạt cuối cùng tan biến, Node tự xóa sạch khỏi bộ nhớ!</p>`,
           code: `extends GPUParticles2D
 
 func _ready() -> void:
 \tone_shot = true
 \texplosiveness = 1.0
+\t# Tu dong xoa khoi Scene Tree ngay sau khi hat cuoi cung tan bien
 \tfinished.connect(queue_free)
 \trestart()`
         }
@@ -507,20 +616,31 @@ func _ready() -> void:
       ],
       sections: [
         {
-          heading: "Thao tác thiết lập Audio Bus trong Godot Editor",
+          heading: "1. AudioStreamPlayer vs AudioStreamPlayer2D",
+          bodyHtml: `<p>Godot phân tách rõ âm thanh toàn cục và âm thanh theo không gian tọa độ:</p>
+          <ul>
+            <li><code class="inline">AudioStreamPlayer</code>: Âm lượng đồng đều 100% ở mọi nơi trên bản đồ. Chỉ dùng cho <strong>Nhạc nền (BGM)</strong> và âm thanh nút bấm giao diện UI.</li>
+            <li><code class="inline">AudioStreamPlayer2D</code>: Phát ra âm thanh tại đúng vị trí Node trong thế giới game! Khi Camera/Player tiến lại gần đống lửa hay thác nước, âm thanh tự động to lên và nghiêng loa Trái/Phải (<code class="inline">panning</code>); càng ra xa tới <code class="inline">max_distance</code> càng nhỏ dần rồi tắt hẳn.</li>
+          </ul>`
+        },
+        {
+          heading: "2. Quy trình tạo Audio Bus (Master / BGM / SFX) trong Godot Editor",
           bodyHtml: `<ol>
             <li>Nhấn vào tab <strong>Audio</strong> nằm ở thanh công cụ dưới cùng màn hình Godot Editor.</li>
-            <li>Bấm nút <strong>Add Bus</strong> tạo thêm 2 kênh mới: đặt tên chính xác là <code class="inline">BGM</code> và <code class="inline">SFX</code> (cả hai đều trỏ đầu ra vào <code class="inline">Master</code>).</li>
-            <li>Bạn có thể bấm <strong>Add Effect</strong> ngay trên kênh SFX để gắn hiệu ứng <em>Reverb</em> (tiếng vang trong hang động) hoặc <em>Compressor</em> không cần viết code!</li>
-            <li>Chọn Node <code class="inline">AudioStreamPlayer2D</code> -> sang Inspector mục <strong>Bus</strong> chọn <code class="inline">SFX</code>, chỉnh <strong>Max Distance</strong> (bán kính còn nghe được) và <strong>Attenuation</strong> (độ dốc suy giảm).</li>
+            <li>Bấm nút <strong>Add Bus</strong> để thêm 2 kênh mới nằm bên phải Master: đặt tên chuẩn là <code class="inline">BGM</code> và <code class="inline">SFX</code> (đảm bảo cột Send của cả hai đều trỏ về <code class="inline">Master</code>).</li>
+            <li>Bạn có thể bấm <strong>Add Effect</strong> trên một Bus để thêm bộ lọc vang vọng <em>Reverb</em> (trong hang động) hay <em>LowPassFilter</em> (dưới nước) hoàn toàn trực quan!</li>
+            <li>Chọn từng Node âm thanh trong Scene -> ở Inspector mục <strong>Bus</strong> đổi sang <code class="inline">BGM</code> hoặc <code class="inline">SFX</code>.</li>
           </ol>`
         },
         {
-          heading: "Điều khiển âm lượng & Pitch bằng GDScript",
-          bodyHtml: `<p>Godot dùng đơn vị Decibel (dB) cho thanh trượt âm lượng, nên cần hàm <code class="inline">linear_to_db(0.0 .. 1.0)</code> khi nối thanh kéo Slider trong Settings Menu!</p>`,
+          heading: "3. Đổi Decibel cho thanh trượt UI & Biến tấu Pitch chống nhàm tai",
+          bodyHtml: `<p>Bộ trộn âm thanh của Godot nhận đơn vị logarit <strong>Decibel (dB)</strong> từ khoảng <code class="inline">-80dB</code> (im lặng) tới <code class="inline">0dB</code> (tối đa). Vì thanh trượt Settings UI kéo tuyến tính từ <code class="inline">0.0</code> tới <code class="inline">1.0</code>, luôn chuyển đổi qua hàm có sẵn <strong><code class="inline">linear_to_db()</code></strong>.</p>
+          <p>Ngoài ra, với tiếng bước chân hoặc tiếng vung kiếm lặp lại nhiều lần, hãy random nhẹ <code class="inline">$SFX.pitch_scale = randf_range(0.9, 1.1)</code> trước khi gọi <code class="inline">play()</code> để tai người chơi luôn thấy tự nhiên!</p>`,
           code: `func set_bus_volume(bus_name: String, linear_val: float) -> void:
-\tvar idx := AudioServer.get_bus_index(bus_name)
-\tAudioServer.set_bus_volume_db(idx, linear_to_db(linear_val))`
+\tvar idx: int = AudioServer.get_bus_index(bus_name)
+\tif idx >= 0:
+\t\tAudioServer.set_bus_volume_db(idx, linear_to_db(clamp(linear_val, 0.0, 1.0)))
+\t\tAudioServer.set_bus_mute(idx, linear_val <= 0.001)`
         }
       ],
       commonBug: {
@@ -578,16 +698,26 @@ func _ready() -> void:
       ],
       sections: [
         {
-          heading: "Bộ tứ Container không thể thiếu trong mọi UI Godot",
-          bodyHtml: `<p>Thử bật tắt <strong>CenterContainer</strong>, <strong>PanelContainer</strong>, kéo thanh <strong>MarginContainer</strong> và đổi kích thước Viewport ở mô phỏng bên phải!</p>
+          heading: "1. Hiểu Anchor Presets để UI không bao giờ vỡ khung hình",
+          bodyHtml: `<p>Thế giới Node <code class="inline">Control</code> (màu xanh lá trong Scene Tree) không dùng tọa độ cố định đơn thuần mà Neo (<strong>Anchor</strong>) vị trí tương đối theo phần trăm cạnh của khung cha.</p>
+          <p>Trên thanh công cụ phía trên Viewport khi chọn Node Control, biểu tượng hình chữ thập xanh dương (<strong>Anchor Presets</strong>) cho phép bạn bấm 1 click để ghim <strong>Full Rect</strong> (phủ kín toàn màn hình), <strong>Top-Left</strong> (thanh máu góc trên trái), hoặc <strong>Center</strong> (bảng thông báo chính giữa dù người chơi mở cửa sổ 1280x720 hay màn hình 4K)!</p>`
+        },
+        {
+          heading: "2. Bộ tứ Container vàng trong mọi giao diện chuyên nghiệp",
+          bodyHtml: `<p>Đừng bao giờ tự đặt tọa độ từng nút bằng tay! Hãy lồng các Container từ ngoài vào trong để Godot tự động tính toán lề và khoảng cách chuẩn pixel:</p>
           <ul>
-            <li><strong>CenterContainer</strong>: Giữ 1 Node con luôn nằm chính giữa khung cha.</li>
-            <li><strong>PanelContainer</strong>: Khung nền có viền tự động co giãn vừa khít với kích thước con bên trong.</li>
-            <li><strong>MarginContainer</strong>: Tạo khoảng trống lề (Top/Bottom/Left/Right) đều đặn giữa khung viền và các nút con.</li>
-            <li><strong>VBox / HBox / GridContainer</strong>: Sắp xếp danh sách nút theo cột dọc, hàng ngang hoặc lưới nhiều cột.</li>
-          </ul>`,
+            <li><code class="inline">CenterContainer</code>: Ép toàn bộ nhánh con nằm cân đối chính giữa màn hình.</li>
+            <li><code class="inline">PanelContainer</code>: Vẽ hộp nền (StyleBox) và tự động phình to/thu nhỏ vừa khít theo nội dung con nằm bên trong.</li>
+            <li><code class="inline">MarginContainer</code>: Tạo đệm lề 4 phía (<code class="inline">Theme Overrides -> Constants</code>) để chữ và nút không dính sát vào viền khung.</li>
+            <li><code class="inline">VBoxContainer</code> / <code class="inline">HBoxContainer</code> / <code class="inline">GridContainer</code>: Tự xếp hàng loạt Button, Label thẳng tắp theo hàng dọc, ngang hoặc bảng lưới nhiều cột.</li>
+          </ul>`
+        },
+        {
+          heading: "3. Custom Minimum Size, Container Sizing & Unique Name (%)",
+          bodyHtml: `<p>Một lỗi phổ biến của người mới là kéo thả mở rộng nút bên trong <code class="inline">VBoxContainer</code> rồi thắc mắc sao nó tự co lại như cũ — nguyên nhân là Container nắm toàn quyền quyết định kích thước con! Muốn ép kích thước tối thiểu cho nút, hãy chỉnh mục <strong>Layout -> Custom Minimum Size</strong> (ví dụ <code class="inline">x = 220, y = 48</code>) và tích bật <strong>Container Sizing -> Expand</strong> khi muốn chia đều khoảng trống.</p>`,
           code: `extends Control
 
+# Dung Unique Name (%PlayButton) de di chuyen nut trong cay UI ma khong dut duong dan
 @onready var play_btn: Button = %PlayButton
 
 func _ready() -> void:
@@ -649,19 +779,35 @@ func _on_play_pressed() -> void:
       ],
       sections: [
         {
-          heading: "Thiết lập Pause Menu trong Godot Editor & Code",
-          bodyHtml: `<ol>
-            <li>Chọn Node gốc của bảng tạm dừng (<code class="inline">PauseMenu</code>) trong Scene Tree -> nhìn xuống dưới cùng của Inspector mục <strong>Node -> Process -> Mode</strong>.</li>
-            <li>Đổi từ <em>Inherit</em> sang <strong>Always</strong> (hoặc <em>When Paused</em>). Nếu để Inherit, khi chạy <code class="inline">get_tree().paused = true</code> thì chính PauseMenu cũng ngừng nhận click chuột! (Thử ngay ở mô phỏng bên phải!)</li>
-          </ol>`,
+          heading: "1. Vì sao HUD bắt buộc phải đặt trong CanvasLayer?",
+          bodyHtml: `<p>Nếu bạn thả thanh máu (<code class="inline">ProgressBar</code>) trực tiếp dưới gốc màn chơi <code class="inline">World</code>, ngay khi <code class="inline">Camera2D</code> đi theo nhân vật sang phải thì thanh máu đứng lại ngoài màn hình và trôi mất! Đặt giao diện làm con của Node <strong><code class="inline">CanvasLayer</code></strong> (<code class="inline">Layer = 1</code>) giúp nó nổi cố định trên mặt kính camera, đồng thời miễn nhiễm với màu tối của <code class="inline">CanvasModulate</code>.</p>`
+        },
+        {
+          heading: "2. Hiểu 4 giá trị Process Mode trong Inspector",
+          bodyHtml: `<p>Khi gọi <code class="inline">get_tree().paused = true</code>, toàn bộ cây Node mặc định sẽ đóng băng. Để chọn lọc thứ gì dừng và thứ gì vẫn chạy (như Pause Menu, nút Resume, nhạc nền êm dịu), hãy chọn Node -> kéo xuống dưới cùng Inspector phần <strong>Node -> Process -> Mode</strong>:</p>
+          <ul>
+            <li><strong>Inherit (mặc định):</strong> Nghe theo cài đặt của Node Cha trực tiếp.</li>
+            <li><strong>Pausable:</strong> Dừng hẳn khi <code class="inline">paused == true</code> (dùng cho Player, Quái vật, Đạn).</li>
+            <li><strong>When Paused:</strong> Chỉ hoạt động trong lúc game đang tạm dừng!</li>
+            <li><strong>Always:</strong> Chạy bất kể game có đang Pause hay không (chuẩn cho <code class="inline">GameHUD</code> / <code class="inline">PauseMenu</code> lắng nghe phím ESC).</li>
+          </ul>`
+        },
+        {
+          heading: "3. Viết nút Pause/Resume & Thanh máu mượt bằng Tween",
+          bodyHtml: `<p>Nếu người chơi bị trừ 30 máu, đừng chỉ gán cứng <code class="inline">value = new_hp</code> trông hơi khô — hãy nối một <code class="inline">create_tween().tween_property(hp_bar, "value", new_hp, 0.2)</code> để thanh máu trượt êm mượt!</p>`,
           code: `extends CanvasLayer
 
 func _ready() -> void:
+\t# Bat Always cho PauseMenu de nut Tiep Tuc & phim ESC khong bi dong bang
 \t$PauseMenu.process_mode = Node.PROCESS_MODE_ALWAYS
 \t$PauseMenu.visible = false
 
+func _unhandled_input(event: InputEvent) -> void:
+\tif event.is_action_pressed("ui_cancel"):
+\t\ttoggle_pause()
+
 func toggle_pause() -> void:
-\tvar next_paused = not get_tree().paused
+\tvar next_paused: bool = not get_tree().paused
 \tget_tree().paused = next_paused
 \t$PauseMenu.visible = next_paused`
         }
@@ -722,18 +868,35 @@ func toggle_pause() -> void:
       ],
       sections: [
         {
-          heading: "Vòng đời enter() -> physics_update() -> exit()",
-          bodyHtml: `<p>Thử chuyển trạng thái trong đồ thị bên phải! Khi chuyển từ <code class="inline">RUN</code> sang <code class="inline">DASH</code>, StateMachine luôn gọi <code class="inline">RUN.exit()</code> để dọn dẹp hiệu ứng cũ rồi mới gọi <code class="inline">DASH.enter()</code>.</p>`,
+          heading: "1. Vì sao cần State Machine thay cho chục biến cờ Boolean?",
+          bodyHtml: `<p>Khi bắt đầu làm game, nhiều người viết nhân vật bằng hàng loạt biến cờ kiểu <code class="inline">is_jumping</code>, <code class="inline">is_dashing</code>, <code class="inline">is_attacking</code>, <code class="inline">is_hurt</code>, <code class="inline">is_climbing</code>. Chỉ cần thêm kỹ năng mới, hàng chục câu <code class="inline">if not is_dashing and not is_hurt...</code> chồng chéo gây ra bug nhân vật vừa nằm bệt ăn đòn vừa vung kiếm lướt trên không!</p>
+          <p><strong>Finite State Machine (FSM)</strong> giải quyết triệt để vấn đề này bằng nguyên tắc: <em>Tại bất kỳ thời điểm nào, nhân vật chỉ ở TRONG DUY NHẤT MỘT TRẠNG THÁI hợp lệ!</em></p>`
+        },
+        {
+          heading: "2. Kiến trúc Node StateMachine & Vòng đời State",
+          bodyHtml: `<p>Có hai cách cài FSM phổ biến trong Godot: gọn nhẹ bằng <code class="inline">enum State</code> trong 1 file (cho nhân vật đơn giản/quái nhỏ), hoặc chuyên nghiệp bằng <strong>Node con tách biệt</strong> dưới một Node quản lý <code class="inline">StateMachine</code> (dễ mở rộng cho Boss nhiều chiêu thức). Mỗi Node State có 3 hàm vòng đời cố định:</p>
+          <ul>
+            <li><code class="inline">enter()</code>: Chạy 1 lần duy nhất khi vừa bước vào trạng thái (phát animation mới, bật hitbox, set timer).</li>
+            <li><code class="inline">physics_update(delta)</code>: Chạy mỗi tick vật lý khi trạng thái này đang kích hoạt.</li>
+            <li><code class="inline">exit()</code>: Chạy 1 lần khi chuẩn bị rời sang trạng thái khác (tắt bụi chân, tắt hitbox kiếm, dọn hiệu ứng thừa).</li>
+          </ul>`
+        },
+        {
+          heading: "3. Quy tắc chuyển trạng thái an toàn transition_to()",
+          bodyHtml: `<p>Lưu ý hai điều sống còn để FSM không lỗi: <strong>(1)</strong> Tuyệt đối không đặt logic di chuyển vào <code class="inline">_physics_process()</code> của từng Node State con (nếu không cả 10 State chạy đè lên nhau — chỉ duy nhất <code class="inline">StateMachine</code> chạy rồi gọi <code class="inline">current_state.physics_update(delta)</code>). <strong>(2)</strong> Nếu <code class="inline">next_state == current_state</code> phải <code class="inline">return</code> ngay để animation không bị reset về frame 0 mỗi nhịp!</p>`,
           code: `# StateMachine.gd
 extends Node
 
 var states: Dictionary = {}
-var current_state_name: String = "IDLE"
+var current_state: Node = null
 
 func transition_to(next_name: String) -> void:
-\tif not states.has(next_name) or next_name == current_state_name:
+\tif not states.has(next_name) or states[next_name] == current_state:
 \t\treturn
-\tcurrent_state_name = next_name`
+\tif current_state:
+\t\tcurrent_state.exit()
+\tcurrent_state = states[next_name]
+\tcurrent_state.enter()`
         }
       ],
       commonBug: {
@@ -787,16 +950,31 @@ func transition_to(next_name: String) -> void:
       ],
       sections: [
         {
-          heading: "Tạo Custom Resource và sử dụng trong Inspector",
-          bodyHtml: `<p>Tạo tệp <code class="inline">item_data.gd</code> kế thừa <code class="inline">Resource</code> kèm <code class="inline">class_name ItemData</code>. Từ giờ trong cửa sổ FileSystem của Godot, bạn bấm chuột phải -> <em>Create New -> Resource -> ItemData</em> để tạo ra <code class="inline">sword.tres</code>, <code class="inline">potion.tres</code> chỉnh sửa cực gọn!</p>`,
-          code: `# item_data.gd
+          heading: "1. Tách Dữ liệu khỏi Scene bằng Custom Resource (.tres)",
+          bodyHtml: `<p>Nếu game RPG của bạn có 80 loại vũ khí và 50 bình thuốc, đừng bao giờ nhân bản 130 file <code class="inline">.tscn</code> khác nhau hay gõ mảng khổng lồ rối mắt! Trong Godot, bạn có thể tạo khuôn mẫu dữ liệu riêng bằng cách tạo một script kế thừa lớp <strong><code class="inline">Resource</code></strong> kèm dòng khai báo <strong><code class="inline">class_name ItemData</code></strong>.</p>
+          <p>Nhờ từ khóa <code class="inline">class_name</code>, chỉ 1 giây sau khi lưu script, Godot Editor tự đưa loại dữ liệu <code class="inline">ItemData</code> do chính bạn định nghĩa vào danh sách tạo mới trong bảng FileSystem!</p>`
+        },
+        {
+          heading: "2. Quy trình tạo và chỉnh sửa tệp .tres trong Godot Editor",
+          bodyHtml: `<ol>
+            <li>Lưu tệp <code class="inline">res://resources/item_data.gd</code> chứa các biến <code class="inline">@export</code> (tên, icon Texture2D, sát thương, số lượng tối đa mỗi ô <code class="inline">max_stack</code>).</li>
+            <li>Ở cửa sổ <strong>FileSystem</strong> góc dưới trái -> chuột phải chọn <em>Create New -> Resource...</em> -> gõ tìm <code class="inline">ItemData</code> -> lưu thành <code class="inline">fire_sword.tres</code>.</li>
+            <li>Bấm đúp vào <code class="inline">fire_sword.tres</code> -> bạn kéo thả ảnh Icon và gõ thông số thẳng ở bảng <strong>Inspector</strong> cực kỳ sạch sẽ!</li>
+          </ol>`,
+          code: `# res://resources/item_data.gd
 class_name ItemData
 extends Resource
 
 @export var id: String = ""
 @export var title: String = ""
+@export var icon: Texture2D
 @export var max_stack: int = 99
 @export var power: int = 10`
+        },
+        {
+          heading: "3. Cảnh báo bộ nhớ quan trọng: Resource mặc định dùng chung!",
+          bodyHtml: `<p>Một đặc điểm cốt lõi của <code class="inline">Resource</code> trong Godot là tiết kiệm RAM bằng cách <strong>dùng chung một bản thể duy nhất</strong> cho mọi nơi tải cùng tệp <code class="inline">.tres</code>. Điều đó rất tốt cho dữ liệu tĩnh (tên, icon, sát thương gốc).</p>
+          <p><strong>Nhưng cẩn thận:</strong> Nếu bạn lưu biến động như <code class="inline">durability</code> (độ bền từng thanh kiếm) trực tiếp trong <code class="inline">ItemData</code> rồi giảm nó xuống khi chém, MỌI thanh kiếm cùng loại trong túi đồ đều bị giảm độ bền theo! Hãy gọi <code class="inline">item.duplicate()</code> hoặc tách riêng số lượng/độ bền vào lớp <code class="inline">InventorySlot</code>.</p>`
         }
       ],
       commonBug: {
