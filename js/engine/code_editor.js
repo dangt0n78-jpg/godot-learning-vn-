@@ -11,9 +11,23 @@
 
   const KEYWORDS = new Set([
     "extends", "class_name", "func", "var", "const", "signal", "enum",
+    "in", "and", "or", "not", "is", "as", "true", "false", "null",
+    "self", "super", "static", "shader_type", "uniform", "void"
+  ]);
+
+  const CONTROL_KEYWORDS = new Set([
     "if", "elif", "else", "for", "while", "match", "break", "continue",
-    "return", "pass", "in", "and", "or", "not", "is", "as", "await",
-    "true", "false", "null", "self", "super", "static"
+    "return", "pass", "await"
+  ]);
+
+  const BUILTIN_FUNCS = new Set([
+    "print", "min", "max", "minf", "maxf", "clamp", "clampf", "lerp",
+    "move_toward", "sign", "abs", "str", "int", "float", "range", "len",
+    "deg_to_rad", "rad_to_deg", "randf_range", "randi_range", "snapped",
+    "preload", "load", "create_tween", "get_tree", "get_node",
+    "add_to_group", "is_in_group", "set_deferred", "queue_free",
+    "move_and_slide", "is_on_floor", "is_on_wall", "is_on_ceiling",
+    "linear_to_db", "mix", "texture", "sin", "cos"
   ]);
 
   const BUILTIN_TYPES = new Set([
@@ -23,16 +37,19 @@
     "CharacterBody2D", "StaticBody2D", "AnimatableBody2D", "RigidBody2D",
     "Area2D", "CollisionShape2D", "CollisionPolygon2D", "RayCast2D",
     "ShapeCast2D", "Sprite2D", "AnimatedSprite2D", "AnimationPlayer",
-    "AnimationTree", "Camera2D", "TileMapLayer", "Parallax2D", "PointLight2D",
-    "DirectionalLight2D", "LightOccluder2D", "CanvasModulate", "GPUParticles2D",
-    "CPUParticles2D", "AudioStreamPlayer", "AudioStreamPlayer2D", "CanvasLayer",
-    "ProgressBar", "Label", "Button", "PanelContainer", "MarginContainer",
-    "CenterContainer", "VBoxContainer", "HBoxContainer", "GridContainer",
-    "Path2D", "PathFollow2D", "NavigationRegion2D", "NavigationAgent2D",
-    "NavigationObstacle2D", "MultiMeshInstance2D", "MultiMesh",
-    "VisibleOnScreenNotifier2D", "VisibleOnScreenEnabler2D", "BackBufferCopy",
-    "ShaderMaterial", "Tween", "Timer", "Input", "JSON", "FileAccess",
-    "AudioServer", "PackedScene", "PackedVector2Array", "PhysicsMaterial"
+    "AnimationTree", "Camera2D", "TileMapLayer", "TileSet", "Parallax2D",
+    "PointLight2D", "DirectionalLight2D", "LightOccluder2D", "CanvasModulate",
+    "GPUParticles2D", "CPUParticles2D", "AudioStreamPlayer",
+    "AudioStreamPlayer2D", "CanvasLayer", "ProgressBar", "Label", "Button",
+    "PanelContainer", "MarginContainer", "CenterContainer", "VBoxContainer",
+    "HBoxContainer", "GridContainer", "Path2D", "PathFollow2D",
+    "NavigationRegion2D", "NavigationAgent2D", "NavigationObstacle2D",
+    "MultiMeshInstance2D", "MultiMesh", "VisibleOnScreenNotifier2D",
+    "VisibleOnScreenEnabler2D", "BackBufferCopy", "ShaderMaterial", "Tween",
+    "Timer", "Input", "JSON", "FileAccess", "AudioServer", "PackedScene",
+    "PackedVector2Array", "PhysicsMaterial", "Engine", "OS", "InputEvent",
+    "Texture2D", "StyleBoxFlat", "Theme", "Marker2D", "Line2D", "vec2",
+    "vec3", "vec4", "sampler2D", "canvas_item", "hint_range", "hint_screen_texture"
   ]);
 
   function escHtml(s) {
@@ -47,8 +64,8 @@
     while (i < len) {
       const ch = code[i];
 
-      // Comment
-      if (ch === "#") {
+      // Comment (# GDScript or // GDShader)
+      if (ch === "#" || (ch === "/" && code[i + 1] === "/")) {
         let j = i;
         while (j < len && code[j] !== "\n") j++;
         out += `<span class="tok-cmt">${escHtml(code.slice(i, j))}</span>`;
@@ -70,7 +87,7 @@
         continue;
       }
 
-      // Annotation (@export, @onready)
+      // Annotation (@export, @onready, etc.)
       if (ch === "@") {
         let j = i + 1;
         while (j < len && /[A-Za-z0-9_]/.test(code[j])) j++;
@@ -84,13 +101,13 @@
         let j = i + 1;
         while (j < len && /[A-Za-z0-9_\/]/.test(code[j])) j++;
         if (j > i + 1) {
-          out += `<span class="tok-type">${escHtml(code.slice(i, j))}</span>`;
+          out += `<span class="tok-nodepath">${escHtml(code.slice(i, j))}</span>`;
           i = j;
           continue;
         }
       }
 
-      // Number
+      // Number (respecting decimals and not splitting identifier suffixes)
       if (/[0-9]/.test(ch)) {
         let j = i;
         while (j < len && /[0-9._]/.test(code[j])) j++;
@@ -108,10 +125,16 @@
         while (k < len && code[k] === " ") k++;
         const isCall = code[k] === "(";
 
-        if (KEYWORDS.has(word)) {
+        if (CONTROL_KEYWORDS.has(word)) {
+          out += `<span class="tok-ctrl">${escHtml(word)}</span>`;
+        } else if (KEYWORDS.has(word)) {
           out += `<span class="tok-kw">${escHtml(word)}</span>`;
         } else if (BUILTIN_TYPES.has(word)) {
           out += `<span class="tok-type">${escHtml(word)}</span>`;
+        } else if (BUILTIN_FUNCS.has(word) && isCall) {
+          out += `<span class="tok-bifn">${escHtml(word)}</span>`;
+        } else if (/^[A-Z][A-Z0-9_]{1,}$/.test(word) && !isCall) {
+          out += `<span class="tok-const">${escHtml(word)}</span>`;
         } else if (isCall) {
           out += `<span class="tok-fn">${escHtml(word)}</span>`;
         } else {
@@ -126,6 +149,10 @@
     }
 
     return out + "\n";
+  }
+
+  function highlightStaticBlock(code) {
+    return highlightGDScript(code).replace(/\n$/, "");
   }
 
   const PAIRS = { "(": ")", "[": "]", "{": "}", '"': '"', "'": "'" };
@@ -280,5 +307,5 @@
     };
   }
 
-  global.GodotCodeEditor = { createEditor, highlightGDScript };
+  global.GodotCodeEditor = { createEditor, highlightGDScript, highlightStaticBlock };
 })(window);

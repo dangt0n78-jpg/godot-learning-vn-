@@ -29,7 +29,12 @@
     { id: "nav_tree_lab", title: "22. Scene Tree: Path2D & Navigation2D", desc: "Bake NavMesh, bật tắt tường chắn và kéo mục tiêu cho AI né." },
     { id: "pooling_multimesh_lab", title: "23. Object Pooling & MultiMeshInstance2D", desc: "Theo dõi mảng đạn tái sử dụng và Draw Call 1 vs 4000." },
     { id: "shader_editor_lab", title: "24. ShaderMaterial, lerp() & BackBufferCopy", desc: "Gắn Material trên Scene Tree và bật/tắt BackBufferCopy." },
-    { id: "space_3d", title: "25. Không Gian 3D (Dành cho Từ Điển 3D)", desc: "Xoay Node3D, trục -Z, FOV, SpringArm3D & DirectionalLight3D." }
+    { id: "space_3d", title: "25. Không Gian 3D (Dành cho Từ Điển 3D)", desc: "Xoay Node3D, trục -Z, FOV, SpringArm3D & DirectionalLight3D." },
+    { id: "hollow_knight_feel", title: "26. Hollow Knight Game Feel Sandbox", desc: "Chạy mượt Accel/Decel, Coyote, Jump Buffer, Apex, Wall Slide, Dash & Pogo Slash." },
+    { id: "editor_workspace_lab", title: "27. Godot Editor: Viewport Q/W/E/R, Snap & Import Nearest/Linear", desc: "Công cụ chọn/di chuyển/xoay trong Editor và so sánh bộ lọc Pixel Art." },
+    { id: "editor_inspector_lab", title: "28. Godot Inspector: Revert, Unique Resource & Window Stretch", desc: "Hoàn tác thuộc tính Revert, tách Sub-Resource và tỉ lệ màn hình." },
+    { id: "editor_tileset_theme_lab", title: "29. TileSet Auto-Tile, Animation Curves & StyleBoxFlat", desc: "Vẽ Terrain không code, đường cong Cubic/Bezier và bo góc UI Theme." },
+    { id: "editor_audio_shader_export_lab", title: "30. Audio Bus Dock, VisualShader Graph & Debugger/Export", desc: "Thanh trượt dB + Reverb FX, đồ thị VisualShader và preset Export." }
   ];
 
   const SimulatorHost = {
@@ -64,8 +69,8 @@
         }
         const dt = Math.min(0.05, Math.max(0.001, (now - lastTs) / 1000));
         lastTs = now;
-        const rectW = canvas.clientWidth || 540;
-        const rectH = 330;
+        const rectW = canvas.clientWidth || 640;
+        const rectH = canvas.clientHeight || 430;
         if (canvas.width !== rectW || canvas.height !== rectH) {
           canvas.width = rectW;
           canvas.height = rectH;

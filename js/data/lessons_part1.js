@@ -64,7 +64,10 @@ func _ready() -> void:
         title: "Lỗi Attempt to index 'null' khi truy cập Node con",
         detail: "Xảy ra khi quên @onready ở biến khai báo ngoài hàm hoặc gõ sai hoa/thường tên Node trong cây cảnh."
       },
-      challenge: {
+      challenges: [
+        {
+          title: "Bài tập 1: Thực hành cốt lõi",
+
         prompt: "Hãy viết hàm <code class=\"inline\">activate_shield(is_on)</code> trong script của Player. Bên trong hàm, cập nhật trạng thái hiển thị của Node con <code class=\"inline\">$ShieldSprite</code> theo tham số <code class=\"inline\">is_on</code>, đồng thời lưu biến đếm <code class=\"inline\">var ready_checks = 1</code> khi <code class=\"inline\">_ready()</code> gọi hàm đó với giá trị <code class=\"inline\">false</code> rồi in ra thông báo trạng thái.",
         starterCode: `extends Node2D\n\nvar ready_checks: int = 0\n\nfunc _ready():\n\t# Goi activate_shield(false) va tang ready_checks\n\tpass\n\nfunc activate_shield(is_on):\n\tpass`,
         hint: "Trong _ready(): đặt ready_checks = 1 rồi gọi activate_shield(false).\nTrong activate_shield(is_on): gán $ShieldSprite.visible = is_on và print().",
@@ -76,6 +79,20 @@ func _ready() -> void:
           { label: "Đã in thông báo trạng thái ra Output", check: (r) => r.logs.length > 0 }
         ]
       },
+        {
+          title: "Bài tập 2: Truy cập Node con lồng nhau ($WeaponPivot/Sword)",
+          stageType: "transform",
+          prompt: "Trên cây Scene có <code class=\"inline\">$BodySprite</code> và Node vũ khí nằm sâu 1 cấp <code class=\"inline\">$WeaponPivot/Sword</code>. Trong <code class=\"inline\">_ready()</code>, hãy bật <code class=\"inline\">$BodySprite.visible = true</code>, ẩn <code class=\"inline\">$WeaponPivot/Sword.visible = false</code>, đặt <code class=\"inline\">var weapon_locked = true</code> và in ra trạng thái.",
+          starterCode: `extends Node2D\n\nvar weapon_locked: bool = false\n\nfunc _ready():\n\tpass`,
+          hint: "$BodySprite.visible = true\n$WeaponPivot/Sword.visible = false\nweapon_locked = true\nprint(\"Da khoa vu khi\")",
+          solution: `extends Node2D\n\nvar weapon_locked: bool = false\n\nfunc _ready():\n\t$BodySprite.visible = true\n\t$WeaponPivot/Sword.visible = false\n\tweapon_locked = true\n\tprint("Da khoa vu khi")`,
+          simConfig: {},
+          tests: [
+            { label: "$WeaponPivot/Sword bị ẩn và $BodySprite đang hiện", check: (r) => r.mockNodes.get("$WeaponPivot/Sword")?.visible === false && r.mockNodes.get("$BodySprite")?.visible === true },
+            { label: "weapon_locked == true và đã in log", check: (r) => r.env.weapon_locked === true && r.logs.length > 0 }
+          ]
+        }
+      ],
       quizzes: [
         {
           question: "Để tạo 40 cây thông giống nhau trên bản đồ mà khi đổi hình ảnh chỉ cần sửa 1 lần, bạn nên làm gì?",
@@ -150,7 +167,10 @@ func get_muzzle_world_pos() -> Vector2:
         title: "Gán rotation = 90 khi muốn xoay 90 độ",
         detail: "Thuộc tính rotation nhận đơn vị Radian (1 vòng = 2*PI ~ 6.28). Dùng rotation_degrees = 90 hoặc deg_to_rad(90)."
       },
-      challenge: {
+      challenges: [
+        {
+          title: "Bài tập 1: Thực hành cốt lõi",
+
         prompt: "Đưa Node tới tọa độ góc trên-phải có X = 120, Y âm bằng nửa X, xoay một góc vuông thuận chiều kim đồng hồ bằng thuộc tính độ, và phóng to gấp đôi theo cả hai trục.",
         starterCode: `extends Node2D\n\nfunc _ready():\n\t# Thiet lap position, rotation_degrees va scale\n\tpass`,
         hint: "Y âm bằng nửa X nghĩa là -60 -> Vector2(120, -60). Góc vuông là 90 độ.",
@@ -162,6 +182,20 @@ func get_muzzle_world_pos() -> Vector2:
           { label: "scale bằng Vector2(2, 2)", check: (r) => r.state.scale.x === 2 && r.state.scale.y === 2 }
         ]
       },
+        {
+          title: "Bài tập 2: Bay lên trời theo trục -Y và Scale x2",
+          stageType: "transform",
+          prompt: "Nhớ quy tắc trục Y hướng xuống trong 2D: đặt nhân vật ở <code class=\"inline\">position = Vector2(120, 200)</code>, sau đó dịch chuyển <strong>lên trên</strong> đúng 75 pixel (giảm Y), xoay <code class=\"inline\">rotation_degrees = 90.0</code> (dùng <code class=\"inline\">deg_to_rad(90.0)</code>) và phóng to <code class=\"inline\">scale = Vector2(2, 2)</code>.",
+          starterCode: `extends Node2D\n\nfunc _ready():\n\t# Dat position, dich len 75px, rotation = deg_to_rad(90.0), scale = (2, 2)\n\tpass`,
+          hint: "position = Vector2(120, 200)\nposition.y -= 75\nrotation = deg_to_rad(90.0)\nscale = Vector2(2, 2)",
+          solution: `extends Node2D\n\nfunc _ready():\n\tposition = Vector2(120, 200)\n\tposition.y -= 75\n\trotation = deg_to_rad(90.0)\n\tscale = Vector2(2, 2)`,
+          simConfig: {},
+          tests: [
+            { label: "position cuối cùng là (120, 125)", check: (r) => r.state.position.x === 120 && r.state.position.y === 125 },
+            { label: "rotation ~ 1.57 rad và scale = (2, 2)", check: (r) => Math.abs(r.state.rotation - Math.PI / 2) < 0.05 && r.state.scale.x === 2 }
+          ]
+        }
+      ],
       quizzes: [
         {
           question: "Trong Godot 2D, Vector2(0, -1) chỉ về hướng nào?",
@@ -231,18 +265,48 @@ var current_hp: int = 100`
         title: "Viết 'export var' kiểu Godot 3 thiếu dấu @",
         detail: "Godot 4 bắt buộc dùng @export var speed: float = 160.0. Tương tự onready nay là @onready."
       },
-      challenge: {
-        prompt: "Khai báo hằng số <code class=\"inline\">MIN_SPEED</code> bằng <code class=\"inline\">50.0</code>, biến <code class=\"inline\">@export var speed: float = 180.0</code> và biến <code class=\"inline\">var hp: int = 120</code>. Trong <code class=\"inline\">_ready()</code>, viết logic: nếu <code class=\"inline\">speed</code> lớn hơn <code class=\"inline\">MIN_SPEED</code> thì trừ <code class=\"inline\">hp</code> đi một lượng bằng <code class=\"inline\">45</code> rồi in ra <code class=\"inline\">hp</code>.",
-        starterCode: `extends Node2D\n\n# Khai bao MIN_SPEED, @export var speed va var hp\n\nfunc _ready():\n\tpass`,
-        hint: "const MIN_SPEED: float = 50.0, @export var speed: float = 180.0, var hp: int = 120. Kiểm tra if speed > MIN_SPEED: hp -= 45.",
-        solution: `extends Node2D\n\nconst MIN_SPEED: float = 50.0\n@export var speed: float = 180.0\nvar hp: int = 120\n\nfunc _ready():\n\tif speed > MIN_SPEED:\n\t\thp -= 45\n\tprint(hp)`,
-        simConfig: {},
-        tests: [
-          { label: "Dùng @export cho biến speed = 180", check: (r, src) => src.includes("@export") && r.env.speed === 180 },
-          { label: "Có hằng số const MIN_SPEED = 50", check: (r, src) => src.includes("const ") && r.env.MIN_SPEED === 50 },
-          { label: "hp sau điều kiện còn đúng 75 và đã in ra", check: (r) => r.env.hp === 75 && r.logs.some(l => l.includes("75")) }
-        ]
-      },
+      challenges: [
+        {
+          title: "Bài tập 1: Khai báo Biến, Hằng số & @export giống bài học",
+          stageType: "hero_inspector",
+          prompt: "Áp dụng đúng các biến vừa học ở phần lý thuyết: khai báo hằng số <code class=\"inline\">const MAX_HP: int = 200</code>, biến Inspector <code class=\"inline\">@export var hero_name: String = \"Gobot\"</code>, <code class=\"inline\">@export var speed: float = 160.0</code> và <code class=\"inline\">var current_hp: int = 100</code>. Trong <code class=\"inline\">_ready()</code>, in ra tên nhân vật và lượng máu hiện tại.",
+          starterCode: `extends Node2D\n\n# Khai bao MAX_HP, @export hero_name, @export speed va current_hp\n\nfunc _ready():\n\tpass`,
+          hint: "const MAX_HP: int = 200\n@export var hero_name: String = \"Gobot\"\n@export var speed: float = 160.0\nvar current_hp: int = 100\nTrong _ready(): print(hero_name, current_hp)",
+          solution: `extends Node2D\n\nconst MAX_HP: int = 200\n@export var hero_name: String = "Gobot"\n@export var speed: float = 160.0\nvar current_hp: int = 100\n\nfunc _ready():\n\tprint(hero_name, current_hp)`,
+          simConfig: {},
+          tests: [
+            { label: "Hằng số const MAX_HP = 200", check: (r, src) => src.includes("const ") && r.env.MAX_HP === 200 },
+            { label: "Biến @export hero_name = 'Gobot' và speed = 160", check: (r, src) => src.includes("@export") && r.env.hero_name === "Gobot" && r.env.speed === 160 },
+            { label: "current_hp = 100 và đã print() ra Console", check: (r) => r.env.current_hp === 100 && r.logs.length > 0 }
+          ]
+        },
+        {
+          title: "Bài tập 2: Giới hạn máu bằng min(MAX_HP, ...)",
+          stageType: "hero_inspector",
+          prompt: "Cho <code class=\"inline\">const MAX_HP: int = 200</code> và <code class=\"inline\">var current_hp: int = 120</code>. Viết hàm <code class=\"inline\">heal(amount)</code> cộng thêm <code class=\"inline\">amount</code> vào <code class=\"inline\">current_hp</code> nhưng dùng <code class=\"inline\">min(MAX_HP, current_hp + amount)</code> để không bao giờ vượt trần <code class=\"inline\">MAX_HP</code>. Trong <code class=\"inline\">_ready()</code>, gọi <code class=\"inline\">heal(150)</code> rồi in <code class=\"inline\">current_hp</code>.",
+          starterCode: `extends Node2D\n\nconst MAX_HP: int = 200\nvar current_hp: int = 120\n\nfunc _ready():\n\theal(150)\n\tprint(current_hp)\n\nfunc heal(amount):\n\tpass`,
+          hint: "current_hp = min(MAX_HP, current_hp + amount)",
+          solution: `extends Node2D\n\nconst MAX_HP: int = 200\nvar current_hp: int = 120\n\nfunc _ready():\n\theal(150)\n\tprint(current_hp)\n\nfunc heal(amount):\n\tcurrent_hp = min(MAX_HP, current_hp + amount)`,
+          simConfig: {},
+          tests: [
+            { label: "Hàm heal() kẹp current_hp tối đa đúng 200 (không thành 270)", check: (r) => r.functions.has("heal") && r.env.current_hp === 200 },
+            { label: "Đã in kết quả 200 ra Output Console", check: (r) => r.logs.some(l => l.includes("200")) }
+          ]
+        },
+        {
+          title: "Bài tập 3: Kết hợp :=, Color & Điều kiện Inspector",
+          stageType: "hero_inspector",
+          prompt: "Khai báo <code class=\"inline\">@export var speed: float = 220.0</code>, <code class=\"inline\">var hero_name := \"Gobot\"</code> và <code class=\"inline\">var current_hp: int = 180</code>. Trong <code class=\"inline\">_ready()</code>: nếu <code class=\"inline\">speed &gt; 200.0</code> thì đổi màu <code class=\"inline\">modulate = Color(0.25, 0.72, 1.0, 1.0)</code> và tăng tốc độ thêm <code class=\"inline\">30.0</code>.",
+          starterCode: `extends Node2D\n\n@export var speed: float = 220.0\nvar hero_name := "Gobot"\nvar current_hp: int = 180\n\nfunc _ready():\n\tpass`,
+          hint: "if speed > 200.0:\n\tmodulate = Color(0.25, 0.72, 1.0, 1.0)\n\tspeed += 30.0",
+          solution: `extends Node2D\n\n@export var speed: float = 220.0\nvar hero_name := "Gobot"\nvar current_hp: int = 180\n\nfunc _ready():\n\tif speed > 200.0:\n\t\tmodulate = Color(0.25, 0.72, 1.0, 1.0)\n\t\tspeed += 30.0`,
+          simConfig: {},
+          tests: [
+            { label: "Dùng suy luận kiểu ':=' trong code", check: (r, src) => src.includes(":=") },
+            { label: "speed đạt 250 và đổi màu modulate", check: (r) => r.env.speed === 250 && r.state.modulate && r.state.modulate.b === 1 }
+          ]
+        }
+      ],
       quizzes: [
         {
           question: "Từ khóa nào tạo hằng số không bao giờ thay đổi giá trị khi chạy game?",
@@ -312,7 +376,10 @@ func _process(delta: float) -> void:
         title: "Đặt move_and_slide() trong _process() thay vì _physics_process()",
         detail: "_physics_process() chạy ở nhịp cố định 60 tick/giây giúp tính toán va chạm ổn định, không bị xuyên tường khi tụt FPS."
       },
-      challenge: {
+      challenges: [
+        {
+          title: "Bài tập 1: Thực hành cốt lõi",
+
         prompt: "Nhân vật bắt đầu tại gốc (0, 0) với tốc độ ngang <code class=\"inline\">speed_x = 120.0</code> và tốc độ dọc hướng lên <code class=\"inline\">speed_y = -60.0</code>. Viết hàm <code class=\"inline\">_process(delta)</code> để di chuyển chéo theo đúng chuẩn thời gian thực <code class=\"inline\">delta</code> (bài test chạy 60 frame với delta = 0.016).",
         starterCode: `extends Node2D\n\nvar speed_x: float = 120.0\nvar speed_y: float = -60.0\n\nfunc _process(delta):\n\tpass`,
         hint: "Cập nhật cả position.x và position.y bằng vận tốc tương ứng nhân với delta.",
@@ -324,6 +391,20 @@ func _process(delta: float) -> void:
           { label: "Code có dùng tham số delta", check: (r, src) => src.includes("delta") }
         ]
       },
+        {
+          title: "Bài tập 2: Bộ đếm thời gian elapsed bằng delta",
+          stageType: "transform",
+          prompt: "Khai báo <code class=\"inline\">var elapsed: float = 0.0</code> và <code class=\"inline\">var ready_flag: bool = false</code>. Trong <code class=\"inline\">_process(delta)</code>, cộng dồn <code class=\"inline\">elapsed += delta</code>; ngay khi <code class=\"inline\">elapsed &gt;= 0.5</code> thì bật <code class=\"inline\">ready_flag = true</code> và dịch nhân vật <code class=\"inline\">position.x += 100.0 * delta</code>.",
+          starterCode: `extends Node2D\n\nvar elapsed: float = 0.0\nvar ready_flag: bool = false\n\nfunc _process(delta):\n\tpass`,
+          hint: "elapsed += delta\nif elapsed >= 0.5:\n\tready_flag = true\nposition.x += 100.0 * delta",
+          solution: `extends Node2D\n\nvar elapsed: float = 0.0\nvar ready_flag: bool = false\n\nfunc _process(delta):\n\telapsed += delta\n\tif elapsed >= 0.5:\n\t\tready_flag = true\n\tposition.x += 100.0 * delta`,
+          simConfig: { frames: 40, delta: 0.016 },
+          tests: [
+            { label: "elapsed tích lũy > 0.6s và bật ready_flag = true", check: (r) => r.env.elapsed > 0.6 && r.env.ready_flag === true },
+            { label: "position.x dịch chuyển chuẩn ~64 px", check: (r) => r.state.position.x > 55 && r.state.position.x < 75 }
+          ]
+        }
+      ],
       quizzes: [
         {
           question: "Nếu game chạy ổn định ở 60 FPS, giá trị delta truyền vào _process(delta) xấp xỉ bao nhiêu?",
@@ -400,18 +481,48 @@ func calc_total(nums: Array) -> int:
         title: "Truy cập key chưa tồn tại trong Dictionary gây crash",
         detail: "Thay vì viết stats[\"armor\"], hãy dùng stats.get(\"armor\", 0) để có giá trị mặc định an toàn."
       },
-      challenge: {
-        prompt: "Cho mảng đòn đánh <code class=\"inline\">var hits = [12, 0, 50, 20, 60]</code> và từ điển <code class=\"inline\">var summary = {\"total\": 0, \"crits\": 0}</code>. Hãy viết hàm <code class=\"inline\">process_hits()</code> (gọi trong <code class=\"inline\">_ready()</code>): duyệt qua từng đòn trong <code class=\"inline\">hits</code>; bỏ qua đòn bằng <code class=\"inline\">0</code> (<code class=\"inline\">continue</code>); nếu đòn <code class=\"inline\">>= 50</code> thì tính là chí mạng (tăng <code class=\"inline\">summary[\"crits\"]</code> thêm 1 và cộng gấp đôi sát thương vào <code class=\"inline\">summary[\"total\"]</code>); ngược lại cộng bình thường.",
-        starterCode: `extends Node\n\nvar hits = [12, 0, 50, 20, 60]\nvar summary = {"total": 0, "crits": 0}\n\nfunc _ready():\n\tprocess_hits()\n\nfunc process_hits():\n\t# Duyet mang hits va cap nhat summary\n\tpass`,
-        hint: "12 + 20 + (50*2) + (60*2) = 252, số đòn chí mạng = 2. Dùng for h in hits: với if h == 0: continue.",
-        solution: `extends Node\n\nvar hits = [12, 0, 50, 20, 60]\nvar summary = {"total": 0, "crits": 0}\n\nfunc _ready():\n\tprocess_hits()\n\nfunc process_hits():\n\tfor h in hits:\n\t\tif h == 0:\n\t\t\tcontinue\n\t\tif h >= 50:\n\t\t\tsummary["crits"] += 1\n\t\t\tsummary["total"] += h * 2\n\t\telse:\n\t\t\tsummary["total"] += h`,
-        simConfig: {},
-        tests: [
-          { label: "Tổng sát thương summary['total'] tính đúng bằng 252", check: (r) => r.env.summary && r.env.summary.total === 252 },
-          { label: "Số đòn chí mạng summary['crits'] bằng 2", check: (r) => r.env.summary && r.env.summary.crits === 2 },
-          { label: "Có sử dụng vòng lặp for trong process_hits()", check: (r, src) => src.includes("for ") && r.functions.has("process_hits") }
-        ]
-      },
+      challenges: [
+        {
+          title: "Bài tập 1: Tự khởi tạo Array & duyệt bằng vòng lặp for",
+          stageType: "inventory_dict",
+          prompt: "Hãy <strong>tự viết mới</strong> mảng túi đồ <code class=\"inline\">var bag = [\"Kiem go\", \"Binh mau\"]</code> bên trên <code class=\"inline\">_ready()</code>. Trong <code class=\"inline\">_ready()</code>, dùng <code class=\"inline\">bag.append(\"Khien sat\")</code> để thêm món đồ thứ 3, rồi tự viết vòng lặp <code class=\"inline\">for item in bag:</code> tăng biến <code class=\"inline\">total_items += 1</code> và in từng món ra Output.",
+          starterCode: `extends Node\n\nvar total_items: int = 0\n# Tu khai bao mang bag voi it nhat 2 mon do o day\n\nfunc _ready():\n\tpass`,
+          hint: "var bag = [\"Kiem go\", \"Binh mau\"]\nTrong _ready():\n\tbag.append(\"Khien sat\")\n\tfor item in bag:\n\t\ttotal_items += 1\n\t\tprint(item)",
+          solution: `extends Node\n\nvar total_items: int = 0\nvar bag = ["Kiem go", "Binh mau"]\n\nfunc _ready():\n\tbag.append("Khien sat")\n\tfor item in bag:\n\t\ttotal_items += 1\n\t\tprint(item)`,
+          simConfig: {},
+          tests: [
+            { label: "Tự khai báo Array bag với 3 phần tử sau append()", check: (r) => Array.isArray(r.env.bag) && r.env.bag.length === 3 && r.env.bag[2] === "Khien sat" },
+            { label: "Duyệt bằng for và đếm total_items == 3", check: (r, src) => src.includes("for ") && r.env.total_items === 3 },
+            { label: "Đã in tên vật phẩm ra Output", check: (r) => r.logs.length >= 3 }
+          ]
+        },
+        {
+          title: "Bài tập 2: Tự tạo Dictionary & vòng lặp lọc dữ liệu với continue",
+          stageType: "inventory_dict",
+          prompt: "Hãy <strong>tự viết</strong> từ điển chỉ số <code class=\"inline\">var stats = {\"hp\": 100, \"atk\": 20}</code> và mảng đòn đánh <code class=\"inline\">var hits = [12, 0, 50, 20, 60]</code>. Trong <code class=\"inline\">_ready()</code>: đọc an toàn <code class=\"inline\">armor = stats.get(\"armor\", 0)</code>; lặp qua <code class=\"inline\">hits</code> (bỏ qua số <code class=\"inline\">0</code> bằng <code class=\"inline\">continue</code>), cộng đòn bình thường vào <code class=\"inline\">total_dmg</code> còn đòn <code class=\"inline\">&gt;= 50</code> cộng gấp đôi (kết quả 252) và lưu vào <code class=\"inline\">stats[\"total_dmg\"] = total_dmg</code>.",
+          starterCode: `extends Node\n\nvar armor: int = -1\nvar total_dmg: int = 0\n# Tu khai bao Dictionary stats va mang hits o day\n\nfunc _ready():\n\tpass`,
+          hint: "var stats = {\"hp\": 100, \"atk\": 20}\nvar hits = [12, 0, 50, 20, 60]\narmor = stats.get(\"armor\", 0)\nfor h in hits:\n\tif h == 0: continue\n\t...",
+          solution: `extends Node\n\nvar armor: int = -1\nvar total_dmg: int = 0\nvar stats = {"hp": 100, "atk": 20}\nvar hits = [12, 0, 50, 20, 60]\n\nfunc _ready():\n\tarmor = stats.get("armor", 0)\n\tfor h in hits:\n\t\tif h == 0:\n\t\t\tcontinue\n\t\tif h >= 50:\n\t\t\ttotal_dmg += h * 2\n\t\telse:\n\t\t\ttotal_dmg += h\n\tstats["total_dmg"] = total_dmg`,
+          simConfig: {},
+          tests: [
+            { label: "Dùng stats.get('armor', 0) lấy mặc định bằng 0", check: (r, src) => src.includes(".get(") && r.env.armor === 0 },
+            { label: "Tổng sát thương total_dmg == 252 và lưu vào stats['total_dmg']", check: (r) => r.env.total_dmg === 252 && r.env.stats && r.env.stats.total_dmg === 252 }
+          ]
+        },
+        {
+          title: "Bài tập 3: Rẽ nhánh sạch bằng lệnh match",
+          stageType: "inventory_dict",
+          prompt: "Viết hàm <code class=\"inline\">calc_mult(state_name)</code> dùng câu lệnh <code class=\"inline\">match state_name:</code> để gán biến <code class=\"inline\">speed_mult</code>: nếu <code class=\"inline\">\"IDLE\"</code> đặt <code class=\"inline\">0.0</code>, nếu <code class=\"inline\">\"RUN\"</code> đặt <code class=\"inline\">1.0</code>, nếu <code class=\"inline\">\"ATTACK\"</code> đặt <code class=\"inline\">1.5</code>, mặc định <code class=\"inline\">_</code> đặt <code class=\"inline\">0.5</code>. Gọi <code class=\"inline\">calc_mult(\"ATTACK\")</code> trong <code class=\"inline\">_ready()</code>.",
+          starterCode: `extends Node\n\nvar speed_mult: float = 0.0\n\nfunc _ready():\n\tcalc_mult("ATTACK")\n\nfunc calc_mult(state_name):\n\tpass`,
+          hint: "match state_name:\n\t\"IDLE\": speed_mult = 0.0\n\t\"RUN\": speed_mult = 1.0\n\t\"ATTACK\": speed_mult = 1.5\n\t_: speed_mult = 0.5",
+          solution: `extends Node\n\nvar speed_mult: float = 0.0\n\nfunc _ready():\n\tcalc_mult("ATTACK")\n\nfunc calc_mult(state_name):\n\tmatch state_name:\n\t\t"IDLE":\n\t\t\tspeed_mult = 0.0\n\t\t"RUN":\n\t\t\tspeed_mult = 1.0\n\t\t"ATTACK":\n\t\t\tspeed_mult = 1.5\n\t\t_:\n\t\t\tspeed_mult = 0.5`,
+          simConfig: {},
+          tests: [
+            { label: "Có sử dụng câu lệnh match", check: (r, src) => src.includes("match ") },
+            { label: "Với 'ATTACK', speed_mult bằng 1.5", check: (r) => r.env.speed_mult === 1.5 }
+          ]
+        }
+      ],
       quizzes: [
         {
           question: "Lệnh 'continue' bên trong vòng lặp for có tác dụng gì?",
@@ -494,7 +605,10 @@ func _on_health_changed(new_hp: int) -> void:
         title: "Phát signal nhưng quên .connect() hoặc sai số lượng tham số hàm nhận",
         detail: "Nếu signal health_changed(new_hp) phát 1 tham số thì hàm callback _on_health_changed(new_hp) cũng phải nhận đúng 1 tham số (trừ khi dùng .unbind() hoặc .bind())."
       },
-      challenge: {
+      challenges: [
+        {
+          title: "Bài tập 1: Thực hành cốt lõi",
+
         prompt: "Hãy xây dựng hệ thống tín hiệu hoàn chỉnh trong một script: khai báo <code class=\"inline\">signal score_changed(new_score)</code>, biến <code class=\"inline\">var score = 0</code> và <code class=\"inline\">var ui_score = 0</code>. Trong <code class=\"inline\">_ready()</code>, kết nối signal đó tới hàm <code class=\"inline\">_on_score_changed</code> bằng <code class=\"inline\">.connect()</code>, thêm Node vào group <code class=\"inline\">\"hero\"</code>, rồi gọi hàm tự viết <code class=\"inline\">add_score(35)</code> hai lần.",
         starterCode: `extends Node2D\n\n# 1. Khai bao signal score_changed(new_score)\nvar score: int = 0\nvar ui_score: int = 0\n\nfunc _ready():\n\t# 2. Ket noi signal, them vao group "hero" va goi add_score(35) hai lan\n\tpass\n\n# 3. Viet ham add_score(pts) va callback _on_score_changed(new_score)\n`,
         hint: "signal score_changed(new_score)\nTrong _ready(): score_changed.connect(_on_score_changed); add_to_group(\"hero\"); add_score(35); add_score(35).\nHàm _on_score_changed cập nhật ui_score = new_score.",
@@ -506,6 +620,20 @@ func _on_health_changed(new_hp: int) -> void:
           { label: "Đã phát signal score_changed và thêm group 'hero'", check: (r) => r.emittedSignals.length >= 2 && r.state.groups.has("hero") }
         ]
       },
+        {
+          title: "Bài tập 2: Node Group & gọi hàm hàng loạt call_group()",
+          stageType: "signal_wire",
+          prompt: "Thêm Node hiện tại vào nhóm <code class=\"inline\">\"enemies\"</code> bằng <code class=\"inline\">add_to_group(\"enemies\")</code> trong <code class=\"inline\">_ready()</code>, viết hàm <code class=\"inline\">freeze_all()</code> đặt <code class=\"inline\">var frozen = true</code>, rồi gọi <code class=\"inline\">get_tree().call_group(\"enemies\", \"freeze_all\")</code> và gọi <code class=\"inline\">freeze_all()</code> để xác nhận.",
+          starterCode: `extends Node2D\n\nvar frozen: bool = false\n\nfunc _ready():\n\tpass\n\nfunc freeze_all():\n\tpass`,
+          hint: "add_to_group(\"enemies\")\nget_tree().call_group(\"enemies\", \"freeze_all\")\nfreeze_all()",
+          solution: `extends Node2D\n\nvar frozen: bool = false\n\nfunc _ready():\n\tadd_to_group("enemies")\n\tget_tree().call_group("enemies", "freeze_all")\n\tfreeze_all()\n\nfunc freeze_all():\n\tfrozen = true`,
+          simConfig: {},
+          tests: [
+            { label: "Node đã tham gia group 'enemies'", check: (r) => r.state.groups.has("enemies") },
+            { label: "Đã gọi get_tree().call_group() và frozen == true", check: (r) => r.callsLog.some(c => c.includes("call_group")) && r.env.frozen === true }
+          ]
+        }
+      ],
       quizzes: [
         {
           question: "Quy tắc kiến trúc 'Call Down, Signal Up' trong Godot có nghĩa là gì?",
@@ -578,7 +706,10 @@ func _physics_process(delta: float) -> void:
         title: "Truyền tham số vào move_and_slide(velocity) theo cú pháp Godot 3",
         detail: "Godot 4 đã bỏ tham số trong move_and_slide(). Chỉ cần gán velocity = ... rồi gọi move_and_slide() rỗng."
       },
-      challenge: {
+      challenges: [
+        {
+          title: "Bài tập 1: Thực hành cốt lõi",
+
         prompt: "Mô phỏng người chơi giữ đồng thời hai phím <code class=\"inline\">\"move_right\"</code> và <code class=\"inline\">\"move_down\"</code>. Hãy hoàn thành <code class=\"inline\">_physics_process(delta)</code> dùng <code class=\"inline\">Input.get_vector</code> để lấy hướng chuẩn hóa, tăng tốc dần <code class=\"inline\">velocity</code> về phía vận tốc mục tiêu bằng <code class=\"inline\">move_toward()</code> với gia tốc <code class=\"inline\">accel = 1500.0</code>, rồi gọi <code class=\"inline\">move_and_slide()</code>.",
         starterCode: `extends CharacterBody2D\n\nvar speed: float = 200.0\nvar accel: float = 1500.0\n\nfunc _physics_process(delta):\n\tpass`,
         hint: "var dir = Input.get_vector(\"move_left\", \"move_right\", \"move_up\", \"move_down\")\nvelocity = velocity.move_toward(dir * speed, accel * delta)\nmove_and_slide()",
@@ -590,6 +721,20 @@ func _physics_process(delta: float) -> void:
           { label: "Nhân vật di chuyển xuống-phải", check: (r) => r.state.position.x > 15 && r.state.position.y > 15 }
         ]
       },
+        {
+          title: "Bài tập 2: Ma sát giảm tốc mượt về 0 khi thả phím",
+          stageType: "physics_move",
+          prompt: "Nhân vật đang lao với vận tốc ban đầu <code class=\"inline\">velocity = Vector2(240, 0)</code> trong <code class=\"inline\">_ready()</code> và người chơi thả hết phím. Trong <code class=\"inline\">_physics_process(delta)</code>, dùng <code class=\"inline\">velocity = velocity.move_toward(Vector2.ZERO, 900.0 * delta)</code> rồi gọi <code class=\"inline\">move_and_slide()</code>.",
+          starterCode: `extends CharacterBody2D\n\nfunc _ready():\n\tvelocity = Vector2(240, 0)\n\nfunc _physics_process(delta):\n\tpass`,
+          hint: "velocity = velocity.move_toward(Vector2.ZERO, 900.0 * delta)\nmove_and_slide()",
+          solution: `extends CharacterBody2D\n\nfunc _ready():\n\tvelocity = Vector2(240, 0)\n\nfunc _physics_process(delta):\n\tvelocity = velocity.move_toward(Vector2.ZERO, 900.0 * delta)\n\tmove_and_slide()`,
+          simConfig: { frames: 25, delta: 0.016 },
+          tests: [
+            { label: "Vận tốc hãm mượt về đúng (0, 0)", check: (r) => r.state.velocity.length() < 1 },
+            { label: "Đã di chuyển một quãng trớn > 20px và gọi move_and_slide()", check: (r) => r.state.position.x > 20 && r.callsLog.includes("move_and_slide()") }
+          ]
+        }
+      ],
       quizzes: [
         {
           question: "Trong game Top-Down trên CharacterBody2D, thuộc tính Motion Mode trong Inspector nên chọn gì?",
@@ -669,7 +814,10 @@ func _physics_process(delta: float) -> void:
         title: "Quên reset coyote_timer = 0 ngay sau khi nhảy",
         detail: "Nếu không đặt lại coyote_timer = 0 sau khi nhảy, người chơi có thể bấm Space liên tiếp 2 lần giữa không trung trong 0.14 giây (nhảy đúp ngoài ý muốn)."
       },
-      challenge: {
+      challenges: [
+        {
+          title: "Bài tập 1: Thực hành cốt lõi",
+
         prompt: "Giả lập nhân vật đang ở ngay rìa vực (<code class=\"inline\">is_on_floor() == false</code>, nhưng vẫn còn <code class=\"inline\">coyote_timer = 0.1</code>) và người chơi vừa nhấn <code class=\"inline\">\"jump\"</code>. Viết logic trong <code class=\"inline\">_physics_process(delta)</code>: giảm <code class=\"inline\">coyote_timer</code> nếu không ở trên sàn, cộng trọng lực <code class=\"inline\">gravity = 980.0</code>, và cho phép nhảy với <code class=\"inline\">jump_vel = -420.0</code> nếu nhấn jump khi <code class=\"inline\">coyote_timer > 0.0</code> (nhớ reset <code class=\"inline\">coyote_timer = 0.0</code>), rồi gọi <code class=\"inline\">move_and_slide()</code>.",
         starterCode: `extends CharacterBody2D\n\nvar gravity: float = 980.0\nvar jump_vel: float = -420.0\nvar coyote_timer: float = 0.1\n\nfunc _physics_process(delta):\n\tpass`,
         hint: "Nếu is_on_floor(): coyote_timer = 0.14; else: coyote_timer -= delta và velocity.y += gravity * delta. Kiểm tra Input.is_action_just_pressed(\"jump\") and coyote_timer > 0.0.",
@@ -681,6 +829,20 @@ func _physics_process(delta: float) -> void:
           { label: "Đã gọi move_and_slide()", check: (r) => r.callsLog.includes("move_and_slide()") }
         ]
       },
+        {
+          title: "Bài tập 2: Cắt lực nhảy biến thiên (Variable Jump Release)",
+          stageType: "physics_move",
+          prompt: "Nhân vật đang bay lên với <code class=\"inline\">velocity.y = -400.0</code> và người chơi vừa <strong>nhả phím nhảy</strong> (<code class=\"inline\">is_action_just_released(\"jump\")</code>). Trong <code class=\"inline\">_physics_process(delta)</code>, nếu nhả phím nhảy khi <code class=\"inline\">velocity.y &lt; 0</code> thì cắt đôi lực nhảy (<code class=\"inline\">velocity.y *= 0.5</code>) rồi gọi <code class=\"inline\">move_and_slide()</code>.",
+          starterCode: `extends CharacterBody2D\n\nfunc _ready():\n\tvelocity = Vector2(0, -400.0)\n\nfunc _physics_process(delta):\n\tpass`,
+          hint: "if Input.is_action_just_released(\"jump\") and velocity.y < 0:\n\tvelocity.y *= 0.5\nmove_and_slide()",
+          solution: `extends CharacterBody2D\n\nfunc _ready():\n\tvelocity = Vector2(0, -400.0)\n\nfunc _physics_process(delta):\n\tif Input.is_action_just_released("jump") and velocity.y < 0:\n\t\tvelocity.y *= 0.5\n\tmove_and_slide()`,
+          simConfig: { frames: 1, delta: 0.016, onFloor: false, inputJustReleased: ["jump"] },
+          tests: [
+            { label: "Cắt velocity.y từ -400 xuống -200 khi nhả phím", check: (r) => Math.abs(r.state.velocity.y - (-200)) < 2 },
+            { label: "Dùng is_action_just_released và move_and_slide()", check: (r, src) => src.includes("is_action_just_released") && r.callsLog.includes("move_and_slide()") }
+          ]
+        }
+      ],
       quizzes: [
         {
           question: "Trong game Platformer 2D, lực nhảy phải mang dấu gì?",
@@ -755,7 +917,10 @@ move_and_slide()`
         title: "Sửa trực tiếp position của RigidBody2D mỗi frame",
         detail: "RigidBody2D do Physics Server tính toán; ép position trực tiếp sẽ phá hỏng va chạm. Hãy tác động lực bằng apply_central_impulse() hoặc dùng AnimatableBody2D nếu muốn tự điều khiển quỹ đạo."
       },
-      challenge: {
+      challenges: [
+        {
+          title: "Bài tập 1: Thực hành cốt lõi",
+
         prompt: "Hãy viết hàm <code class=\"inline\">setup_arena()</code> (gọi trong <code class=\"inline\">_ready()</code>) để thiết lập đồng thời cả 4 loại Body trên cây cảnh: đặt băng chuyền cho <code class=\"inline\">$Conveyor</code> vận tốc ngang <code class=\"inline\">Vector2(80, 0)</code>; bật đồng bộ vật lý <code class=\"inline\">sync_to_physics = true</code> cho sàn bay <code class=\"inline\">$MovingLift</code>; hất tung thùng gỗ <code class=\"inline\">$WoodCrate</code> bằng xung lực <code class=\"inline\">Vector2(100, -250)</code>; và đẩy nhân vật hiện tại (CharacterBody2D) chạy sang phải <code class=\"inline\">velocity = Vector2(180, 0)</code> rồi gọi <code class=\"inline\">move_and_slide()</code>.",
         starterCode: `extends CharacterBody2D\n\nfunc _ready():\n\tsetup_arena()\n\nfunc setup_arena():\n\t# Cau hinh $Conveyor, $MovingLift, $WoodCrate va ban than CharacterBody2D\n\tpass`,
         hint: "Dùng $Conveyor.constant_linear_velocity, $MovingLift.sync_to_physics, $WoodCrate.apply_central_impulse(...), rồi gán velocity và gọi move_and_slide().",
@@ -768,6 +933,20 @@ move_and_slide()`
           { label: "CharacterBody2D đặt velocity.x = 180 và gọi move_and_slide()", check: (r) => r.state.velocity.x === 180 && r.callsLog.includes("move_and_slide()") }
         ]
       },
+        {
+          title: "Bài tập 2: Ném nhiều thùng RigidBody2D theo quỹ đạo",
+          stageType: "four_bodies",
+          prompt: "Viết hàm <code class=\"inline\">launch_crates()</code> (gọi trong <code class=\"inline\">_ready()</code>): bắn <code class=\"inline\">$WoodCrate</code> bằng <code class=\"inline\">apply_central_impulse(Vector2(220, -320))</code> và bắn thêm <code class=\"inline\">$IronCrate</code> bằng <code class=\"inline\">apply_central_impulse(Vector2(-100, -180))</code>, đồng thời đặt biến <code class=\"inline\">launched = 2</code>.",
+          starterCode: `extends Node2D\n\nvar launched: int = 0\n\nfunc _ready():\n\tlaunch_crates()\n\nfunc launch_crates():\n\tpass`,
+          hint: "$WoodCrate.apply_central_impulse(Vector2(220, -320))\n$IronCrate.apply_central_impulse(Vector2(-100, -180))\nlaunched = 2",
+          solution: `extends Node2D\n\nvar launched: int = 0\n\nfunc _ready():\n\tlaunch_crates()\n\nfunc launch_crates():\n\t$WoodCrate.apply_central_impulse(Vector2(220, -320))\n\t$IronCrate.apply_central_impulse(Vector2(-100, -180))\n\tlaunched = 2`,
+          simConfig: {},
+          tests: [
+            { label: "$WoodCrate nhận xung lực đẩy", check: (r) => r.mockNodes.get("$WoodCrate")?._impulses?.length > 0 },
+            { label: "$IronCrate nhận xung lực đẩy và launched == 2", check: (r) => r.mockNodes.get("$IronCrate")?._impulses?.length > 0 && r.env.launched === 2 }
+          ]
+        }
+      ],
       quizzes: [
         {
           question: "Muốn làm một tảng đá lăn tự do xuống dốc khi bị đẩy, bạn chọn Node nào?",
@@ -833,7 +1012,10 @@ func dash_through_enemies() -> void:
         title: "Quên thêm CollisionShape2D hoặc quên tắt Layer của Player trong Mask của đạn Player",
         detail: "Nếu Mask của viên đạn vẫn tích ô Layer 1 (Player), viên đạn vừa sinh ra sẽ chạm ngay vào người bắn và tự hủy."
       },
-      challenge: {
+      challenges: [
+        {
+          title: "Bài tập 1: Thực hành cốt lõi",
+
         prompt: "Mô phỏng kỹ năng 'Tàng hình xuyên quái' (Ghost Dash): viết hai hàm <code class=\"inline\">start_ghost_dash()</code> và <code class=\"inline\">end_ghost_dash()</code> cho Node con <code class=\"inline\">$PlayerBody</code> để tắt rồi bật lại việc va chạm với Layer 2 (Enemy) bằng hàm <code class=\"inline\">set_collision_mask_value()</code>. Trong <code class=\"inline\">_ready()</code>, gọi <code class=\"inline\">start_ghost_dash()</code> rồi kiểm tra biến <code class=\"inline\">var is_ghost = true</code>.",
         starterCode: `extends Node2D\n\nvar is_ghost: bool = false\n\nfunc _ready():\n\tstart_ghost_dash()\n\nfunc start_ghost_dash():\n\tpass\n\nfunc end_ghost_dash():\n\tpass`,
         hint: "Trong start_ghost_dash(): $PlayerBody.set_collision_mask_value(2, false) và is_ghost = true. Trong end_ghost_dash(): bật lại true và is_ghost = false.",
@@ -845,6 +1027,20 @@ func dash_through_enemies() -> void:
           { label: "Biến is_ghost chuyển thành true", check: (r) => r.env.is_ghost === true }
         ]
       },
+        {
+          title: "Bài tập 2: Bật/tắt Layer va chạm cho Chế độ Bóng Ma (Ghost)",
+          stageType: "layers_mask",
+          prompt: "Viết hàm <code class=\"inline\">set_ghost_mode(enabled)</code> cho <code class=\"inline\">$GhostBody</code>: tắt Mask 2 (Enemy) và Mask 3 (Trap) bằng <code class=\"inline\">set_collision_mask_value()</code> khi bật Ghost, còn bật lại Mask 1 (Wall). Gọi <code class=\"inline\">set_ghost_mode(true)</code> trong <code class=\"inline\">_ready()</code>.",
+          starterCode: `extends CharacterBody2D\n\nfunc _ready():\n\tset_ghost_mode(true)\n\nfunc set_ghost_mode(enabled):\n\tpass`,
+          hint: "$GhostBody.set_collision_mask_value(1, true)\n$GhostBody.set_collision_mask_value(2, not enabled)\n$GhostBody.set_collision_mask_value(3, not enabled)",
+          solution: `extends CharacterBody2D\n\nfunc _ready():\n\tset_ghost_mode(true)\n\nfunc set_ghost_mode(enabled):\n\t$GhostBody.set_collision_mask_value(1, true)\n\t$GhostBody.set_collision_mask_value(2, not enabled)\n\t$GhostBody.set_collision_mask_value(3, not enabled)`,
+          simConfig: {},
+          tests: [
+            { label: "Đã gọi set_collision_mask_value tắt Layer 2 và 3", check: (r) => r.callsLog.some(c => c.includes("GhostBody.set_collision_mask_value(2, false)")) && r.callsLog.some(c => c.includes("GhostBody.set_collision_mask_value(3, false)")) },
+            { label: "Bitmask cuối cùng chỉ bật Layer 1 (_maskBits == 1)", check: (r) => r.mockNodes.get("$GhostBody")?._maskBits === 1 }
+          ]
+        }
+      ],
       quizzes: [
         {
           question: "Nơi chuẩn xác nhất để đặt tên cho các Collision Layer (như Player, Enemy, Wall) trong Godot là ở đâu?",
@@ -918,7 +1114,10 @@ func _on_area_entered(hitbox: Area2D) -> void:
         title: "Tắt $HitShape.disabled = true trực tiếp trong lúc callback va chạm đang chạy",
         detail: "Luôn dùng $HitShape.set_deferred(\"disabled\", true) hoặc queue_free() để Physics Server hoàn tất frame tính toán trước khi sửa trạng thái."
       },
-      challenge: {
+      challenges: [
+        {
+          title: "Bài tập 1: Thực hành cốt lõi",
+
         prompt: "Viết logic cho hàm <code class=\"inline\">_on_area_entered(attacker)</code> của Enemy Hurtbox: kiểm tra nếu <code class=\"inline\">attacker.is_in_group(\"player_attack\")</code> thì trừ <code class=\"inline\">hp -= 30</code>, phát signal <code class=\"inline\">damaged.emit(hp)</code>. Nếu <code class=\"inline\">hp <= 0</code> thì tắt vùng va chạm <code class=\"inline\">$HurtShape.set_deferred(\"disabled\", true)</code> và gọi <code class=\"inline\">queue_free()</code>. Trong <code class=\"inline\">_ready()</code> hãy cho <code class=\"inline\">self</code> vào group <code class=\"inline\">\"player_attack\"</code> và gọi thử <code class=\"inline\">_on_area_entered(self)</code> hai lần với <code class=\"inline\">hp = 50</code>.",
         starterCode: `extends Area2D\n\nsignal damaged(hp_left)\nvar hp: int = 50\n\nfunc _ready():\n\t# Gia lap hai don tan cong trung Hurtbox\n\tpass\n\nfunc _on_area_entered(attacker):\n\tpass`,
         hint: "Trong _ready(): add_to_group(\"player_attack\"), rồi gọi _on_area_entered(self) 2 lần (50 -> 20 -> -10 <= 0 nên queue_free()).",
@@ -930,6 +1129,20 @@ func _on_area_entered(hitbox: Area2D) -> void:
           { label: "Enemy tự giải phóng khi hp <= 0 (queue_free)", check: (r) => r.state.freed === true }
         ]
       },
+        {
+          title: "Bài tập 2: Đồng xu Area2D lắng nghe body_entered(body)",
+          stageType: "hitbox_hurtbox",
+          prompt: "Viết hàm <code class=\"inline\">_on_body_entered(body)</code> cho đồng xu <code class=\"inline\">Area2D</code>: nếu <code class=\"inline\">body.is_in_group(\"player\")</code> thì tăng <code class=\"inline\">coins += 10</code>, phát tín hiệu <code class=\"inline\">collected.emit(coins)</code> và gọi <code class=\"inline\">queue_free()</code>. Trong <code class=\"inline\">_ready()</code>, cho <code class=\"inline\">self</code> vào nhóm <code class=\"inline\">\"player\"</code> và gọi thử <code class=\"inline\">_on_body_entered(self)</code>.",
+          starterCode: `extends Area2D\n\nsignal collected(amount)\nvar coins: int = 0\n\nfunc _ready():\n\tpass\n\nfunc _on_body_entered(body):\n\tpass`,
+          hint: "add_to_group(\"player\")\n_on_body_entered(self)\nTrong _on_body_entered: if body.is_in_group(\"player\"): ...",
+          solution: `extends Area2D\n\nsignal collected(amount)\nvar coins: int = 0\n\nfunc _ready():\n\tadd_to_group("player")\n\t_on_body_entered(self)\n\nfunc _on_body_entered(body):\n\tif body.is_in_group("player"):\n\t\tcoins += 10\n\t\tcollected.emit(coins)\n\t\tqueue_free()`,
+          simConfig: {},
+          tests: [
+            { label: "coins tăng đúng bằng 10 và đã phát signal collected(10)", check: (r) => r.env.coins === 10 && r.emittedSignals.some(s => s.name === "collected" && s.args[0] === 10) },
+            { label: "Đồng xu tự hủy sau khi nhặt (queue_free)", check: (r) => r.state.freed === true }
+          ]
+        }
+      ],
       quizzes: [
         {
           question: "Khi Player (CharacterBody2D) bước vào vùng nhặt đồng xu (Area2D), signal nào của Area2D sẽ được kích hoạt?",
@@ -1001,7 +1214,10 @@ func can_see_player(player_pos: Vector2) -> bool:
         title: "Quên force_raycast_update() ngay sau khi đổi hướng target_position trong code",
         detail: "Nếu vừa quay target_position về phía Player rồi kiểm tra is_colliding() ngay trong cùng dòng code, tia vẫn đang giữ kết quả của frame cũ nếu thiếu force_raycast_update()."
       },
-      challenge: {
+      challenges: [
+        {
+          title: "Bài tập 1: Thực hành cốt lõi",
+
         prompt: "Giả lập lính canh đang đi về bên phải (<code class=\"inline\">var dir = 1</code>) với tia <code class=\"inline\">$VisionRay</code> phát hiện vật cản (<code class=\"inline\">is_colliding() == true</code>) và tia <code class=\"inline\">$LedgeRay</code> cũng đang chạm tường/vật chắn. Viết hàm <code class=\"inline\">scan_environment(target_vec)</code>: xoay <code class=\"inline\">$VisionRay.target_position</code> bằng <code class=\"inline\">target_vec</code>; nếu <code class=\"inline\">$VisionRay.is_colliding()</code> thì lưu điểm chạm từ <code class=\"inline\">get_collision_point()</code> vào biến <code class=\"inline\">var hit_point</code> và đảo ngược hướng <code class=\"inline\">dir</code>. Gọi hàm trong <code class=\"inline\">_ready()</code> với <code class=\"inline\">Vector2(180, 0)</code>.",
         starterCode: `extends CharacterBody2D\n\nvar dir: int = 1\nvar hit_point: Vector2 = Vector2.ZERO\n\nfunc _ready():\n\tscan_environment(Vector2(180, 0))\n\nfunc scan_environment(target_vec):\n\tpass`,
         hint: "Gán $VisionRay.target_position = target_vec. Nếu $VisionRay.is_colliding(): hit_point = $VisionRay.get_collision_point() và dir *= -1.",
@@ -1012,6 +1228,20 @@ func can_see_player(player_pos: Vector2) -> bool:
           { label: "Đã lấy điểm chạm hit_point và đảo hướng dir thành -1", check: (r) => r.env.hit_point && r.env.hit_point.x === 64 && r.env.dir === -1 }
         ]
       },
+        {
+          title: "Bài tập 2: Súng Laser bắn tức thời dùng force_raycast_update()",
+          stageType: "raycast",
+          prompt: "Xoay hướng tia <code class=\"inline\">$LaserRay.target_position = Vector2(250, 0)</code> và gọi <code class=\"inline\">$LaserRay.force_raycast_update()</code> ngay trong cùng hàm. Nếu <code class=\"inline\">$LaserRay.is_colliding()</code> đúng thì gán <code class=\"inline\">hit_wall = true</code> và in ra điểm va chạm <code class=\"inline\">$LaserRay.get_collision_point()</code>.",
+          starterCode: `extends Node2D\n\nvar hit_wall: bool = false\n\nfunc _ready():\n\tfire_laser()\n\nfunc fire_laser():\n\tpass`,
+          hint: "$LaserRay.target_position = Vector2(250, 0)\n$LaserRay.force_raycast_update()\nif $LaserRay.is_colliding():\n\thit_wall = true\n\tprint($LaserRay.get_collision_point())",
+          solution: `extends Node2D\n\nvar hit_wall: bool = false\n\nfunc _ready():\n\tfire_laser()\n\nfunc fire_laser():\n\t$LaserRay.target_position = Vector2(250, 0)\n\t$LaserRay.force_raycast_update()\n\tif $LaserRay.is_colliding():\n\t\thit_wall = true\n\t\tprint($LaserRay.get_collision_point())`,
+          simConfig: { rayColliding: true },
+          tests: [
+            { label: "Đã gọi force_raycast_update()", check: (r, src) => src.includes("force_raycast_update") },
+            { label: "Phát hiện tường (hit_wall == true) và in tọa độ va chạm", check: (r) => r.env.hit_wall === true && r.logs.length > 0 }
+          ]
+        }
+      ],
       quizzes: [
         {
           question: "Trong Godot 4, thuộc tính nào quy định hướng và độ dài của tia RayCast2D?",

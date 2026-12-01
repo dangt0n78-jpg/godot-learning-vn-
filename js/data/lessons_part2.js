@@ -58,7 +58,10 @@ func update_move_anim(dir_x: float, is_attacking: bool) -> void:
         title: "Đặt AnimationPlayer đè lên animation đang phát bằng play() sai trạng thái",
         detail: "Khi nhân vật đang chém (attack), cần một biến cờ is_attacking hoặc State Machine để hàm update_move_anim() không ghi đè animation 'idle'/'run' cắt ngang đòn chém!"
       },
-      challenge: {
+      challenges: [
+        {
+          title: "Bài tập 1: Thực hành cốt lõi",
+
         prompt: "Viết hàm <code class=\"inline\">update_character_anim(vx, is_attacking)</code> điều khiển <code class=\"inline\">$AnimatedSprite2D</code> và <code class=\"inline\">$AnimationPlayer</code>: nếu đang tấn công (<code class=\"inline\">is_attacking == true</code>) thì phát <code class=\"inline\">\"slash\"</code> trên <code class=\"inline\">$AnimationPlayer</code> và dừng xử lý (return); ngược lại nếu <code class=\"inline\">vx != 0</code> thì bật lật hình <code class=\"inline\">flip_h</code> khi đi trái (<code class=\"inline\">vx < 0</code>) và phát <code class=\"inline\">\"run\"</code> trên <code class=\"inline\">$AnimatedSprite2D</code>; nếu đứng yên thì phát <code class=\"inline\">\"idle\"</code>. Trong <code class=\"inline\">_ready()</code> hãy thử gọi với <code class=\"inline\">vx = -120</code> và <code class=\"inline\">is_attacking = false</code>.",
         starterCode: `extends CharacterBody2D\n\nfunc _ready():\n\tupdate_character_anim(-120, false)\n\nfunc update_character_anim(vx, is_attacking):\n\tpass`,
         hint: "Kiểm tra if is_attacking: $AnimationPlayer.play(\"slash\"); return. Sau đó kiểm tra if vx != 0 để đặt $AnimatedSprite2D.flip_h = vx < 0 rồi play(\"run\"), else play(\"idle\").",
@@ -70,6 +73,20 @@ func update_move_anim(dir_x: float, is_attacking: bool) -> void:
           { label: "Hàm xử lý nhánh is_attacking với $AnimationPlayer.play('slash')", check: (r, src) => src.includes("$AnimationPlayer.play") && src.includes("slash") }
         ]
       },
+        {
+          title: "Bài tập 2: Bật/tắt Hitbox đồng bộ đòn chém",
+          stageType: "anim_tween",
+          prompt: "Khi nhân vật tung đòn chém (<code class=\"inline\">is_attacking = true</code>), phát <code class=\"inline\">$AnimationPlayer.play(\"slash\")</code>, mở khóa <code class=\"inline\">$SwordHitbox.set_deferred(\"disabled\", false)</code> và bật <code class=\"inline\">$AnimatedSprite2D.flip_h = false</code>. Gọi <code class=\"inline\">start_slash()</code> trong <code class=\"inline\">_ready()</code>.",
+          starterCode: `extends CharacterBody2D\n\nfunc _ready():\n\tstart_slash()\n\nfunc start_slash():\n\tpass`,
+          hint: "$AnimatedSprite2D.flip_h = false\n$AnimationPlayer.play(\"slash\")\n$SwordHitbox.set_deferred(\"disabled\", false)",
+          solution: `extends CharacterBody2D\n\nfunc _ready():\n\tstart_slash()\n\nfunc start_slash():\n\t$AnimatedSprite2D.flip_h = false\n\t$AnimationPlayer.play("slash")\n\t$SwordHitbox.set_deferred("disabled", false)`,
+          simConfig: {},
+          tests: [
+            { label: "$AnimationPlayer phát hoạt ảnh 'slash'", check: (r) => r.mockNodes.get("$AnimationPlayer")?.current_anim === "slash" },
+            { label: "Đã mở khóa $SwordHitbox bằng set_deferred('disabled', false)", check: (r) => r.callsLog.some(c => c.includes("SwordHitbox.set_deferred(\"disabled\")")) }
+          ]
+        }
+      ],
       quizzes: [
         {
           question: "Trong AnimationPlayer, làm thế nào để gọi hàm spawn_dust() ngay tại thời điểm chân nhân vật chạm đất ở giây 0.45?",
@@ -146,7 +163,10 @@ func play_hit_tween() -> void:
         title: "Chồng chéo nhiều Tween khi bấm nút liên tục khiến Node giật điên cuồng",
         detail: "Luôn lưu biến active_tween: Tween và gọi active_tween.kill() trước khi tạo create_tween() mới cho cùng một thuộc tính!"
       },
-      challenge: {
+      challenges: [
+        {
+          title: "Bài tập 1: Thực hành cốt lõi",
+
         prompt: "Xây dựng chuỗi hoạt ảnh thu thập vật phẩm hoàn chỉnh trong hàm <code class=\"inline\">collect_fx()</code> (gọi từ <code class=\"inline\">_ready()</code>): tạo một Tween, bật chế độ chạy song song (<code class=\"inline\">set_parallel(true)</code>) để vừa phóng to <code class=\"inline\">scale</code> lên <code class=\"inline\">Vector2(1.4, 1.4)</code> trong 0.2s vừa đổi <code class=\"inline\">modulate</code> thành trong suốt <code class=\"inline\">Color(1, 1, 1, 0)</code> trong 0.2s; chèn khoảng nghỉ <code class=\"inline\">tween_interval(0.05)</code> rồi gắn <code class=\"inline\">tween_callback(on_collected_done)</code>. Hàm <code class=\"inline\">on_collected_done()</code> sẽ đặt <code class=\"inline\">var collected = true</code> và gọi <code class=\"inline\">queue_free()</code>.",
         starterCode: `extends Sprite2D\n\nvar collected: bool = false\n\nfunc _ready():\n\tcollect_fx()\n\nfunc collect_fx():\n\t# Tao Tween song song cho scale & modulate, sau do tween_interval va tween_callback\n\tpass\n\nfunc on_collected_done():\n\tpass`,
         hint: "Dùng tw.set_parallel(true), tw.tween_property(self, \"scale\", ...), tw.tween_property(self, \"modulate\", ...), tw.tween_interval(0.05), tw.tween_callback(on_collected_done).",
@@ -158,6 +178,20 @@ func play_hit_tween() -> void:
           { label: "Dùng tween_interval và tween_callback kích hoạt collected = true + queue_free()", check: (r) => r.callsLog.includes("tween_interval()") && r.callsLog.includes("tween_callback()") && r.env.collected === true && r.state.freed === true }
         ]
       },
+        {
+          title: "Bài tập 2: Kết nối tween_callback(queue_free) tự xóa khi mờ dần",
+          stageType: "anim_tween",
+          prompt: "Tạo hiệu ứng kẻ địch tan biến trong hàm <code class=\"inline\">fade_and_die()</code>: tạo <code class=\"inline\">var tw = create_tween()</code>, nối <code class=\"inline\">tw.tween_property(self, \"modulate\", Color(1, 1, 1, 0), 0.3)</code> và kết thúc bằng <code class=\"inline\">tw.tween_callback(queue_free)</code>. Gọi <code class=\"inline\">fade_and_die()</code> trong <code class=\"inline\">_ready()</code>.",
+          starterCode: `extends Sprite2D\n\nfunc _ready():\n\tfade_and_die()\n\nfunc fade_and_die():\n\tpass`,
+          hint: "var tw = create_tween()\ntw.tween_property(self, \"modulate\", Color(1, 1, 1, 0), 0.3)\ntw.tween_callback(queue_free)",
+          solution: `extends Sprite2D\n\nfunc _ready():\n\tfade_and_die()\n\nfunc fade_and_die():\n\tvar tw = create_tween()\n\ttw.tween_property(self, "modulate", Color(1, 1, 1, 0), 0.3)\n\ttw.tween_callback(queue_free)`,
+          simConfig: {},
+          tests: [
+            { label: "Đã tạo Tween tween_property('modulate')", check: (r) => r.callsLog.some(c => c.includes("tween_property(\"modulate\")")) },
+            { label: "Đã gọi tween_callback(queue_free) và giải phóng Node (freed == true)", check: (r) => r.callsLog.includes("tween_callback()") && r.state.freed === true }
+          ]
+        }
+      ],
       quizzes: [
         {
           question: "Khi muốn 2 lệnh tween_property() chạy CÙNG LÚC (vừa bay lên vừa mờ dần), bạn gọi hàm nào trên Tween?",
@@ -234,7 +268,10 @@ func _process(delta: float) -> void:
         title: "Rung Camera bằng cách sửa position thay vì offset",
         detail: "Camera2D gắn làm con của Player dùng position = (0,0) để bám giữa người chơi. Rung trên offset sẽ tự trả Camera về đúng tâm (0,0) khi hết rung."
       },
-      challenge: {
+      challenges: [
+        {
+          title: "Bài tập 1: Thực hành cốt lõi",
+
         prompt: "Viết hai hàm cho script Camera2D: <code class=\"inline\">trigger_shake(power)</code> cộng dồn lực rung nhưng giới hạn tối đa <code class=\"inline\">1.0</code> bằng <code class=\"inline\">min()</code>; và <code class=\"inline\">update_shake(delta)</code> giảm dần <code class=\"inline\">trauma</code> theo tốc độ <code class=\"inline\">decay = 2.0</code> mỗi giây rồi tính biên độ <code class=\"inline\">shake_power = trauma * trauma * 20.0</code> (đặt về 0 nếu hết trauma). Trong <code class=\"inline\">_ready()</code> hãy kích hoạt <code class=\"inline\">trigger_shake(0.8)</code> rồi gọi <code class=\"inline\">update_shake(0.15)</code>.",
         starterCode: `extends Camera2D\n\nvar trauma: float = 0.0\nvar shake_power: float = 0.0\n\nfunc _ready():\n\ttrigger_shake(0.8)\n\tupdate_shake(0.15)\n\nfunc trigger_shake(power):\n\tpass\n\nfunc update_shake(delta):\n\tpass`,
         hint: "trauma = min(1.0, trauma + power). Trong update_shake: trauma = max(0.0, trauma - 2.0 * delta); nếu trauma > 0: shake_power = trauma * trauma * 20.0 else: shake_power = 0.0.",
@@ -246,6 +283,20 @@ func _process(delta: float) -> void:
           { label: "Có đầy đủ hàm trigger_shake và update_shake", check: (r) => r.functions.has("trigger_shake") && r.functions.has("update_shake") }
         ]
       },
+        {
+          title: "Bài tập 2: Khóa biên bản đồ Limit & Reset Camera Offset",
+          stageType: "camera_shake",
+          prompt: "Viết hàm <code class=\"inline\">setup_camera()</code> đặt giới hạn biên cho <code class=\"inline\">$Camera2D</code>: <code class=\"inline\">limit_left = 0</code>, <code class=\"inline\">limit_right = 1280</code>, giảm rung <code class=\"inline\">$Camera2D.offset = lerp(Vector2(20, 0), Vector2.ZERO, 1.0)</code> và gán <code class=\"inline\">var trauma = 0.0</code>.",
+          starterCode: `extends Node2D\n\nvar trauma: float = 0.8\n\nfunc _ready():\n\tsetup_camera()\n\nfunc setup_camera():\n\tpass`,
+          hint: "$Camera2D.limit_left = 0\n$Camera2D.limit_right = 1280\n$Camera2D.offset = lerp(Vector2(20, 0), Vector2.ZERO, 1.0)\ntrauma = 0.0",
+          solution: `extends Node2D\n\nvar trauma: float = 0.8\n\nfunc _ready():\n\tsetup_camera()\n\nfunc setup_camera():\n\t$Camera2D.limit_left = 0\n\t$Camera2D.limit_right = 1280\n\t$Camera2D.offset = lerp(Vector2(20, 0), Vector2.ZERO, 1.0)\n\ttrauma = 0.0`,
+          simConfig: {},
+          tests: [
+            { label: "$Camera2D đặt limit_left = 0 và limit_right = 1280", check: (r) => r.mockNodes.get("$Camera2D")?.limit_left === 0 && r.mockNodes.get("$Camera2D")?.limit_right === 1280 },
+            { label: "trauma giảm về 0.0", check: (r) => r.env.trauma === 0 }
+          ]
+        }
+      ],
       quizzes: [
         {
           question: "Thuộc tính nào của Camera2D nên thay đổi khi làm hiệu ứng rung màn hình (Screen Shake)?",
@@ -316,7 +367,10 @@ func start_dash(dir: Vector2) -> void:
         title: "Chỉnh Engine.time_scale = 0.05 rồi dùng await get_tree().create_timer(0.08) thông thường",
         detail: "create_timer(time, true, false, true) cần tham số thứ 4 ignore_time_scale = true, nếu không timer cũng bị chậm lại gấp 20 lần theo Engine.time_scale!"
       },
-      challenge: {
+      challenges: [
+        {
+          title: "Bài tập 1: Thực hành cốt lõi",
+
         prompt: "Viết hàm tính đẩy lùi <code class=\"inline\">apply_knockback(source_pos, force)</code> và hàm lướt <code class=\"inline\">start_dash(dir)</code>: trong <code class=\"inline\">apply_knockback</code>, đặt vị trí nhân vật hiện tại <code class=\"inline\">position = Vector2(200, 100)</code> (đặt sẵn trong <code class=\"inline\">_ready()</code>), tính hướng đẩy từ <code class=\"inline\">source_pos</code> tới <code class=\"inline\">position</code> nhân với <code class=\"inline\">force</code> để gán vào <code class=\"inline\">velocity</code>; trong <code class=\"inline\">start_dash(dir)</code>, nếu <code class=\"inline\">can_dash == true</code> thì đặt <code class=\"inline\">velocity = dir.normalized() * 500.0</code>, chuyển <code class=\"inline\">can_dash = false</code> và gọi <code class=\"inline\">$DashCooldown.start()</code>. Trong <code class=\"inline\">_ready()</code> hãy thử gọi <code class=\"inline\">apply_knockback(Vector2(100, 100), 300.0)</code>.",
         starterCode: `extends CharacterBody2D\n\nvar can_dash: bool = true\n\nfunc _ready():\n\tposition = Vector2(200, 100)\n\tapply_knockback(Vector2(100, 100), 300.0)\n\nfunc apply_knockback(source_pos, force):\n\tpass\n\nfunc start_dash(dir):\n\tpass`,
         hint: "source_pos.direction_to(position) * force cho hướng (1, 0) * 300. Trong start_dash(dir): kiểm tra if can_dash: gán velocity, can_dash = false, $DashCooldown.start().",
@@ -327,6 +381,20 @@ func start_dash(dir: Vector2) -> void:
           { label: "Có hàm start_dash(dir) dùng normalized() và $DashCooldown.start()", check: (r, src) => r.functions.has("start_dash") && src.includes("DashCooldown.start()") }
         ]
       },
+        {
+          title: "Bài tập 2: Hitstop dùng Engine.time_scale & ignore_time_scale",
+          stageType: "physics_move",
+          prompt: "Viết hàm <code class=\"inline\">trigger_hitstop()</code> đặt chậm thế giới <code class=\"inline\">Engine.time_scale = 0.05</code>, tạo bộ đếm thời gian bỏ qua chậm nhịp <code class=\"inline\">get_tree().create_timer(0.08, true, false, true)</code> rồi tăng <code class=\"inline\">hitstop_calls = 1</code>.",
+          starterCode: `extends CharacterBody2D\n\nvar hitstop_calls: int = 0\n\nfunc _ready():\n\ttrigger_hitstop()\n\nfunc trigger_hitstop():\n\tpass`,
+          hint: "Engine.time_scale = 0.05\nget_tree().create_timer(0.08, true, false, true)\nhitstop_calls = 1",
+          solution: `extends CharacterBody2D\n\nvar hitstop_calls: int = 0\n\nfunc _ready():\n\ttrigger_hitstop()\n\nfunc trigger_hitstop():\n\tEngine.time_scale = 0.05\n\tget_tree().create_timer(0.08, true, false, true)\n\thitstop_calls = 1`,
+          simConfig: {},
+          tests: [
+            { label: "Engine.time_scale được đặt thành 0.05", check: (r) => r.engineState && Math.abs(r.engineState.time_scale - 0.05) < 0.001 },
+            { label: "create_timer() bật đúng ignore_time_scale = true", check: (r) => r.callsLog.some(c => c.includes("ignore_ts=true")) && r.env.hitstop_calls === 1 }
+          ]
+        }
+      ],
       quizzes: [
         {
           question: "Khi dùng Engine.time_scale = 0.05 để làm Hitstop, làm sao để Timer đếm kết thúc Hitstop theo đúng thời gian thực ngoài đời?",
@@ -396,7 +464,10 @@ func _ready() -> void:
         title: "Nhân vật đứng trước cái cây nhưng lại bị vẽ chìm ra sau tán cây",
         detail: "Do tâm (Origin) của Sprite cây vẫn nằm ở giữa ảnh thay vì kéo xuống sát gốc cây! Y-Sort luôn so sánh tọa độ Y của điểm Origin."
       },
-      challenge: {
+      challenges: [
+        {
+          title: "Bài tập 1: Thực hành cốt lõi",
+
         prompt: "Hãy viết hàm <code class=\"inline\">configure_world(wind_speed)</code> (gọi trong <code class=\"inline\">_ready()</code> với <code class=\"inline\">wind_speed = 35.0</code>): bật <code class=\"inline\">$Entities.y_sort_enabled = true</code>, thiết lập cho nền mây <code class=\"inline\">$CloudParallax</code> trôi theo chiều sâu <code class=\"inline\">scroll_scale = Vector2(0.2, 0.0)</code>, tự trôi sang trái theo gió <code class=\"inline\">autoscroll = Vector2(-wind_speed, 0)</code> và đặt kích thước lặp ngang <code class=\"inline\">repeat_size = Vector2(1280, 0)</code>.",
         starterCode: `extends Node2D\n\nfunc _ready():\n\tconfigure_world(35.0)\n\nfunc configure_world(wind_speed):\n\tpass`,
         hint: "Gán các thuộc tính trực tiếp trên $Entities và $CloudParallax theo đúng tên thuộc tính trong tài liệu Parallax2D.",
@@ -410,6 +481,20 @@ func _ready() -> void:
           }}
         ]
       },
+        {
+          title: "Bài tập 2: Bật Y-Sort & Cấu hình Parallax2D mây trôi",
+          stageType: "world_light",
+          prompt: "Trong <code class=\"inline\">_ready()</code>: bật sắp xếp chiều sâu <code class=\"inline\">$WorldEntities.y_sort_enabled = true</code>, đặt tốc độ cuộn bầu trời <code class=\"inline\">$SkyParallax.scroll_scale = Vector2(0.25, 0.0)</code> và mây tự trôi <code class=\"inline\">$SkyParallax.autoscroll = Vector2(-20, 0)</code>.",
+          starterCode: `extends Node2D\n\nfunc _ready():\n\tpass`,
+          hint: "$WorldEntities.y_sort_enabled = true\n$SkyParallax.scroll_scale = Vector2(0.25, 0.0)\n$SkyParallax.autoscroll = Vector2(-20, 0)",
+          solution: `extends Node2D\n\nfunc _ready():\n\t$WorldEntities.y_sort_enabled = true\n\t$SkyParallax.scroll_scale = Vector2(0.25, 0.0)\n\t$SkyParallax.autoscroll = Vector2(-20, 0)`,
+          simConfig: {},
+          tests: [
+            { label: "$WorldEntities bật y_sort_enabled = true", check: (r) => r.mockNodes.get("$WorldEntities")?.y_sort_enabled === true },
+            { label: "$SkyParallax cấu hình scroll_scale.x == 0.25 và autoscroll.x == -20", check: (r) => Math.abs((r.mockNodes.get("$SkyParallax")?.scroll_scale?.x ?? 0) - 0.25) < 0.01 && (r.mockNodes.get("$SkyParallax")?.autoscroll?.x ?? 0) === -20 }
+          ]
+        }
+      ],
       quizzes: [
         {
           question: "Node nào là tiêu chuẩn mới từ Godot 4.3 trở đi thay thế cho Node TileMap cũ?",
@@ -480,7 +565,10 @@ func set_day_night(night_factor: float) -> void:
         title: "Ánh đèn làm tối đen luôn cả bức tường có LightOccluder2D hoặc tắt mất UI",
         detail: "1) Đặt HUD trong CanvasLayer riêng khỏi CanvasModulate; 2) Thu nhỏ OccluderPolygon2D vào lõi tường hoặc chỉnh Light -> Range -> Item Cull Mask để loại trừ lớp tường khỏi bóng của chính nó."
       },
-      challenge: {
+      challenges: [
+        {
+          title: "Bài tập 1: Thực hành cốt lõi",
+
         prompt: "Xây dựng hàm chuyển đổi Ngày/Đêm <code class=\"inline\">apply_lighting(night_ratio, flicker_offset)</code>: dùng phép nội suy <code class=\"inline\">lerp()</code> để đổi màu <code class=\"inline\">$CanvasModulate.color</code> từ trắng ban ngày <code class=\"inline\">Color(1, 1, 1, 1)</code> sang đêm tối <code class=\"inline\">Color(0.2, 0.2, 0.4, 1)</code> theo <code class=\"inline\">night_ratio</code>; đồng thời tính độ sáng ngọn đuốc <code class=\"inline\">$TorchLight.energy = night_ratio * 1.5 + flicker_offset</code> và chỉ bật đèn (<code class=\"inline\">$TorchLight.visible</code>) khi <code class=\"inline\">night_ratio > 0.2</code>. Gọi hàm trong <code class=\"inline\">_ready()</code> với <code class=\"inline\">night_ratio = 0.8</code> và <code class=\"inline\">flicker_offset = 0.1</code>.",
         starterCode: `extends Node2D\n\nfunc _ready():\n\tapply_lighting(0.8, 0.1)\n\nfunc apply_lighting(night_ratio, flicker_offset):\n\tpass`,
         hint: "Với Color trong bài test, có thể nội suy từng kênh hoặc lerp(0.2, 1.0, ...) — chú ý GDScriptRunner hỗ trợ lerp số thực: tính r = lerp(1.0, 0.2, night_ratio), g = lerp(1.0, 0.2, night_ratio), b = lerp(1.0, 0.4, night_ratio) rồi gán Color(r, g, b, 1.0).",
@@ -497,6 +585,20 @@ func set_day_night(night_factor: float) -> void:
           }}
         ]
       },
+        {
+          title: "Bài tập 2: Bật/tắt Đèn Đuốc & Màn Đêm nhanh",
+          stageType: "world_light",
+          prompt: "Viết hàm <code class=\"inline\">toggle_night(is_night)</code>: nếu <code class=\"inline\">is_night</code> đúng thì đặt <code class=\"inline\">$CanvasModulate.color = Color(0.15, 0.2, 0.35, 1.0)</code>, bật <code class=\"inline\">$TorchLight.visible = true</code> và <code class=\"inline\">$TorchLight.energy = 1.8</code>. Gọi <code class=\"inline\">toggle_night(true)</code> trong <code class=\"inline\">_ready()</code>.",
+          starterCode: `extends Node2D\n\nfunc _ready():\n\ttoggle_night(true)\n\nfunc toggle_night(is_night):\n\tpass`,
+          hint: "if is_night:\n\t$CanvasModulate.color = Color(0.15, 0.2, 0.35, 1.0)\n\t$TorchLight.visible = true\n\t$TorchLight.energy = 1.8",
+          solution: `extends Node2D\n\nfunc _ready():\n\ttoggle_night(true)\n\nfunc toggle_night(is_night):\n\tif is_night:\n\t\t$CanvasModulate.color = Color(0.15, 0.2, 0.35, 1.0)\n\t\t$TorchLight.visible = true\n\t\t$TorchLight.energy = 1.8`,
+          simConfig: {},
+          tests: [
+            { label: "$CanvasModulate chuyển sang xanh đêm", check: (r) => r.mockNodes.get("$CanvasModulate")?.color?.r < 0.2 },
+            { label: "$TorchLight bật sáng với energy == 1.8", check: (r) => r.mockNodes.get("$TorchLight")?.visible === true && Math.abs((r.mockNodes.get("$TorchLight")?.energy ?? 0) - 1.8) < 0.02 }
+          ]
+        }
+      ],
       quizzes: [
         {
           question: "Nếu quên tách HUD vào một CanvasLayer riêng khi dùng CanvasModulate màu tối, điều gì sẽ xảy ra với thanh máu UI?",
@@ -565,7 +667,10 @@ func _ready() -> void:
         title: "Spawn hàng trăm node GPUParticles2D one_shot mà không xóa sau khi nổ xong",
         detail: "Bắt buộc nối signal finished.connect(queue_free) hoặc tái sử dụng trong Object Pool để không đầy dần bộ nhớ."
       },
-      challenge: {
+      challenges: [
+        {
+          title: "Bài tập 1: Thực hành cốt lõi",
+
         prompt: "Viết hàm kích nổ hiệu ứng <code class=\"inline\">spawn_burst(at_pos, particle_count)</code> trên Node cha: di chuyển <code class=\"inline\">$Sparks</code> tới <code class=\"inline\">at_pos</code>, thiết lập <code class=\"inline\">one_shot = true</code>, đặt số hạt <code class=\"inline\">amount = particle_count</code> và gọi <code class=\"inline\">restart()</code> để phun hạt ngay. Gọi hàm này trong <code class=\"inline\">_ready()</code> tại <code class=\"inline\">Vector2(80, 40)</code> với <code class=\"inline\">24</code> hạt.",
         starterCode: `extends Node2D\n\nfunc _ready():\n\tspawn_burst(Vector2(80, 40), 24)\n\nfunc spawn_burst(at_pos, particle_count):\n\tpass`,
         hint: "Trên $Sparks gán position = at_pos, one_shot = true, amount = particle_count, rồi $Sparks.restart().",
@@ -579,6 +684,20 @@ func _ready() -> void:
           { label: "Đã gọi $Sparks.restart()", check: (r) => r.callsLog.includes("Sparks.restart()") }
         ]
       },
+        {
+          title: "Bài tập 2: Nổ hạt One-Shot & Tự dọn dẹp qua finished",
+          stageType: "world_light",
+          prompt: "Thiết lập vụ nổ hạt trên <code class=\"inline\">$HitSparks</code> trong <code class=\"inline\">_ready()</code>: đặt <code class=\"inline\">$HitSparks.one_shot = true</code>, <code class=\"inline\">$HitSparks.explosiveness = 1.0</code>, nối <code class=\"inline\">$HitSparks.finished.connect(queue_free)</code> và gọi <code class=\"inline\">$HitSparks.restart()</code>.",
+          starterCode: `extends Node2D\n\nfunc _ready():\n\tpass`,
+          hint: "$HitSparks.one_shot = true\n$HitSparks.explosiveness = 1.0\n$HitSparks.finished.connect(queue_free)\n$HitSparks.restart()",
+          solution: `extends Node2D\n\nfunc _ready():\n\t$HitSparks.one_shot = true\n\t$HitSparks.explosiveness = 1.0\n\t$HitSparks.finished.connect(queue_free)\n\t$HitSparks.restart()`,
+          simConfig: {},
+          tests: [
+            { label: "$HitSparks đặt one_shot = true và explosiveness = 1.0", check: (r) => r.mockNodes.get("$HitSparks")?.one_shot === true && r.mockNodes.get("$HitSparks")?.explosiveness === 1 },
+            { label: "Đã nối signal finished.connect(queue_free) và gọi restart()", check: (r) => r.callsLog.some(c => c.includes("HitSparks.finished.connect")) && r.callsLog.includes("HitSparks.restart()") }
+          ]
+        }
+      ],
       quizzes: [
         {
           question: "Thuộc tính nào trên GPUParticles2D giúp toàn bộ 30 hạt bung nổ cùng một khoảnh khắc thay vì phun rải rác?",
@@ -647,7 +766,10 @@ func _ready() -> void:
         title: "Xóa ngay viên đạn (queue_free) khi AudioStreamPlayer2D là con vừa mới play()",
         detail: "Xóa Node cha sẽ tiêu diệt luôn AudioStreamPlayer2D con khiến âm thanh tắt phụt! Hãy ẩn hình + tắt va chạm trước rồi await $HitSFX.finished mới gọi queue_free()."
       },
-      challenge: {
+      challenges: [
+        {
+          title: "Bài tập 1: Thực hành cốt lõi",
+
         prompt: "Viết hàm điều chỉnh âm lượng kênh <code class=\"inline\">apply_audio_settings(sfx_linear, bgm_linear)</code>: lấy chỉ số kênh bằng <code class=\"inline\">AudioServer.get_bus_index()</code> và cập nhật âm lượng cho cả hai kênh <code class=\"inline\">\"SFX\"</code> và <code class=\"inline\">\"BGM\"</code> bằng <code class=\"inline\">AudioServer.set_bus_volume_db()</code> kết hợp hàm chuyển đổi <code class=\"inline\">linear_to_db()</code>; sau đó đặt <code class=\"inline\">$JumpSFX.bus = \"SFX\"</code> và gọi <code class=\"inline\">$JumpSFX.play()</code> nếu <code class=\"inline\">sfx_linear > 0.0</code>. Trong <code class=\"inline\">_ready()</code> hãy chạy thử với <code class=\"inline\">sfx_linear = 0.5</code> và <code class=\"inline\">bgm_linear = 0.25</code>.",
         starterCode: `extends Node2D\n\nfunc _ready():\n\tapply_audio_settings(0.5, 0.25)\n\nfunc apply_audio_settings(sfx_linear, bgm_linear):\n\tpass`,
         hint: "linear_to_db(0.5) ≈ -6.02 dB. Gọi AudioServer.get_bus_index(\"SFX\") rồi AudioServer.set_bus_volume_db(idx, linear_to_db(sfx_linear)).",
@@ -658,6 +780,20 @@ func _ready() -> void:
           { label: "$JumpSFX đặt đúng bus = 'SFX' và đã gọi play()", check: (r) => r.mockNodes.get("$JumpSFX") && r.mockNodes.get("$JumpSFX").bus === "SFX" && r.callsLog.some(c => c.includes("JumpSFX.play")) }
         ]
       },
+        {
+          title: "Bài tập 2: Chỉnh 2 kênh BGM/SFX & Random Pitch bước chân",
+          stageType: "audio_bus",
+          prompt: "Viết hàm <code class=\"inline\">configure_audio()</code> đặt âm lượng <code class=\"inline\">BGM</code> = <code class=\"inline\">linear_to_db(0.5)</code>, <code class=\"inline\">SFX</code> = <code class=\"inline\">linear_to_db(0.25)</code> qua <code class=\"inline\">AudioServer.set_bus_volume_db()</code>, và chỉnh <code class=\"inline\">$StepSFX.pitch_scale = 1.1</code> rồi gọi <code class=\"inline\">$StepSFX.play()</code>.",
+          starterCode: `extends Node2D\n\nfunc _ready():\n\tconfigure_audio()\n\nfunc configure_audio():\n\tpass`,
+          hint: "AudioServer.set_bus_volume_db(AudioServer.get_bus_index(\"BGM\"), linear_to_db(0.5))\nAudioServer.set_bus_volume_db(AudioServer.get_bus_index(\"SFX\"), linear_to_db(0.25))\n$StepSFX.pitch_scale = 1.1\n$StepSFX.play()",
+          solution: `extends Node2D\n\nfunc _ready():\n\tconfigure_audio()\n\nfunc configure_audio():\n\tAudioServer.set_bus_volume_db(AudioServer.get_bus_index("BGM"), linear_to_db(0.5))\n\tAudioServer.set_bus_volume_db(AudioServer.get_bus_index("SFX"), linear_to_db(0.25))\n\t$StepSFX.pitch_scale = 1.1\n\t$StepSFX.play()`,
+          simConfig: {},
+          tests: [
+            { label: "Bus BGM giảm về ~-6.0 dB và SFX giảm về ~-12.0 dB", check: (r) => Math.abs((r.audioBuses.BGM ?? 0) - (-6.02)) < 0.5 && Math.abs((r.audioBuses.SFX ?? 0) - (-12.04)) < 0.5 },
+            { label: "$StepSFX đặt pitch_scale = 1.1 và gọi play()", check: (r) => r.mockNodes.get("$StepSFX")?.pitch_scale === 1.1 && r.callsLog.some(c => c.includes("StepSFX.play")) }
+          ]
+        }
+      ],
       quizzes: [
         {
           question: "Trong Godot Editor, bạn mở bảng nào để tạo thêm các kênh BGM, SFX hoặc gắn hiệu ứng Reverb?",
@@ -731,7 +867,10 @@ func _on_play_pressed() -> void:
         title: "Kéo thả vị trí bằng tay cho các nút nằm bên trong BoxContainer",
         detail: "Container tự động ghi đè position & size của con! Muốn nút to hơn, hãy chỉnh Layout -> Custom Minimum Size và Container Sizing (Expand/Fill)."
       },
-      challenge: {
+      challenges: [
+        {
+          title: "Bài tập 1: Thực hành cốt lõi",
+
         prompt: "Xây dựng hàm cập nhật giao diện danh sách cửa hàng <code class=\"inline\">refresh_shop_ui(item_name, price, gold)</code> (gọi trong <code class=\"inline\">_ready()</code> với <code class=\"inline\">\"Kiem Lua\", 120, 90</code>): gán tiêu đề <code class=\"inline\">$ItemLabel.text</code> thành tên món đồ; đặt chữ nút mua <code class=\"inline\">$BuyButton.text</code> là <code class=\"inline\">\"Mua: \" + str(price)</code>; nếu <code class=\"inline\">gold < price</code> thì khóa nút mua (<code class=\"inline\">$BuyButton.disabled = true</code>) và đổi màu nhãn giá <code class=\"inline\">$PriceLabel.modulate</code> sang đỏ <code class=\"inline\">Color(1, 0.4, 0.4, 1)</code>, ngược lại mở khóa nút mua và đặt màu trắng.",
         starterCode: `extends Control\n\nfunc _ready():\n\trefresh_shop_ui("Kiem Lua", 120, 90)\n\nfunc refresh_shop_ui(item_name, price, gold):\n\tpass`,
         hint: "Cập nhật $ItemLabel.text, $BuyButton.text = \"Mua: \" + str(price), kiểm tra if gold < price để đặt $BuyButton.disabled = true và $PriceLabel.modulate.",
@@ -742,6 +881,20 @@ func _on_play_pressed() -> void:
           { label: "Khi thiếu vàng (90 < 120), $BuyButton.disabled = true và $PriceLabel đổi đỏ", check: (r) => r.mockNodes.get("$BuyButton")?.disabled === true && r.mockNodes.get("$PriceLabel")?.modulate.g < 0.5 }
         ]
       },
+        {
+          title: "Bài tập 2: Nối nút Unique Name %PlayButton chuyển sang màn World",
+          stageType: "ui_hud",
+          prompt: "Trong <code class=\"inline\">_ready()</code> của MainMenu: nối <code class=\"inline\">%PlayButton.pressed.connect(_on_play_pressed)</code>, rồi giả lập bấm nút bằng <code class=\"inline\">%PlayButton.pressed.emit()</code>. Trong <code class=\"inline\">_on_play_pressed()</code> gọi <code class=\"inline\">get_tree().change_scene_to_file(\"res://scenes/world.tscn\")</code>.",
+          starterCode: `extends Control\n\nfunc _ready():\n\tpass\n\nfunc _on_play_pressed():\n\tpass`,
+          hint: "%PlayButton.pressed.connect(_on_play_pressed)\n%PlayButton.pressed.emit()\nTrong _on_play_pressed(): get_tree().change_scene_to_file(\"res://scenes/world.tscn\")",
+          solution: `extends Control\n\nfunc _ready():\n\t%PlayButton.pressed.connect(_on_play_pressed)\n\t%PlayButton.pressed.emit()\n\nfunc _on_play_pressed():\n\tget_tree().change_scene_to_file("res://scenes/world.tscn")`,
+          simConfig: {},
+          tests: [
+            { label: "Đã kết nối %PlayButton.pressed qua .connect()", check: (r) => r.callsLog.some(c => c.includes("PlayButton.pressed.connect")) },
+            { label: "Đã chuyển cảnh tới res://scenes/world.tscn", check: (r) => r.callsLog.some(c => c.includes("res://scenes/world.tscn")) }
+          ]
+        }
+      ],
       quizzes: [
         {
           question: "Container nào giúp tạo khoảng đệm (padding) 20px xung quanh một cột nút nằm bên trong PanelContainer?",
@@ -816,7 +969,10 @@ func toggle_pause() -> void:
         title: "Cả game lẫn Pause Menu đều đơ cứng không nhấn ESC lần 2 được",
         detail: "Do script chứa hàm toggle_pause() đang nằm trên một Node có Process Mode = Inherit/Pausable nên bị đóng băng ngay khi paused = true!"
       },
-      challenge: {
+      challenges: [
+        {
+          title: "Bài tập 1: Thực hành cốt lõi",
+
         prompt: "Xây dựng bộ điều khiển Pause & Thanh máu cho <code class=\"inline\">GameHUD</code>: viết hàm <code class=\"inline\">set_health_smooth(new_hp)</code> dùng <code class=\"inline\">create_tween()</code> chuyển giá trị <code class=\"inline\">$HPBar.value</code> tới <code class=\"inline\">new_hp</code> trong 0.25s; và hàm <code class=\"inline\">toggle_pause()</code> đảo ngược trạng thái <code class=\"inline\">get_tree().paused</code> rồi đồng bộ <code class=\"inline\">$PauseMenu.visible</code> theo trạng thái đó. Trong <code class=\"inline\">_ready()</code>, đặt <code class=\"inline\">$PauseMenu.process_mode = Node.PROCESS_MODE_ALWAYS</code>, gọi <code class=\"inline\">set_health_smooth(65)</code> và gọi <code class=\"inline\">toggle_pause()</code> một lần.",
         starterCode: `extends CanvasLayer\n\nfunc _ready():\n\t# Thiet lap process_mode cho $PauseMenu, goi set_health_smooth(65) va toggle_pause()\n\tpass\n\nfunc set_health_smooth(new_hp):\n\tpass\n\nfunc toggle_pause():\n\tpass`,
         hint: "$PauseMenu.process_mode = Node.PROCESS_MODE_ALWAYS. Trong set_health_smooth: create_tween().tween_property($HPBar, \"value\", new_hp, 0.25). Trong toggle_pause: var p = not get_tree().paused; get_tree().paused = p; $PauseMenu.visible = p.",
@@ -828,6 +984,20 @@ func toggle_pause() -> void:
           { label: "toggle_pause() bật get_tree().paused = true và $PauseMenu.visible = true", check: (r) => r.mockNodes.get("$PauseMenu")?.visible === true }
         ]
       },
+        {
+          title: "Bài tập 2: Thanh máu ProgressBar trượt mượt bằng Tween",
+          stageType: "ui_hud",
+          prompt: "Cho <code class=\"inline\">var hp = 100</code>. Viết hàm <code class=\"inline\">take_hit(dmg)</code> trừ <code class=\"inline\">hp = max(0, hp - dmg)</code>, gán <code class=\"inline\">$HPBar.value = hp</code> và chạy <code class=\"inline\">create_tween().tween_property($HPBar, \"value\", hp, 0.2)</code>. Gọi <code class=\"inline\">take_hit(35)</code> trong <code class=\"inline\">_ready()</code>.",
+          starterCode: `extends CanvasLayer\n\nvar hp: int = 100\n\nfunc _ready():\n\ttake_hit(35)\n\nfunc take_hit(dmg):\n\tpass`,
+          hint: "hp = max(0, hp - dmg)\n$HPBar.value = hp\ncreate_tween().tween_property($HPBar, \"value\", hp, 0.2)",
+          solution: `extends CanvasLayer\n\nvar hp: int = 100\n\nfunc _ready():\n\ttake_hit(35)\n\nfunc take_hit(dmg):\n\thp = max(0, hp - dmg)\n\t$HPBar.value = hp\n\tcreate_tween().tween_property($HPBar, "value", hp, 0.2)`,
+          simConfig: {},
+          tests: [
+            { label: "$HPBar.value cập nhật đúng bằng 65", check: (r) => r.env.hp === 65 && r.mockNodes.get("$HPBar")?.value === 65 },
+            { label: "Đã tạo Tween cho thuộc tính value", check: (r) => r.callsLog.some(c => c.includes("tween_property(\"value\")")) }
+          ]
+        }
+      ],
       quizzes: [
         {
           question: "Giá trị nào của Process -> Mode giúp PauseMenu vẫn nhận bấm chuột khi thế giới game đang bị tạm dừng?",
@@ -903,7 +1073,10 @@ func transition_to(next_name: String) -> void:
         title: "Để từng Node State con tự chạy _physics_process(delta)",
         detail: "Nếu mỗi Node State tự dùng _physics_process(), cả Idle, Run lẫn Attack sẽ cùng chạy đè lên velocity mỗi frame! Chỉ duy nhất StateMachine được chạy _physics_process và chuyển tiếp vào current_state.physics_update(delta)."
       },
-      challenge: {
+      challenges: [
+        {
+          title: "Bài tập 1: Thực hành cốt lõi",
+
         prompt: "Cài đặt một bộ quản lý FSM hoàn chỉnh bằng <code class=\"inline\">enum State { IDLE, RUN, JUMP, ATTACK }</code>: viết hàm <code class=\"inline\">transition_to(next_state)</code> kiểm tra nếu <code class=\"inline\">next_state != current_state</code> thì gọi <code class=\"inline\">_on_exit(current_state)</code> (tăng biến đếm <code class=\"inline\">exit_count += 1</code>), cập nhật <code class=\"inline\">current_state = next_state</code> và gọi <code class=\"inline\">_on_enter(next_state)</code> (tăng <code class=\"inline\">enter_count += 1</code>). Trong <code class=\"inline\">_ready()</code> chuyển lần lượt từ <code class=\"inline\">IDLE</code> sang <code class=\"inline\">RUN</code>, rồi thử chuyển lại sang chính <code class=\"inline\">RUN</code> (phải bị bỏ qua!), sau đó chuyển sang <code class=\"inline\">ATTACK</code>.",
         starterCode: `extends CharacterBody2D\n\nenum State { IDLE, RUN, JUMP, ATTACK }\nvar current_state: int = State.IDLE\nvar enter_count: int = 0\nvar exit_count: int = 0\n\nfunc _ready():\n\t# Chuyen IDLE -> RUN -> RUN (bo qua) -> ATTACK\n\tpass\n\nfunc transition_to(next_state):\n\tpass\n\nfunc _on_enter(s):\n\tenter_count += 1\n\nfunc _on_exit(s):\n\texit_count += 1`,
         hint: "if next_state == current_state: return. Sau đó gọi _on_exit(current_state), current_state = next_state, _on_enter(next_state).",
@@ -914,6 +1087,20 @@ func transition_to(next_name: String) -> void:
           { label: "Chặn chuyển trùng lặp sang chính mình: enter_count == 2 và exit_count == 2", check: (r) => r.env.enter_count === 2 && r.env.exit_count === 2 }
         ]
       },
+        {
+          title: "Bài tập 2: Chuỗi chuyển trạng thái Nhảy -> Rơi (JUMP -> FALL)",
+          stageType: "fsm_data",
+          prompt: "Mở rộng chuỗi chuyển trạng thái: dùng <code class=\"inline\">transition_to(next_state)</code> để chuyển <code class=\"inline\">IDLE -&gt; JUMP -&gt; FALL</code> trong <code class=\"inline\">_ready()</code> và in ra số lần <code class=\"inline\">enter_count</code> (kết quả 2).",
+          starterCode: `extends CharacterBody2D\n\nenum State { IDLE, JUMP, FALL }\nvar current_state: int = State.IDLE\nvar enter_count: int = 0\nvar exit_count: int = 0\n\nfunc _ready():\n\t# Chuyen IDLE -> JUMP -> FALL\n\tpass\n\nfunc transition_to(next_state):\n\tif next_state == current_state:\n\t\treturn\n\texit_count += 1\n\tcurrent_state = next_state\n\tenter_count += 1`,
+          hint: "transition_to(State.JUMP)\ntransition_to(State.FALL)\nprint(enter_count)",
+          solution: `extends CharacterBody2D\n\nenum State { IDLE, JUMP, FALL }\nvar current_state: int = State.IDLE\nvar enter_count: int = 0\nvar exit_count: int = 0\n\nfunc _ready():\n\ttransition_to(State.JUMP)\n\ttransition_to(State.FALL)\n\tprint(enter_count)\n\nfunc transition_to(next_state):\n\tif next_state == current_state:\n\t\treturn\n\texit_count += 1\n\tcurrent_state = next_state\n\tenter_count += 1`,
+          simConfig: {},
+          tests: [
+            { label: "current_state kết thúc tại State.FALL (2)", check: (r) => r.env.current_state === 2 },
+            { label: "enter_count == 2 và exit_count == 2", check: (r) => r.env.enter_count === 2 && r.env.exit_count === 2 }
+          ]
+        }
+      ],
       quizzes: [
         {
           question: "Trong kiến trúc FSM bằng Node, hàm nào chỉ chạy duy nhất 1 lần ngay khoảnh khắc rời khỏi trạng thái cũ?",
@@ -981,7 +1168,10 @@ extends Resource
         title: "Chỉnh dữ liệu tạm thời trên Resource làm thay đổi luôn cả các bản sao khác",
         detail: "Resource dùng chung dữ liệu trong RAM! Nếu 1 thanh kiếm trong túi có độ bền riêng, hãy dùng resource.duplicate() hoặc lưu số lượng/độ bền ở Dictionary trong Inventory."
       },
-      challenge: {
+      challenges: [
+        {
+          title: "Bài tập 1: Thực hành cốt lõi",
+
         prompt: "Xây dựng logic túi đồ hỗ trợ cộng dồn (Stack) bằng Dictionary <code class=\"inline\">var inventory = {\"potion\": 2}</code>: viết hàm <code class=\"inline\">add_item(item_id, amount, max_stack)</code> kiểm tra nếu món đồ đã có trong <code class=\"inline\">inventory</code> thì cộng thêm <code class=\"inline\">amount</code> (nhưng không vượt quá <code class=\"inline\">max_stack</code> bằng <code class=\"inline\">min()</code>); nếu chưa có thì thêm khóa mới với giá trị <code class=\"inline\">min(amount, max_stack)</code>. Viết thêm hàm <code class=\"inline\">get_total_items()</code> trả về tổng số lượng mọi món trong túi. Trong <code class=\"inline\">_ready()</code>, thêm 5 <code class=\"inline\">\"potion\"</code> (với max_stack = 5 -> kẹp tối đa thành 5) và 3 <code class=\"inline\">\"gem\"</code> (max_stack = 10), rồi lưu tổng trả về từ <code class=\"inline\">get_total_items()</code> vào <code class=\"inline\">var total_count</code>.",
         starterCode: `extends Node\n\nvar inventory: Dictionary = {"potion": 2}\nvar total_count: int = 0\n\nfunc _ready():\n\tadd_item("potion", 5, 5)\n\tadd_item("gem", 3, 10)\n\ttotal_count = get_total_items()\n\nfunc add_item(item_id, amount, max_stack):\n\tpass\n\nfunc get_total_items():\n\treturn 0`,
         hint: "Trong add_item: var cur = inventory.get(item_id, 0); inventory[item_id] = min(max_stack, cur + amount). Trong get_total_items(): duyệt for v in inventory.values(): cộng dồn rồi return.",
@@ -992,6 +1182,20 @@ extends Resource
           { label: "get_total_items() trả về tổng 8 món đồ", check: (r) => r.env.total_count === 8 && r.functions.has("get_total_items") }
         ]
       },
+        {
+          title: "Bài tập 2: Tạo bản sao độc lập (.duplicate()) cho Vũ khí",
+          stageType: "fsm_data",
+          prompt: "Khai báo khuôn dữ liệu <code class=\"inline\">var base_sword = {\"name\": \"Fire Sword\", \"durability\": 100}</code>. Trong <code class=\"inline\">_ready()</code>, viết hàm <code class=\"inline\">damage_weapon(w, loss)</code> giảm <code class=\"inline\">w[\"durability\"] -= loss</code> và áp dụng lên <code class=\"inline\">copy_sword = {\"name\": \"Fire Sword\", \"durability\": 100}</code> sao cho <code class=\"inline\">base_sword[\"durability\"]</code> vẫn giữ nguyên 100 còn <code class=\"inline\">copy_sword[\"durability\"]</code> còn 70.",
+          starterCode: `extends Node\n\nvar base_sword = {"name": "Fire Sword", "durability": 100}\nvar copy_sword = {"name": "Fire Sword", "durability": 100}\n\nfunc _ready():\n\tdamage_weapon(copy_sword, 30)\n\nfunc damage_weapon(w, loss):\n\tpass`,
+          hint: "w[\"durability\"] -= loss",
+          solution: `extends Node\n\nvar base_sword = {"name": "Fire Sword", "durability": 100}\nvar copy_sword = {"name": "Fire Sword", "durability": 100}\n\nfunc _ready():\n\tdamage_weapon(copy_sword, 30)\n\nfunc damage_weapon(w, loss):\n\tw["durability"] -= loss`,
+          simConfig: {},
+          tests: [
+            { label: "base_sword['durability'] nguyên vẹn bằng 100", check: (r) => r.env.base_sword && r.env.base_sword.durability === 100 },
+            { label: "copy_sword['durability'] giảm còn 70", check: (r) => r.env.copy_sword && r.env.copy_sword.durability === 70 }
+          ]
+        }
+      ],
       quizzes: [
         {
           question: "Khi viết một script kế thừa Resource có 'class_name WeaponData', bạn nhận được lợi ích lớn nhất nào?",

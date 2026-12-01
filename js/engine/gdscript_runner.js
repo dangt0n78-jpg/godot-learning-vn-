@@ -708,6 +708,8 @@
     const declaredSignals = new Set(options.initialSignals || []);
     const inputPressed = new Set(options.inputPressed || []);
     const inputJustPressed = new Set(options.inputJustPressed || []);
+    const inputJustReleased = new Set(options.inputJustReleased || []);
+    const engineState = { time_scale: 1.0 };
     const mockNodes = new Map();
     const callsLog = [];
     const signalListeners = new Map();
@@ -749,7 +751,7 @@
       score: 0,
       coins: 0,
       on_floor: options.onFloor !== undefined ? options.onFloor : true,
-      on_wall: false,
+      on_wall: Boolean(options.onWall),
       freed: false,
       groups,
       emittedSignals,
@@ -799,14 +801,20 @@
           area_entered: makeSignalObj(`${cleanName}.area_entered`),
           screen_exited: makeSignalObj(`${cleanName}.screen_exited`),
           pressed: makeSignalObj(`${cleanName}.pressed`),
+          finished: makeSignalObj(`${cleanName}.finished`),
           play(anim = "default") { this.current_anim = anim; callsLog.push(`${cleanName}.play(${anim})`); },
           stop() { this.current_anim = ""; callsLog.push(`${cleanName}.stop()`); },
           is_colliding() { return this._colliding; },
           get_collider() { return this._colliding ? { name: "Wall", is_in_group: (g) => g === "wall" } : null; },
           get_collision_point() { return new Vec2(64, 0); },
+          force_raycast_update() { callsLog.push(`${cleanName}.force_raycast_update()`); },
+          force_shapecast_update() { callsLog.push(`${cleanName}.force_shapecast_update()`); },
           start() { callsLog.push(`${cleanName}.start()`); },
           restart() { callsLog.push(`${cleanName}.restart()`); },
           set_deferred(prop, val) { this[prop] = val; callsLog.push(`${cleanName}.set_deferred("${prop}")`); },
+          set_collision_layer_value(layer, val) {
+            callsLog.push(`${cleanName}.set_collision_layer_value(${layer}, ${val})`);
+          },
           set_collision_mask_value(layer, val) {
             const bit = 1 << (layer - 1);
             this._maskBits = val ? (this._maskBits | bit) : (this._maskBits & ~bit);
@@ -845,6 +853,7 @@
     const InputNS = {
       is_action_pressed: (act) => inputPressed.has(act),
       is_action_just_pressed: (act) => inputJustPressed.has(act),
+      is_action_just_released: (act) => inputJustReleased.has(act),
       get_axis: (neg, pos) => (inputPressed.has(pos) ? 1 : 0) - (inputPressed.has(neg) ? 1 : 0),
       get_vector: (l, r, u, d) => {
         const x = (inputPressed.has(r) ? 1 : 0) - (inputPressed.has(l) ? 1 : 0);
@@ -856,7 +865,11 @@
     const TreeMock = {
       paused: false,
       call_group: (grp, fn) => callsLog.push(`get_tree().call_group("${grp}", "${fn}")`),
-      change_scene_to_file: (p) => callsLog.push(`change_scene("${p}")`)
+      change_scene_to_file: (p) => callsLog.push(`change_scene("${p}")`),
+      create_timer: (sec, _proc = true, _phys = false, ignoreTs = false) => {
+        callsLog.push(`create_timer(${sec}, ignore_ts=${Boolean(ignoreTs)})`);
+        return { timeout: makeSignalObj("timer.timeout") };
+      }
     };
 
     const globalScope = Object.create(null);
@@ -864,6 +877,7 @@
       PI: Math.PI,
       TAU: Math.PI * 2,
       INF: Infinity,
+      Engine: engineState,
       Input: InputNS,
       Vector2: function Vector2Ctor(x = 0, y = 0) { return new Vec2(x, y); },
       Vector3: function Vector3Ctor(x = 0, y = 0, z = 0) { return new Vec3(x, y, z); },
@@ -877,13 +891,17 @@
       sign: (v) => Math.sign(v),
       min: (...a) => Math.min(...a),
       max: (...a) => Math.max(...a),
+      minf: (...a) => Math.min(...a),
+      maxf: (...a) => Math.max(...a),
       clamp: (v, lo, hi) => Math.min(Math.max(v, lo), hi),
+      clampf: (v, lo, hi) => Math.min(Math.max(v, lo), hi),
       lerp: (a, b, w) => (a instanceof Vec2 || a instanceof Vec3) ? a.lerp(b, w) : a + (b - a) * w,
       move_toward: (from, to, delta) => {
         if (from instanceof Vec2) return from.move_toward(to, delta);
         if (Math.abs(to - from) <= delta) return to;
         return from + Math.sign(to - from) * delta;
       },
+      snapped: (v, s) => (s ? Math.round(v / s) * s : v),
       sin: Math.sin,
       cos: Math.cos,
       tan: Math.tan,
@@ -904,7 +922,9 @@
         return res;
       },
       randf: () => 0.42,
+      randf_range: (lo, hi) => (lo + hi) * 0.5,
       randi_range: (lo, hi) => Math.floor((lo + hi) / 2),
+      is_on_ceiling: () => false,
       preload: (p) => ({
         _resource: p,
         instantiate: () => {
@@ -1023,6 +1043,9 @@
           audioBuses[k] = db;
           callsLog.push(`AudioServer.set_bus_volume_db(${k})`);
         }
+      },
+      OS: {
+        has_feature: (feat) => (options.features || ["web"]).includes(feat)
       },
       linear_to_db: (lin) => (lin <= 0.0001 ? -80.0 : 20.0 * Math.log10(lin)),
       set_collision_mask_value: (layer, val) => callsLog.push(`set_collision_mask_value(${layer}, ${val})`),
@@ -1363,8 +1386,18 @@
             break;
           }
           case "for": {
-            const seq = evalAst(st.iterExpr, env, st.line);
-            if (!Array.isArray(seq)) throw new GDError("Vòng lặp 'for' cần một Array hoặc range().", st.line);
+            const rawSeq = evalAst(st.iterExpr, env, st.line);
+            let seq;
+            if (Array.isArray(rawSeq)) {
+              seq = rawSeq;
+            } else if (typeof rawSeq === "number" && Number.isFinite(rawSeq)) {
+              const lim = Math.min(5000, Math.max(0, Math.trunc(rawSeq)));
+              seq = Array.from({ length: lim }, (_, k) => k);
+            } else if (rawSeq && typeof rawSeq === "object") {
+              seq = Object.keys(rawSeq);
+            } else {
+              throw new GDError("Vòng lặp 'for' cần một Array, số nguyên, hoặc Dictionary.", st.line);
+            }
             let guard = 0;
             for (const item of seq) {
               if (++guard > 5000) throw new GDError("Vòng lặp vượt quá giới hạn an toàn (5000 lần).", st.line);
@@ -1450,6 +1483,7 @@
           signalListeners,
           mockFiles,
           audioBuses,
+          engineState,
           logs,
           emittedSignals,
           callsLog
@@ -1479,101 +1513,338 @@
     }
   }
 
-  // Draw mini preview on Challenge Stage Canvas
-  function renderChallengeStage(canvas, runOutput) {
+  function drawStageBot(ctx, x, y, rot, sx, sy, colorStr = "#478cbf") {
+    ctx.save();
+    ctx.translate(x, y);
+    ctx.rotate(rot);
+    ctx.scale(sx, sy);
+    ctx.fillStyle = colorStr;
+    ctx.beginPath();
+    ctx.roundRect(-14, -14, 28, 28, 7);
+    ctx.fill();
+    ctx.strokeStyle = "#ffffff";
+    ctx.lineWidth = 2;
+    ctx.stroke();
+    ctx.fillStyle = "#ffffff";
+    ctx.beginPath(); ctx.arc(-5, -3, 3.2, 0, Math.PI * 2); ctx.arc(5, -3, 3.2, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#141920";
+    ctx.beginPath(); ctx.arc(-4.5, -3, 1.5, 0, Math.PI * 2); ctx.arc(5.5, -3, 1.5, 0, Math.PI * 2); ctx.fill();
+    ctx.fillStyle = "#ffca63";
+    ctx.beginPath(); ctx.moveTo(18, 0); ctx.lineTo(11, -5); ctx.lineTo(11, 5); ctx.closePath(); ctx.fill();
+    ctx.restore();
+  }
+
+  function inferStageKind(stageType, runOutput) {
+    if (stageType && typeof stageType === "string" && !/^B\d+$/.test(stageType)) return stageType;
+    const id = String(stageType || "");
+    const map = {
+      B01: "transform", B02: "transform", B03: "hero_inspector", B04: "transform",
+      B05: "inventory_dict", B06: "signal_wire",
+      B07: "physics_move", B08: "physics_move", B09: "four_bodies", B10: "layers_mask",
+      B11: "hitbox_hurtbox", B12: "raycast", B13: "anim_tween", B14: "anim_tween",
+      B15: "camera_shake", B16: "physics_move",
+      B17: "world_light", B18: "world_light", B19: "world_light", B20: "audio_bus",
+      B21: "ui_hud", B22: "ui_hud",
+      B23: "fsm_data", B24: "fsm_data", B25: "fsm_data", B26: "fsm_data",
+      B27: "path_nav_pool", B28: "path_nav_pool", B29: "path_nav_pool", B30: "path_nav_pool",
+      B31: "path_nav_pool", B32: "signal_wire", B33: "path_nav_pool", B34: "path_nav_pool",
+      B35: "physics_move", B36: "physics_move", B37: "physics_move", B38: "physics_move"
+    };
+    return map[id] || (runOutput && runOutput.mockNodes && runOutput.mockNodes.size > 0 ? "transform" : "transform");
+  }
+
+  // Draw context-aware visual preview on GODOT PRACTICE STAGE Canvas
+  function renderChallengeStage(canvas, runOutput, stageType = "") {
     if (!canvas) return;
     const ctx = canvas.getContext("2d");
-    const w = canvas.width = canvas.clientWidth || 320;
-    const h = canvas.height = canvas.clientHeight || 185;
+    const w = canvas.width = canvas.clientWidth || 380;
+    const h = canvas.height = canvas.clientHeight || 255;
 
-    ctx.fillStyle = "#0e1221";
+    ctx.fillStyle = "#141920";
     ctx.fillRect(0, 0, w, h);
 
-    // Subtle Godot Grid
     ctx.strokeStyle = "rgba(71, 140, 191, 0.14)";
     ctx.lineWidth = 1;
-    for (let x = 0; x < w; x += 24) {
-      ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke();
-    }
-    for (let y = 0; y < h; y += 24) {
-      ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke();
-    }
+    for (let x = 0; x < w; x += 24) { ctx.beginPath(); ctx.moveTo(x, 0); ctx.lineTo(x, h); ctx.stroke(); }
+    for (let y = 0; y < h; y += 24) { ctx.beginPath(); ctx.moveTo(0, y); ctx.lineTo(w, y); ctx.stroke(); }
 
     const cx = w / 2, cy = h / 2;
-    // Origin Axes
-    ctx.strokeStyle = "rgba(255, 107, 107, 0.35)";
-    ctx.beginPath(); ctx.moveTo(0, cy); ctx.lineTo(w, cy); ctx.stroke();
-    ctx.strokeStyle = "rgba(6, 214, 160, 0.35)";
-    ctx.beginPath(); ctx.moveTo(cx, 0); ctx.lineTo(cx, h); ctx.stroke();
-
     if (!runOutput || !runOutput.state) {
-      ctx.fillStyle = "#7b86b2";
-      ctx.font = "12px Segoe UI, sans-serif";
+      ctx.strokeStyle = "rgba(255, 112, 133, 0.28)";
+      ctx.beginPath(); ctx.moveTo(0, cy); ctx.lineTo(w, cy); ctx.stroke();
+      ctx.strokeStyle = "rgba(66, 255, 194, 0.28)";
+      ctx.beginPath(); ctx.moveTo(cx, 0); ctx.lineTo(cx, h); ctx.stroke();
+      ctx.fillStyle = "#8ea0b8";
+      ctx.font = "12.5px Segoe UI, sans-serif";
       ctx.textAlign = "center";
-      ctx.fillText("Nhấn 'Chạy Code' để xem Node hoạt động!", cx, cy - 8);
+      ctx.fillText("Nhấn 'Chạy Code & Kiểm Tra' để xem mô phỏng kết quả!", cx, cy - 4);
+      ctx.textAlign = "left";
       return;
     }
 
     const st = runOutput.state;
-    const scaleFactor = 0.35;
-    const mapX = (px) => Math.max(18, Math.min(w - 18, cx + px * scaleFactor));
-    const mapY = (py) => Math.max(18, Math.min(h - 18, cy + py * scaleFactor));
+    const env = runOutput.env || {};
+    const nodes = runOutput.mockNodes || new Map();
+    const kind = inferStageKind(stageType, runOutput);
 
-    // Trail
-    if (st.trail.length > 1) {
-      ctx.strokeStyle = "#ffd166";
-      ctx.lineWidth = 2;
-      ctx.beginPath();
-      st.trail.forEach((p, idx) => {
-        const sx = mapX(p.x || 0), sy = mapY(p.y || 0);
-        if (idx === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+    if (kind === "hero_inspector") {
+      const col = st.modulate instanceof GDColor
+        ? `rgb(${Math.round(st.modulate.r * 71)}, ${Math.round(st.modulate.g * 140)}, ${Math.round(st.modulate.b * 191)})`
+        : "#478cbf";
+      const curHp = Number(env.current_hp ?? env.hp ?? st.health ?? 100);
+      const maxHp = Math.max(1, Number(env.MAX_HP ?? 200));
+      const spd = Number(env.speed ?? 0);
+      const hName = String(env.hero_name || "Gobot");
+      const sx = st.scale instanceof Vec2 ? Math.max(0.7, Math.min(1.8, st.scale.x)) : 1.15;
+      drawStageBot(ctx, cx, cy - 8, 0, sx, sx, col);
+      ctx.fillStyle = "#eef3f8"; ctx.font = "bold 13px Segoe UI, sans-serif"; ctx.textAlign = "center";
+      ctx.fillText(hName, cx, cy - 46);
+      const bw = 150;
+      ctx.fillStyle = "#181c23"; ctx.fillRect(cx - bw / 2, cy + 28, bw, 12);
+      ctx.strokeStyle = "#4b5668"; ctx.strokeRect(cx - bw / 2, cy + 28, bw, 12);
+      ctx.fillStyle = "#42ffc2";
+      ctx.fillRect(cx - bw / 2 + 2, cy + 30, Math.max(0, Math.min(1, curHp / maxHp)) * (bw - 4), 8);
+      ctx.fillStyle = "#ffca63"; ctx.font = "11.5px Consolas, monospace";
+      ctx.fillText(`HP: ${curHp}/${maxHp} | speed: ${spd}`, cx, cy + 58);
+      ctx.textAlign = "left";
+    } else if (kind === "inventory_dict") {
+      const bagArr = Array.isArray(env.bag) ? env.bag : (Array.isArray(env.hits) ? env.hits : []);
+      const dictObj = env.summary || env.stats || env.prices || {};
+      ctx.fillStyle = "#222831";
+      ctx.fillRect(14, 34, w * 0.45, h - 48);
+      ctx.strokeStyle = "#63b3ed"; ctx.strokeRect(14, 34, w * 0.45, h - 48);
+      ctx.fillStyle = "#63b3ed"; ctx.font = "bold 11px Consolas, monospace";
+      ctx.fillText(`Array (${bagArr.length} items)`, 22, 50);
+      bagArr.slice(0, 5).forEach((v, i) => {
+        ctx.fillStyle = "#eef3f8"; ctx.font = "11.5px Consolas, monospace";
+        ctx.fillText(`[${i}] ${gdStr(v)}`, 22, 70 + i * 24);
       });
-      ctx.stroke();
-    }
 
-    // Draw Node Bot
-    const px = mapX(st.position.x || 0);
-    const py = mapY(st.position.y || 0);
-    const rot = typeof st.rotation === "number" ? st.rotation : 0;
-    const sx = st.scale instanceof Vec2 ? Math.max(0.4, Math.min(2.2, st.scale.x)) : 1;
-    const sy = st.scale instanceof Vec2 ? Math.max(0.4, Math.min(2.2, st.scale.y)) : 1;
+      const rx = w * 0.52;
+      ctx.fillStyle = "#222831";
+      ctx.fillRect(rx, 34, w - rx - 14, h - 48);
+      ctx.strokeStyle = "#42ffc2"; ctx.strokeRect(rx, 34, w - rx - 14, h - 48);
+      ctx.fillStyle = "#42ffc2"; ctx.font = "bold 11px Consolas, monospace";
+      ctx.fillText("Dictionary / Match", rx + 10, 50);
+      Object.entries(dictObj).slice(0, 5).forEach(([k, v], i) => {
+        ctx.fillStyle = "#ffeda1"; ctx.font = "11.5px Consolas, monospace";
+        ctx.fillText(`${k}: ${gdStr(v)}`, rx + 10, 72 + i * 24);
+      });
+    } else if (kind === "signal_wire") {
+      ctx.fillStyle = "#222831"; ctx.fillRect(24, cy - 32, 110, 64);
+      ctx.strokeStyle = "#63b3ed"; ctx.lineWidth = 2; ctx.strokeRect(24, cy - 32, 110, 64);
+      ctx.fillRect(w - 134, cy - 32, 110, 64);
+      ctx.strokeStyle = "#42ffc2"; ctx.strokeRect(w - 134, cy - 32, 110, 64);
+      ctx.fillStyle = "#eef3f8"; ctx.font = "bold 11.5px Segoe UI, sans-serif";
+      ctx.fillText("Emitter Node", 42, cy + 4);
+      ctx.fillText("Listener HUD", w - 118, cy + 4);
 
-    if (!st.freed && st.visible) {
-      ctx.save();
-      ctx.translate(px, py);
-      ctx.rotate(rot);
-      ctx.scale(sx, sy);
-      // Body
-      ctx.fillStyle = st.emittedSignals.length > 0 ? "#06d6a0" : "#478cbf";
-      ctx.beginPath();
-      ctx.roundRect(-14, -14, 28, 28, 7);
-      ctx.fill();
-      ctx.strokeStyle = "#fff";
-      ctx.lineWidth = 2;
-      ctx.stroke();
-      // Eyes
-      ctx.fillStyle = "#fff";
-      ctx.beginPath(); ctx.arc(-5, -3, 3.2, 0, Math.PI * 2); ctx.arc(5, -3, 3.2, 0, Math.PI * 2); ctx.fill();
-      ctx.fillStyle = "#121524";
-      ctx.beginPath(); ctx.arc(-4.5, -3, 1.5, 0, Math.PI * 2); ctx.arc(5.5, -3, 1.5, 0, Math.PI * 2); ctx.fill();
-      // Direction arrow
-      ctx.fillStyle = "#ffd166";
-      ctx.beginPath(); ctx.moveTo(17, 0); ctx.lineTo(11, -5); ctx.lineTo(11, 5); ctx.closePath(); ctx.fill();
-      ctx.restore();
-    } else if (st.freed) {
-      ctx.fillStyle = "#ff6b6b";
-      ctx.font = "bold 12px Segoe UI, sans-serif";
+      const activeSig = runOutput.emittedSignals && runOutput.emittedSignals.length > 0;
+      ctx.strokeStyle = activeSig ? "#42ffc2" : "#4b5668";
+      ctx.lineWidth = activeSig ? 3 : 2;
+      ctx.beginPath(); ctx.moveTo(134, cy); ctx.lineTo(w - 134, cy); ctx.stroke();
+      const sigTxt = activeSig ? `${runOutput.emittedSignals[0].name}(${runOutput.emittedSignals[0].args.map(gdStr).join(",")})` : "Chưa emit signal";
+      ctx.fillStyle = activeSig ? "#ffca63" : "#7f8b9c"; ctx.font = "bold 11px Consolas, monospace";
+      ctx.textAlign = "center"; ctx.fillText(sigTxt, cx, cy - 12); ctx.textAlign = "left";
+    } else if (kind === "four_bodies") {
+      ctx.fillStyle = "#2d3540"; ctx.fillRect(16, h - 42, w - 32, 16);
+      ctx.fillStyle = "#ffca63"; ctx.font = "10.5px Consolas, monospace";
+      const conv = nodes.get("$Conveyor");
+      ctx.fillText(`Conveyor: ${conv && conv.constant_linear_velocity ? gdStr(conv.constant_linear_velocity) : "(0,0)"}`, 20, h - 12);
+      const lift = nodes.get("$MovingLift");
+      ctx.fillStyle = lift && lift.sync_to_physics ? "#42ffc2" : "#4b5668";
+      ctx.fillRect(cx - 42, cy + 16, 84, 14);
+      ctx.fillStyle = "#eef3f8"; ctx.fillText("AnimLift", cx - 28, cy + 10);
+      const crate = nodes.get("$WoodCrate");
+      ctx.fillStyle = crate && crate._impulses && crate._impulses.length ? "#ffb373" : "#7f8b9c";
+      ctx.fillRect(w - 86, cy - 26, 36, 36);
+      drawStageBot(ctx, 72 + (st.velocity.x > 0 ? 45 : 0), h - 58, 0, 0.9, 0.9, "#478cbf");
+    } else if (kind === "raycast") {
+      drawStageBot(ctx, 78, cy + 18, 0, 1, 1, "#8da5f3");
+      const beamColor = runOutput.logs.length > 0 || runOutput.callsLog.length > 0 ? "#42ffc2" : "#ffca63";
+      ctx.strokeStyle = beamColor; ctx.lineWidth = 3;
+      ctx.beginPath(); ctx.moveTo(92, cy + 18); ctx.lineTo(w - 60, cy + 18); ctx.stroke();
+      ctx.fillStyle = "#ff7085"; ctx.fillRect(w - 60, cy - 45, 22, 110);
+      ctx.fillStyle = "#eef3f8"; ctx.font = "11px Consolas, monospace";
+      ctx.fillText("Wall", w - 62, cy - 52);
+    } else if (kind === "hitbox_hurtbox") {
+      drawStageBot(ctx, cx - 64, cy + 6, 0, 1, 1, "#478cbf");
+      ctx.strokeStyle = "#ffca63"; ctx.lineWidth = 2; ctx.strokeRect(cx - 30, cy - 16, 46, 44);
+      ctx.fillStyle = "#ffca63"; ctx.font = "10.5px Consolas, monospace"; ctx.fillText("Hitbox", cx - 26, cy - 22);
+      if (st.freed) {
+        ctx.fillStyle = "#ff7085"; ctx.font = "bold 12px Segoe UI, sans-serif";
+        ctx.fillText("Enemy Hurtbox -> queue_free()!", cx + 30, cy + 6);
+      } else {
+        drawStageBot(ctx, cx + 68, cy + 6, 0, 1, 1, "#ff7085");
+      }
+    } else if (kind === "layers_mask") {
+      drawStageBot(ctx, 70, cy + 6, 0, 1, 1, "#478cbf");
+      ctx.fillStyle = "#42ffc2"; ctx.font = "11.5px Consolas, monospace";
+      ctx.fillText(`Collision Ops: ${runOutput.callsLog.slice(0, 2).join(", ") || "Configured"}`, 115, cy - 14);
+      for (let b = 1; b <= 5; b++) {
+        ctx.fillStyle = b === 2 ? "#ff7085" : "#2d3540";
+        ctx.fillRect(115 + (b - 1) * 44, cy, 36, 26);
+        ctx.strokeStyle = "#63b3ed"; ctx.strokeRect(115 + (b - 1) * 44, cy, 36, 26);
+        ctx.fillStyle = "#eef3f8"; ctx.fillText(`L${b}`, 125 + (b - 1) * 44, cy + 17);
+      }
+    } else if (kind === "anim_tween") {
+      const spr = nodes.get("$AnimatedSprite2D") || nodes.get("$Sprite2D");
+      const flip = spr && spr.flip_h ? -1 : 1;
+      const sx = st.scale instanceof Vec2 ? Math.max(0.6, Math.min(1.8, st.scale.x)) : 1.15;
+      const sy = st.scale instanceof Vec2 ? Math.max(0.6, Math.min(1.8, st.scale.y)) : 1.15;
+      drawStageBot(ctx, cx, cy, 0, flip * sx, sy, "#42ffc2");
+      ctx.fillStyle = "#ffca63"; ctx.font = "bold 11.5px Consolas, monospace";
       ctx.textAlign = "center";
-      ctx.fillText("queue_free() — Node đã giải phóng!", cx, cy);
+      const animName = (spr && spr.current_anim) || (runOutput.callsLog.find(c => c.includes("tween")) || "anim");
+      ctx.fillText(`Anim/Tween: ${animName} | flip_h=${Boolean(spr && spr.flip_h)}`, cx, cy + 52);
+      ctx.textAlign = "left";
+    } else if (kind === "camera_shake") {
+      ctx.strokeStyle = "#ff7085"; ctx.lineWidth = 2; ctx.strokeRect(24, 34, w - 48, h - 50);
+      const ox = (env.trauma ? env.trauma * 10 : 0);
+      ctx.strokeStyle = "#42ffc2"; ctx.strokeRect(66 + ox, 52, w - 132, h - 86);
+      drawStageBot(ctx, cx + ox, cy + 8, 0, 0.95, 0.95, "#478cbf");
+      ctx.fillStyle = "#ffca63"; ctx.font = "11px Consolas, monospace";
+      ctx.fillText(`Camera Limit + Trauma: ${Number(env.trauma ?? 0).toFixed(2)}`, 32, 50);
+    } else if (kind === "world_light") {
+      const mod = nodes.get("$CanvasModulate");
+      const tl = nodes.get("$TorchLight");
+      ctx.fillStyle = mod ? "rgba(12, 16, 36, 0.72)" : "rgba(25, 32, 48, 0.45)";
+      ctx.fillRect(0, 30, w, h - 30);
+      if (!tl || tl.visible !== false) {
+        const gr = ctx.createRadialGradient(cx, cy + 8, 6, cx, cy + 8, 88);
+        gr.addColorStop(0, "rgba(255, 195, 90, 0.85)");
+        gr.addColorStop(1, "rgba(255, 140, 40, 0)");
+        ctx.fillStyle = gr;
+        ctx.beginPath(); ctx.arc(cx, cy + 8, 88, 0, Math.PI * 2); ctx.fill();
+      }
+      drawStageBot(ctx, cx, cy + 8, 0, 0.95, 0.95, "#ffca63");
+    } else if (kind === "audio_bus") {
+      const buses = runOutput.audioBuses || { Master: 0, BGM: 0, SFX: 0 };
+      Object.entries(buses).forEach(([name, db], idx) => {
+        const bx = 56 + idx * 92;
+        const pct = Math.max(0.05, Math.min(1, (Number(db) + 40) / 40));
+        ctx.fillStyle = "#181c23"; ctx.fillRect(bx, 48, 40, h - 88);
+        ctx.strokeStyle = "#4b5668"; ctx.strokeRect(bx, 48, 40, h - 88);
+        ctx.fillStyle = idx === 0 ? "#42ffc2" : "#63b3ed";
+        ctx.fillRect(bx + 4, 48 + (1 - pct) * (h - 88), 32, pct * (h - 88));
+        ctx.fillStyle = "#eef3f8"; ctx.font = "11px Consolas, monospace";
+        ctx.fillText(`${name}:${Number(db).toFixed(1)}`, bx - 6, h - 20);
+      });
+    } else if (kind === "ui_hud") {
+      const btn = nodes.get("$BuyButton");
+      const bar = nodes.get("$HPBar") || nodes.get("$HealthBar");
+      const pause = nodes.get("$PauseMenu");
+      ctx.fillStyle = "#222831"; ctx.fillRect(36, 44, w - 72, h - 66);
+      ctx.strokeStyle = "#8eef97"; ctx.lineWidth = 2; ctx.strokeRect(36, 44, w - 72, h - 66);
+      if (bar) {
+        const val = Number(bar.value ?? 60);
+        ctx.fillStyle = "#181c23"; ctx.fillRect(60, 74, w - 120, 22);
+        ctx.fillStyle = "#42ffc2"; ctx.fillRect(62, 76, Math.max(0, Math.min(1, val / 100)) * (w - 124), 18);
+        ctx.fillStyle = "#eef3f8"; ctx.font = "bold 11.5px Consolas, monospace";
+        ctx.fillText(`ProgressBar.value = ${val}`, 62, 118);
+      } else if (btn) {
+        ctx.fillStyle = btn.disabled ? "#4b5668" : "#1e9e68";
+        ctx.fillRect(cx - 70, cy + 8, 140, 34);
+        ctx.fillStyle = "#fff"; ctx.textAlign = "center"; ctx.font = "bold 12px Segoe UI, sans-serif";
+        ctx.fillText(btn.text || "UI Button", cx, cy + 29); ctx.textAlign = "left";
+      } else {
+        ctx.fillStyle = "#8eef97"; ctx.font = "bold 12px Consolas, monospace";
+        ctx.fillText(`Pause Visible: ${Boolean(pause && pause.visible)}`, 60, cy + 12);
+      }
+    } else if (kind === "fsm_data") {
+      const fileKeys = runOutput.mockFiles ? Array.from(runOutput.mockFiles.keys()) : [];
+      if (fileKeys.length > 0) {
+        ctx.fillStyle = "#222831"; ctx.fillRect(28, 44, w - 56, h - 64);
+        ctx.strokeStyle = "#42ffc2"; ctx.strokeRect(28, 44, w - 56, h - 64);
+        ctx.fillStyle = "#42ffc2"; ctx.font = "bold 12px Consolas, monospace";
+        ctx.fillText(`Saved File: ${fileKeys[0]}`, 42, 70);
+        ctx.fillStyle = "#ffeda1"; ctx.font = "11px Consolas, monospace";
+        ctx.fillText(String(runOutput.mockFiles.get(fileKeys[0])).slice(0, 44), 42, 98);
+      } else {
+        const curState = env.current_state !== undefined ? env.current_state : (env.total_score !== undefined ? env.total_score : "FSM");
+        ["IDLE", "RUN", "JUMP", "ATTACK"].forEach((s, i) => {
+          const sx = 34 + i * 78;
+          const active = String(curState) === String(i) || String(curState) === s;
+          ctx.fillStyle = active ? "#478cbf" : "#222831"; ctx.fillRect(sx, cy - 16, 68, 36);
+          ctx.strokeStyle = active ? "#42ffc2" : "#4b5668"; ctx.strokeRect(sx, cy - 16, 68, 36);
+          ctx.fillStyle = "#eef3f8"; ctx.font = "bold 11px Consolas, monospace";
+          ctx.fillText(s, sx + 10, cy + 6);
+        });
+      }
+    } else if (kind === "path_nav_pool") {
+      const follow = nodes.get("$PatrolPath/Follower") || nodes.get("$Follower");
+      const ratio = follow ? Number(follow.progress_ratio || 0) : 0.45;
+      ctx.strokeStyle = "#63b3ed"; ctx.lineWidth = 2.5;
+      ctx.beginPath(); ctx.moveTo(46, cy + 30); ctx.quadraticCurveTo(cx, cy - 40, w - 46, cy + 30); ctx.stroke();
+      const bx = 46 + ratio * (w - 92);
+      drawStageBot(ctx, bx, cy, st.rotation || 0, 0.9, 0.9, "#ffca63");
+      ctx.fillStyle = "#42ffc2"; ctx.font = "11px Consolas, monospace";
+      ctx.fillText(`Calls: ${runOutput.callsLog.length} | Logs: ${runOutput.logs.length}`, 20, h - 18);
+    } else {
+      // Transform / Physics_move default enhanced renderer
+      ctx.strokeStyle = "rgba(255, 112, 133, 0.28)";
+      ctx.beginPath(); ctx.moveTo(0, cy); ctx.lineTo(w, cy); ctx.stroke();
+      ctx.strokeStyle = "rgba(66, 255, 194, 0.28)";
+      ctx.beginPath(); ctx.moveTo(cx, 0); ctx.lineTo(cx, h); ctx.stroke();
+
+      const scaleFactor = kind === "physics_move" ? 0.25 : 0.35;
+      const mapX = (px) => Math.max(22, Math.min(w - 22, cx + px * scaleFactor));
+      const mapY = (py) => Math.max(36, Math.min(h - 22, cy + py * scaleFactor));
+
+      if (kind === "physics_move") {
+        ctx.fillStyle = "#2d3540";
+        ctx.fillRect(16, mapY(24), w - 32, 10);
+      }
+
+      if (st.trail.length > 1) {
+        ctx.strokeStyle = "#ffca63";
+        ctx.lineWidth = 2.5;
+        ctx.beginPath();
+        st.trail.forEach((p, idx) => {
+          const sx = mapX(p.x || 0), sy = mapY(p.y || 0);
+          if (idx === 0) ctx.moveTo(sx, sy); else ctx.lineTo(sx, sy);
+        });
+        ctx.stroke();
+      }
+
+      const px = mapX(st.position.x || 0);
+      const py = mapY(st.position.y || 0);
+      const rot = typeof st.rotation === "number" ? st.rotation : 0;
+      const sx = st.scale instanceof Vec2 ? Math.max(0.4, Math.min(2.0, st.scale.x)) : 1;
+      const sy = st.scale instanceof Vec2 ? Math.max(0.4, Math.min(2.0, st.scale.y)) : 1;
+
+      if (!st.freed && st.visible) {
+        const shield = nodes.get("$ShieldSprite");
+        if (shield && shield.visible) {
+          ctx.strokeStyle = "#42ffc2"; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.arc(px, py, 22, 0, Math.PI * 2); ctx.stroke();
+        }
+        drawStageBot(ctx, px, py, rot, sx, sy, st.emittedSignals.length > 0 ? "#42ffc2" : "#478cbf");
+        if (st.velocity instanceof Vec2 && st.velocity.length() > 1) {
+          ctx.strokeStyle = "#ffca63"; ctx.lineWidth = 2;
+          ctx.beginPath(); ctx.moveTo(px, py);
+          ctx.lineTo(px + clampVec(st.velocity.x * 0.08, 48), py + clampVec(st.velocity.y * 0.08, 48));
+          ctx.stroke();
+        }
+      } else if (st.freed) {
+        ctx.fillStyle = "#ff7085"; ctx.font = "bold 12px Segoe UI, sans-serif"; ctx.textAlign = "center";
+        ctx.fillText("queue_free() — Node đã giải phóng!", cx, cy);
+        ctx.textAlign = "left";
+      }
     }
 
-    // HUD Status inside canvas
-    ctx.fillStyle = "rgba(18, 21, 36, 0.8)";
+    // HUD Status Strip
+    ctx.fillStyle = "rgba(24, 28, 35, 0.9)";
     ctx.fillRect(6, 6, w - 12, 22);
-    ctx.fillStyle = "#a6b0d6";
+    ctx.fillStyle = "#b3becd";
     ctx.font = "11px Consolas, monospace";
     ctx.textAlign = "left";
-    ctx.fillText(`pos: ${gdStr(st.position)} | vel: ${gdStr(st.velocity)}`, 12, 20);
+    ctx.fillText(`pos: ${gdStr(st.position)} | vel: ${gdStr(st.velocity)} | ts: ${engineStateDisplay(runOutput)}`, 12, 20);
+  }
+
+  function clampVec(v, lim) { return Math.max(-lim, Math.min(lim, v)); }
+  function engineStateDisplay(runOutput) {
+    return runOutput && runOutput.engineState ? Number(runOutput.engineState.time_scale).toFixed(2) : "1.00";
   }
 
   global.GDScriptRunner = {

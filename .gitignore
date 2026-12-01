@@ -1,4 +1,6 @@
 __pycache__/
 *.pyc
+*.txt
+godot2.png
 .DS_Store
 Thumbs.db

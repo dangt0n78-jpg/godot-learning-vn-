@@ -52,7 +52,10 @@ func load_game() -> Dictionary:
         title: "Không kiểm tra FileAccess.file_exists() khi người chơi mở game lần đầu",
         detail: "Lần đầu cài game file save chưa tồn tại; nếu cố gọi FileAccess.open(..., READ) rồi đọc get_as_text() sẽ gặp lỗi null. Luôn trả về Dictionary mặc định khi chưa có file."
       },
-      challenge: {
+      challenges: [
+        {
+          title: "Bài tập 1: Thực hành cốt lõi",
+
         prompt: "Xây dựng hoàn chỉnh bộ lưu/tải bằng <code class=\"inline\">FileAccess</code> và <code class=\"inline\">JSON</code> tại đường dẫn <code class=\"inline\">\"user://save.json\"</code>: viết hàm <code class=\"inline\">save_progress(lvl, g)</code> mở file ở chế độ <code class=\"inline\">FileAccess.WRITE</code> và lưu chuỗi JSON chứa <code class=\"inline\">\"level\"</code> và <code class=\"inline\">\"gold\"</code>; và hàm <code class=\"inline\">load_progress()</code> kiểm tra <code class=\"inline\">FileAccess.file_exists()</code>, đọc văn bản qua <code class=\"inline\">get_as_text()</code> rồi phân tích bằng <code class=\"inline\">JSON.parse_string()</code> trả về Dictionary (hoặc mặc định <code class=\"inline\">{\"level\": 1, \"gold\": 0}</code> nếu chưa có). Trong <code class=\"inline\">_ready()</code>, lưu <code class=\"inline\">(4, 520)</code>, rồi gọi <code class=\"inline\">load_progress()</code> gán vào biến <code class=\"inline\">var loaded_data</code>.",
         starterCode: `extends Node\n\nconst SAVE_PATH = "user://save.json"\nvar loaded_data: Dictionary = {}\n\nfunc _ready():\n\tsave_progress(4, 520)\n\tloaded_data = load_progress()\n\nfunc save_progress(lvl, g):\n\tpass\n\nfunc load_progress():\n\treturn {}`,
         hint: "Trong save_progress: var d = {\"level\": lvl, \"gold\": g}; var f = FileAccess.open(SAVE_PATH, FileAccess.WRITE); f.store_string(JSON.stringify(d)). Trong load_progress: nếu FileAccess.file_exists(SAVE_PATH): đọc f.get_as_text() và return JSON.parse_string(...).",
@@ -63,6 +66,20 @@ func load_game() -> Dictionary:
           { label: "loaded_data đọc lại đúng level = 4 và gold = 520", check: (r) => r.env.loaded_data && r.env.loaded_data.level === 4 && r.env.loaded_data.gold === 520 }
         ]
       },
+        {
+          title: "Bài tập 2: Trả về dữ liệu mặc định an toàn khi chưa có File Save",
+          stageType: "fsm_data",
+          prompt: "Viết hàm <code class=\"inline\">load_or_default()</code>: kiểm tra <code class=\"inline\">if not FileAccess.file_exists(\"user://new_save.json\"):</code> thì trả về ngay từ điển mặc định <code class=\"inline\">{\"level\": 1, \"gold\": 50}</code>. Gán kết quả trả về vào <code class=\"inline\">loaded = load_or_default()</code> trong <code class=\"inline\">_ready()</code>.",
+          starterCode: `extends Node\n\nvar loaded = {}\n\nfunc _ready():\n\tloaded = load_or_default()\n\nfunc load_or_default():\n\tpass`,
+          hint: "if not FileAccess.file_exists(\"user://new_save.json\"):\n\treturn {\"level\": 1, \"gold\": 50}",
+          solution: `extends Node\n\nvar loaded = {}\n\nfunc _ready():\n\tloaded = load_or_default()\n\nfunc load_or_default():\n\tif not FileAccess.file_exists("user://new_save.json"):\n\t\treturn {"level": 1, "gold": 50}\n\treturn {}`,
+          simConfig: {},
+          tests: [
+            { label: "Kiểm tra FileAccess.file_exists()", check: (r, src) => src.includes("FileAccess.file_exists") },
+            { label: "Trả về mặc định level=1, gold=50 không lỗi null", check: (r) => r.env.loaded && r.env.loaded.level === 1 && r.env.loaded.gold === 50 }
+          ]
+        }
+      ],
       quizzes: [
         {
           question: "Đường dẫn thư mục nào cho phép ghi file Save Game trên cả Windows, Linux, Android sau khi đã Export?",
@@ -137,7 +154,10 @@ func reset_run() -> void:
         title: "Quên reset biến trên Autoload khi người chơi thua và bấm Chơi Lại",
         detail: "reload_current_scene() CHỈ khởi tạo lại màn chơi hiện tại, KHÔNG reset Autoload! Luôn có hàm reset_run() trên GameManager để đặt lại điểm và máu."
       },
-      challenge: {
+      challenges: [
+        {
+          title: "Bài tập 1: Thực hành cốt lõi",
+
         prompt: "Mô phỏng kiến trúc EventBus + GameManager: khai báo <code class=\"inline\">signal enemy_killed(pts)</code>, biến <code class=\"inline\">var score = 0</code> và <code class=\"inline\">var kills = 0</code>. Trong <code class=\"inline\">_ready()</code> kết nối <code class=\"inline\">enemy_killed</code> với hàm <code class=\"inline\">_on_enemy_killed</code> (mỗi lần nhận sẽ cộng <code class=\"inline\">score += pts</code> và tăng <code class=\"inline\">kills += 1</code>). Phát tín hiệu giết 2 quái (40 điểm và 60 điểm), sau đó gọi hàm <code class=\"inline\">switch_level(\"res://levels/level2.tscn\")</code> (bên trong gọi <code class=\"inline\">get_tree().change_scene_to_file(path)</code>) và viết thêm hàm <code class=\"inline\">reset_run()</code> đưa <code class=\"inline\">score</code> và <code class=\"inline\">kills</code> về 0 (chưa gọi reset_run trong _ready để giữ kết quả kiểm tra).",
         starterCode: `extends Node\n\nsignal enemy_killed(pts)\nvar score: int = 0\nvar kills: int = 0\n\nfunc _ready():\n\tpass\n\nfunc _on_enemy_killed(pts):\n\tpass\n\nfunc switch_level(path):\n\tpass\n\nfunc reset_run():\n\tpass`,
         hint: "enemy_killed.connect(_on_enemy_killed); enemy_killed.emit(40); enemy_killed.emit(60); switch_level(\"res://levels/level2.tscn\").",
@@ -149,6 +169,20 @@ func reset_run() -> void:
           { label: "Có hàm reset_run() dọn dữ liệu Autoload khi chơi lại", check: (r, src) => r.functions.has("reset_run") && src.includes("score = 0") }
         ]
       },
+        {
+          title: "Bài tập 2: Đặt lại Autoload trước khi Reload Scene (reset_run)",
+          stageType: "fsm_data",
+          prompt: "Cho <code class=\"inline\">var total_score: int = 350</code> và <code class=\"inline\">var player_hp: int = 20</code>. Viết hàm <code class=\"inline\">reset_run()</code> trả <code class=\"inline\">total_score = 0</code>, <code class=\"inline\">player_hp = 100</code> và nạp lại <code class=\"inline\">get_tree().change_scene_to_file(\"res://scenes/level_1.tscn\")</code>. Gọi <code class=\"inline\">reset_run()</code> trong <code class=\"inline\">_ready()</code>.",
+          starterCode: `extends Node\n\nvar total_score: int = 350\nvar player_hp: int = 20\n\nfunc _ready():\n\treset_run()\n\nfunc reset_run():\n\tpass`,
+          hint: "total_score = 0\nplayer_hp = 100\nget_tree().change_scene_to_file(\"res://scenes/level_1.tscn\")",
+          solution: `extends Node\n\nvar total_score: int = 350\nvar player_hp: int = 20\n\nfunc _ready():\n\treset_run()\n\nfunc reset_run():\n\ttotal_score = 0\n\tplayer_hp = 100\n\tget_tree().change_scene_to_file("res://scenes/level_1.tscn")`,
+          simConfig: {},
+          tests: [
+            { label: "Đã reset total_score = 0 và player_hp = 100", check: (r) => r.env.total_score === 0 && r.env.player_hp === 100 },
+            { label: "Đã chuyển lại scene level_1.tscn", check: (r) => r.callsLog.some(c => c.includes("level_1.tscn")) }
+          ]
+        }
+      ],
       quizzes: [
         {
           question: "Đăng ký một script làm Autoload (Singleton) ở đâu trong Godot Editor?",
@@ -218,7 +252,10 @@ func _process(delta: float) -> void:
         title: "Đặt PathFollow2D ngang hàng với Path2D thay vì làm con trực tiếp",
         detail: "PathFollow2D chỉ đọc được Curve2D khi nằm ngay bên dưới Path2D trong Scene Tree!"
       },
-      challenge: {
+      challenges: [
+        {
+          title: "Bài tập 1: Thực hành cốt lõi",
+
         prompt: "Viết bộ điều khiển tuần tra qua lại (Ping-Pong) cho <code class=\"inline\">$PatrolPath/Follower</code>: dùng biến <code class=\"inline\">var ratio = 0.0</code> và hướng <code class=\"inline\">var dir = 1</code>, hàm <code class=\"inline\">step_patrol(delta)</code> cộng <code class=\"inline\">ratio += dir * 0.5 * delta</code>; nếu <code class=\"inline\">ratio >= 1.0</code> thì kẹp <code class=\"inline\">ratio = 1.0</code> và đảo <code class=\"inline\">dir = -1</code>; nếu <code class=\"inline\">ratio <= 0.0</code> thì kẹp <code class=\"inline\">ratio = 0.0</code> và đảo <code class=\"inline\">dir = 1</code>; sau đó gán <code class=\"inline\">$PatrolPath/Follower.progress_ratio = ratio</code>. Trong <code class=\"inline\">_ready()</code> gọi <code class=\"inline\">step_patrol(1.2)</code> hai lần liên tiếp.",
         starterCode: `extends Node2D\n\nvar ratio: float = 0.0\nvar dir: int = 1\n\nfunc _ready():\n\tstep_patrol(1.2)\n\tstep_patrol(1.2)\n\nfunc step_patrol(delta):\n\tpass`,
         hint: "Lần 1: ratio = 0.6. Lần 2: 0.6 + 0.6 = 1.2 >= 1.0 nên kẹp ratio = 1.0 và dir = -1. Cập nhật $Follower hoặc $PatrolPath_Follower -> chú ý trong challenge dùng $Follower để tên node 1 đoạn hoặc $PatrolPath/Follower (GDScriptRunner hỗ trợ $PatrolPath/Follower!).",
@@ -229,6 +266,20 @@ func _process(delta: float) -> void:
           { label: "Đã gán progress_ratio lên $PatrolPath/Follower", check: (r) => r.mockNodes.get("$PatrolPath/Follower")?.progress_ratio === 1.0 }
         ]
       },
+        {
+          title: "Bài tập 2: Tiến tới theo pixel bằng progress & delta",
+          stageType: "path_nav_pool",
+          prompt: "Trong <code class=\"inline\">_process(delta)</code>, cộng dồn tốc độ vào <code class=\"inline\">$PatrolPath/Follower.progress += 150.0 * delta</code> và đặt <code class=\"inline\">$PatrolPath/Follower.rotates = false</code> (chạy 10 frame, delta = 0.016).",
+          starterCode: `extends Node2D\n\nfunc _ready():\n\t$PatrolPath/Follower.rotates = false\n\nfunc _process(delta):\n\tpass`,
+          hint: "$PatrolPath/Follower.progress += 150.0 * delta",
+          solution: `extends Node2D\n\nfunc _ready():\n\t$PatrolPath/Follower.rotates = false\n\nfunc _process(delta):\n\t$PatrolPath/Follower.progress += 150.0 * delta`,
+          simConfig: { frames: 10, delta: 0.016 },
+          tests: [
+            { label: "Tắt tự xoay rotates = false", check: (r) => r.mockNodes.get("$PatrolPath/Follower")?.rotates === false },
+            { label: "progress tăng chuẩn tới ~24.0 px", check: (r) => Math.abs((r.mockNodes.get("$PatrolPath/Follower")?.progress ?? 0) - 24.0) < 1 }
+          ]
+        }
+      ],
       quizzes: [
         {
           question: "Sự khác nhau giữa progress và progress_ratio trên PathFollow2D là gì?",
@@ -302,7 +353,10 @@ func _physics_process(_delta: float) -> void:
         title: "Cập nhật target_position ngay trong _ready() frame 0 hoặc mỗi frame cho 100 con quái",
         detail: "NavigationServer2D chưa đồng bộ xong ở frame đầu tiên (nên đợi 1 physics_frame), và nên dùng Timer 0.2s cập nhật lại target_position định kỳ cho mượt CPU."
       },
-      challenge: {
+      challenges: [
+        {
+          title: "Bài tập 1: Thực hành cốt lõi",
+
         prompt: "Viết hàm điều hướng cho Enemy <code class=\"inline\">chase_step(agent_finished, next_pt)</code>: nếu <code class=\"inline\">agent_finished == true</code> thì đưa <code class=\"inline\">velocity</code> về <code class=\"inline\">Vector2.ZERO</code> và dừng hàm (<code class=\"inline\">return</code>); ngược lại tính vector hướng từ vị trí hiện tại <code class=\"inline\">position</code> tới điểm mốc <code class=\"inline\">next_pt</code>, nhân với <code class=\"inline\">speed = 150.0</code>, gán vào <code class=\"inline\">velocity</code> và gọi <code class=\"inline\">move_and_slide()</code>. Trong <code class=\"inline\">_ready()</code> hãy đặt <code class=\"inline\">position = Vector2(0, 0)</code> và chạy <code class=\"inline\">chase_step(false, Vector2(300, 400))</code>.",
         starterCode: `extends CharacterBody2D\n\nvar speed: float = 150.0\n\nfunc _ready():\n\tposition = Vector2(0, 0)\n\tchase_step(false, Vector2(300, 400))\n\nfunc chase_step(agent_finished, next_pt):\n\tpass`,
         hint: "Hướng từ (0, 0) tới (300, 400) là (0.6, 0.8). Nhân 150 -> velocity = Vector2(90, 120). Dùng position.direction_to(next_pt).",
@@ -313,6 +367,20 @@ func _physics_process(_delta: float) -> void:
           { label: "Có kiểm tra agent_finished và gọi move_and_slide()", check: (r, src) => src.includes("agent_finished") && r.callsLog.includes("move_and_slide()") }
         ]
       },
+        {
+          title: "Bài tập 2: Dừng đứng yên mượt khi tới đích NavMesh",
+          stageType: "path_nav_pool",
+          prompt: "Viết hàm <code class=\"inline\">move_or_stop(pos, target)</code>: tính khoảng cách <code class=\"inline\">pos.distance_to(target)</code>; nếu nhỏ hơn <code class=\"inline\">8.0</code> thì đặt <code class=\"inline\">velocity = Vector2.ZERO</code> và đặt <code class=\"inline\">arrived = true</code>; ngược lại di chuyển tốc độ <code class=\"inline\">120.0</code> về phía <code class=\"inline\">target</code>. Gọi với <code class=\"inline\">pos = Vector2(100, 100), target = Vector2(104, 102)</code>.",
+          starterCode: `extends CharacterBody2D\n\nvar arrived: bool = false\n\nfunc _ready():\n\tmove_or_stop(Vector2(100, 100), Vector2(104, 102))\n\nfunc move_or_stop(pos, target):\n\tpass`,
+          hint: "if pos.distance_to(target) < 8.0:\n\tvelocity = Vector2.ZERO\n\tarrived = true\nelse:\n\tvelocity = pos.direction_to(target) * 120.0",
+          solution: `extends CharacterBody2D\n\nvar arrived: bool = false\n\nfunc _ready():\n\tmove_or_stop(Vector2(100, 100), Vector2(104, 102))\n\nfunc move_or_stop(pos, target):\n\tif pos.distance_to(target) < 8.0:\n\t\tvelocity = Vector2.ZERO\n\t\tarrived = true\n\telse:\n\t\tvelocity = pos.direction_to(target) * 120.0`,
+          simConfig: {},
+          tests: [
+            { label: "Dừng đúng lúc: velocity == (0, 0) và arrived == true", check: (r) => r.state.velocity.length() === 0 && r.env.arrived === true },
+            { label: "Dùng distance_to để kiểm tra khoảng cách", check: (r, src) => src.includes("distance_to") }
+          ]
+        }
+      ],
       quizzes: [
         {
           question: "Sau khi xếp thêm tường mới vào bản đồ, tại sao Enemy vẫn đâm vào tường đó khi dùng NavigationAgent2D?",
@@ -394,7 +462,10 @@ func _deactivate(b: Area2D) -> void:
         title: "Trả đạn về Pool bằng cách chỉ đặt visible = false mà quên tắt monitoring / CollisionShape",
         detail: "Ẩn hình KHÔNG tắt va chạm! Viên đạn tàng hình vẫn gây sát thương cho quái đi ngang qua nếu quên tắt monitoring = false hoặc set_deferred('disabled', true)."
       },
-      challenge: {
+      challenges: [
+        {
+          title: "Bài tập 1: Thực hành cốt lõi",
+
         prompt: "Hãy tự lập trình hệ thống Object Pool quản lý các viên đạn dạng Dictionary <code class=\"inline\">{\"active\": false, \"pos\": Vector2.ZERO}</code> gồm 3 ô tạo sẵn trong mảng <code class=\"inline\">var pool = []</code>: viết 3 hàm — <code class=\"inline\">init_pool(count)</code> tạo <code class=\"inline\">count</code> ô đang nghỉ vào <code class=\"inline\">pool</code>; <code class=\"inline\">acquire_bullet(start_pos)</code> tìm ô đầu tiên có <code class=\"inline\">\"active\" == false</code>, bật <code class=\"inline\">\"active\" = true</code>, đặt <code class=\"inline\">\"pos\" = start_pos</code> và trả về chỉ số index (trả về <code class=\"inline\">-1</code> nếu hết chỗ); và <code class=\"inline\">release_bullet(idx)</code> tắt <code class=\"inline\">pool[idx][\"active\"] = false</code>. Trong <code class=\"inline\">_ready()</code>: khởi tạo pool 3 ô, bắn 2 viên vào <code class=\"inline\">Vector2(10, 0)</code> và <code class=\"inline\">Vector2(20, 0)</code>, thu hồi viên index 0, rồi bắn thêm 1 viên vào <code class=\"inline\">Vector2(99, 0)</code> (phải tái sử dụng lại đúng index 0!).",
         starterCode: `extends Node\n\nvar pool: Array = []\nvar last_idx: int = -1\n\nfunc _ready():\n\tinit_pool(3)\n\tacquire_bullet(Vector2(10, 0))\n\tacquire_bullet(Vector2(20, 0))\n\trelease_bullet(0)\n\tlast_idx = acquire_bullet(Vector2(99, 0))\n\nfunc init_pool(count):\n\tpass\n\nfunc acquire_bullet(start_pos):\n\treturn -1\n\nfunc release_bullet(idx):\n\tpass`,
         hint: "init_pool: for i in range(count): pool.append({\"active\": false, \"pos\": Vector2.ZERO}). acquire_bullet: for i in range(pool.size()): if not pool[i][\"active\"]: bật true, gán pos, return i. release_bullet(idx): pool[idx][\"active\"] = false.",
@@ -405,6 +476,20 @@ func _deactivate(b: Area2D) -> void:
           { label: "Viên bắn cuối cùng tái sử dụng đúng slot 0 với pos.x == 99", check: (r) => r.env.last_idx === 0 && r.env.pool[0].pos.x === 99 && r.env.pool[0].active === true && r.env.pool[1].active === true }
         ]
       },
+        {
+          title: "Bài tập 2: Tái sử dụng đạn từ Pool Array khi screen_exited",
+          stageType: "path_nav_pool",
+          prompt: "Cho 2 viên đạn <code class=\"inline\">$Bullet_0</code> và <code class=\"inline\">$Bullet_1</code>. Trong <code class=\"inline\">_ready()</code>: cho <code class=\"inline\">$Bullet_0</code> nghỉ hoàn toàn (<code class=\"inline\">visible = false</code> và <code class=\"inline\">monitoring = false</code>), còn đánh thức <code class=\"inline\">$Bullet_1</code> (<code class=\"inline\">visible = true</code>, <code class=\"inline\">monitoring = true</code>, <code class=\"inline\">position = Vector2(120, 80)</code>).",
+          starterCode: `extends Node\n\nfunc _ready():\n\tpass`,
+          hint: "$Bullet_0.visible = false\n$Bullet_0.monitoring = false\n$Bullet_1.visible = true\n$Bullet_1.monitoring = true\n$Bullet_1.position = Vector2(120, 80)",
+          solution: `extends Node\n\nfunc _ready():\n\t$Bullet_0.visible = false\n\t$Bullet_0.monitoring = false\n\t$Bullet_1.visible = true\n\t$Bullet_1.monitoring = true\n\t$Bullet_1.position = Vector2(120, 80)`,
+          simConfig: {},
+          tests: [
+            { label: "$Bullet_0 ngủ đông tắt cả visible và monitoring", check: (r) => r.mockNodes.get("$Bullet_0")?.visible === false && r.mockNodes.get("$Bullet_0")?.monitoring === false },
+            { label: "$Bullet_1 tái kích hoạt tại (120, 80)", check: (r) => r.mockNodes.get("$Bullet_1")?.visible === true && r.mockNodes.get("$Bullet_1")?.position?.x === 120 }
+          ]
+        }
+      ],
       quizzes: [
         {
           question: "Khi đưa một viên đạn (Area2D) về trạng thái nghỉ trong Object Pool, ngoài visible = false ta PHẢI tắt thêm gì?",
@@ -471,7 +556,10 @@ func populate(count: int) -> void:
         title: "Quên đặt transform_format = TRANSFORM_2D trước khi gán instance_count",
         detail: "Thay đổi transform_format sau khi đã gán instance_count sẽ xóa sạch dữ liệu cũ! Luôn cấu hình transform_format trước."
       },
-      challenge: {
+      challenges: [
+        {
+          title: "Bài tập 1: Thực hành cốt lõi",
+
         prompt: "Giả lập thuật toán phân bố hàng rào/cỏ theo lưới cho <code class=\"inline\">MultiMeshInstance2D</code>: viết hàm <code class=\"inline\">generate_grid_positions(cols, rows, spacing)</code> (gọi trong <code class=\"inline\">_ready()</code> với <code class=\"inline\">4, 3, 32</code>) lưu tất cả tọa độ <code class=\"inline\">Vector2(c * spacing, r * spacing)</code> vào mảng <code class=\"inline\">var positions = []</code> và lưu tổng số lượng bản sao vào biến <code class=\"inline\">var instance_count</code>.",
         starterCode: `extends MultiMeshInstance2D\n\nvar positions: Array = []\nvar instance_count: int = 0\n\nfunc _ready():\n\tgenerate_grid_positions(4, 3, 32)\n\nfunc generate_grid_positions(cols, rows, spacing):\n\tpass`,
         hint: "Dùng 2 vòng lặp lồng nhau: for r in range(rows): for c in range(cols): positions.append(Vector2(c * spacing, r * spacing)). Cuối hàm đặt instance_count = positions.size().",
@@ -482,6 +570,20 @@ func populate(count: int) -> void:
           { label: "Phần tử cuối cùng (cột 3, hàng 2) có tọa độ Vector2(96, 64)", check: (r) => r.env.positions[11] && r.env.positions[11].x === 96 && r.env.positions[11].y === 64 }
         ]
       },
+        {
+          title: "Bài tập 2: Rải ngẫu nhiên 5 tọa độ cỏ vào mảng positions",
+          stageType: "path_nav_pool",
+          prompt: "Tạo mảng rỗng <code class=\"inline\">var grass_pos = []</code>. Trong <code class=\"inline\">_ready()</code>, lặp <code class=\"inline\">for i in 5:</code> thêm <code class=\"inline\">Vector2(i * 40, randf_range(50, 150))</code> vào <code class=\"inline\">grass_pos</code> bằng <code class=\"inline\">.append()</code>.",
+          starterCode: `extends MultiMeshInstance2D\n\nvar grass_pos = []\n\nfunc _ready():\n\tpass`,
+          hint: "for i in 5:\n\tgrass_pos.append(Vector2(i * 40, randf_range(50, 150)))",
+          solution: `extends MultiMeshInstance2D\n\nvar grass_pos = []\n\nfunc _ready():\n\tfor i in 5:\n\t\tgrass_pos.append(Vector2(i * 40, randf_range(50, 150)))`,
+          simConfig: {},
+          tests: [
+            { label: "Mảng grass_pos chứa đủ 5 Vector2", check: (r) => Array.isArray(r.env.grass_pos) && r.env.grass_pos.length === 5 },
+            { label: "Tọa độ X phần tử thứ 5 bằng 160", check: (r) => r.env.grass_pos[4] && r.env.grass_pos[4].x === 160 }
+          ]
+        }
+      ],
       quizzes: [
         {
           question: "Ưu điểm lớn nhất của MultiMeshInstance2D so với việc tạo 2.000 Node Sprite2D là gì?",
@@ -553,7 +655,10 @@ void fragment() {
         title: "Một con quái bị chém nhưng TẤT CẢ quái khác cũng lóe trắng theo",
         detail: "Do ShaderMaterial là Resource được chia sẻ mặc định! Trong Inspector của ShaderMaterial, mở mục Resource -> bật Local to Scene = true để mỗi con quái có bản sao tham số riêng."
       },
-      challenge: {
+      challenges: [
+        {
+          title: "Bài tập 1: Thực hành cốt lõi",
+
         prompt: "Hãy viết logic làm mượt hiệu ứng Hit Flash từ GDScript dùng <code class=\"inline\">lerp()</code> và <code class=\"inline\">set_shader_parameter()</code>: viết hàm <code class=\"inline\">update_flash(delta)</code> giảm dần biến <code class=\"inline\">flash_val</code> từ <code class=\"inline\">1.0</code> về <code class=\"inline\">0.0</code> theo công thức nội suy <code class=\"inline\">flash_val = lerp(flash_val, 0.0, 10.0 * delta)</code>, rồi truyền giá trị đó vào shader của <code class=\"inline\">$HeroSprite.material.set_shader_parameter(\"flash_amount\", flash_val)</code>. Trong <code class=\"inline\">_ready()</code> hãy đặt <code class=\"inline\">flash_val = 1.0</code> và gọi <code class=\"inline\">update_flash(0.05)</code> (với delta = 0.05, 10*0.05 = 0.5 nên flash_val giảm còn 0.5!).",
         starterCode: `extends Node2D\n\nvar flash_val: float = 0.0\n\nfunc _ready():\n\tflash_val = 1.0\n\tupdate_flash(0.05)\n\nfunc update_flash(delta):\n\tpass`,
         hint: "flash_val = lerp(flash_val, 0.0, 10.0 * delta) rồi $HeroSprite.material.set_shader_parameter(\"flash_amount\", flash_val).",
@@ -567,6 +672,20 @@ void fragment() {
           }}
         ]
       },
+        {
+          title: "Bài tập 2: Tắt Hit Flash bằng Tween + set_shader_parameter",
+          stageType: "path_nav_pool",
+          prompt: "Kích hoạt lóe trắng <code class=\"inline\">$EnemySprite.material.set_shader_parameter(\"flash_amount\", 1.0)</code> rồi hạ về <code class=\"inline\">0.0</code>, kèm gọi <code class=\"inline\">create_tween().tween_property(self, \"flash_val\", 0.0, 0.15)</code>.",
+          starterCode: `extends Sprite2D\n\nvar flash_val: float = 1.0\n\nfunc _ready():\n\tpass`,
+          hint: "$EnemySprite.material.set_shader_parameter(\"flash_amount\", 0.0)\ncreate_tween().tween_property(self, \"flash_val\", 0.0, 0.15)",
+          solution: `extends Sprite2D\n\nvar flash_val: float = 1.0\n\nfunc _ready():\n\t$EnemySprite.material.set_shader_parameter("flash_amount", 0.0)\n\tcreate_tween().tween_property(self, "flash_val", 0.0, 0.15)`,
+          simConfig: {},
+          tests: [
+            { label: "Cập nhật flash_amount == 0.0 trên material", check: (r) => r.mockNodes.get("$EnemySprite")?.material?._params?.flash_amount === 0 },
+            { label: "Đã chạy Tween cho flash_val", check: (r) => r.callsLog.some(c => c.includes("tween_property(\"flash_val\")")) }
+          ]
+        }
+      ],
       quizzes: [
         {
           question: "Node nào bắt buộc dùng khi làm 2 Shader đọc màn hình nền (hint_screen_texture) liên tiếp nhau hoặc muốn chỉ sao chép một vùng nền cố định?",
@@ -646,7 +765,10 @@ func _on_spawn_tick() -> void:
         title: "Quái sinh ra ngay trên đầu người chơi hoặc không trừ số lượng khi quái chết",
         detail: "Luôn chọn Marker2D ở khoảng cách an toàn ngoài tầm gần của Player, và nối enemy.tree_exited.connect(_on_enemy_died) để đếm chính xác quái còn sống."
       },
-      challenge: {
+      challenges: [
+        {
+          title: "Bài tập 1: Thực hành cốt lõi",
+
         prompt: "Xây dựng bộ sinh quái theo đợt: khai báo <code class=\"inline\">signal wave_started(wave_num)</code>, biến <code class=\"inline\">var wave = 1</code>, <code class=\"inline\">var enemies_left = 0</code>. Viết hàm <code class=\"inline\">start_next_wave()</code> tăng số quái theo công thức <code class=\"inline\">enemies_left = wave * 3 + 2</code>, phát signal <code class=\"inline\">wave_started.emit(wave)</code>, khởi động <code class=\"inline\">$SpawnTimer.start()</code>; và viết hàm <code class=\"inline\">_on_spawn_tick()</code> (kết nối với <code class=\"inline\">$SpawnTimer.timeout</code> trong <code class=\"inline\">_ready()</code>) giảm <code class=\"inline\">enemies_left -= 1</code> nếu còn quái (nếu hết thì gọi <code class=\"inline\">$SpawnTimer.stop()</code>). Trong <code class=\"inline\">_ready()</code> hãy nối <code class=\"inline\">$SpawnTimer.timeout</code> với <code class=\"inline\">_on_spawn_tick</code>, gọi <code class=\"inline\">start_next_wave()</code>, rồi kích hoạt thử <code class=\"inline\">$SpawnTimer.timeout.emit()</code> một lần.",
         starterCode: `extends Node2D\n\nsignal wave_started(wave_num)\nvar wave: int = 1\nvar enemies_left: int = 0\n\nfunc _ready():\n\tpass\n\nfunc start_next_wave():\n\tpass\n\nfunc _on_spawn_tick():\n\tpass`,
         hint: "$SpawnTimer.timeout.connect(_on_spawn_tick); start_next_wave() -> enemies_left = 5; sau 1 tick emit còn enemies_left = 4.",
@@ -658,6 +780,20 @@ func _on_spawn_tick() -> void:
           { label: "enemies_left khởi tạo 5 và sau 1 tick còn đúng 4", check: (r) => r.env.enemies_left === 4 }
         ]
       },
+        {
+          title: "Bài tập 2: Đếm quái còn sống & Phát wave_cleared khi hết quái",
+          stageType: "signal_wire",
+          prompt: "Khai báo <code class=\"inline\">signal wave_cleared(w)</code>, <code class=\"inline\">var alive_enemies = 1</code>, <code class=\"inline\">var wave = 1</code>. Viết <code class=\"inline\">_on_enemy_died()</code> giảm <code class=\"inline\">alive_enemies -= 1</code>; nếu <code class=\"inline\">alive_enemies &lt;= 0</code> thì phát <code class=\"inline\">wave_cleared.emit(wave)</code> và tăng <code class=\"inline\">wave += 1</code>. Gọi trong <code class=\"inline\">_ready()</code>.",
+          starterCode: `extends Node2D\n\nsignal wave_cleared(w)\nvar alive_enemies: int = 1\nvar wave: int = 1\n\nfunc _ready():\n\t_on_enemy_died()\n\nfunc _on_enemy_died():\n\tpass`,
+          hint: "alive_enemies -= 1\nif alive_enemies <= 0:\n\twave_cleared.emit(wave)\n\twave += 1",
+          solution: `extends Node2D\n\nsignal wave_cleared(w)\nvar alive_enemies: int = 1\nvar wave: int = 1\n\nfunc _ready():\n\t_on_enemy_died()\n\nfunc _on_enemy_died():\n\talive_enemies -= 1\n\tif alive_enemies <= 0:\n\t\twave_cleared.emit(wave)\n\t\twave += 1`,
+          simConfig: {},
+          tests: [
+            { label: "alive_enemies == 0 và wave tăng thành 2", check: (r) => r.env.alive_enemies === 0 && r.env.wave === 2 },
+            { label: "Đã phát signal wave_cleared(1)", check: (r) => r.emittedSignals.some(s => s.name === "wave_cleared" && s.args[0] === 1) }
+          ]
+        }
+      ],
       quizzes: [
         {
           question: "Cách chính xác nhất để theo dõi một đợt quái đã bị tiêu diệt hết chưa là gì?",
@@ -727,7 +863,10 @@ func _on_spawn_tick() -> void:
         title: "Quên lật dọc súng (flip_v) khi nhắm sang bên trái khiến cây súng bị lộn ngược",
         detail: "Khi súng xoay quá góc +-90 độ (abs(rotation_degrees) > 90), hãy đặt $GunSprite.flip_v = true để báng súng luôn hướng xuống dưới tự nhiên."
       },
-      challenge: {
+      challenges: [
+        {
+          title: "Bài tập 1: Thực hành cốt lõi",
+
         prompt: "Xây dựng logic nhắm & bắn súng hoàn chỉnh: viết hàm <code class=\"inline\">aim_and_shoot(target_pos)</code> quay cây súng về phía <code class=\"inline\">target_pos</code> bằng <code class=\"inline\">look_at(target_pos)</code>; kiểm tra nếu <code class=\"inline\">can_fire == true</code> thì tắt <code class=\"inline\">can_fire = false</code>, bật <code class=\"inline\">$FireCooldown.start()</code>, tính vận tốc đạn <code class=\"inline\">var bullet_vel = Vector2.RIGHT.rotated(rotation) * 400.0</code>, và gọi hàm <code class=\"inline\">$ShootSFX.play()</code>. Trong <code class=\"inline\">_ready()</code> hãy đặt cây súng ở gốc (0, 0) và gọi <code class=\"inline\">aim_and_shoot(Vector2(0, 100))</code> (bắn thẳng xuống dưới!).",
         starterCode: `extends Node2D\n\nvar can_fire: bool = true\nvar bullet_vel: Vector2 = Vector2.ZERO\n\nfunc _ready():\n\tposition = Vector2(0, 0)\n\taim_and_shoot(Vector2(0, 100))\n\nfunc aim_and_shoot(target_pos):\n\tpass`,
         hint: "look_at(Vector2(0, 100)) quay rotation thành PI/2 (90 độ hướng xuống). Vector2.RIGHT.rotated(rotation) * 400.0 cho bullet_vel ≈ (0, 400).",
@@ -738,6 +877,20 @@ func _on_spawn_tick() -> void:
           { label: "Đã khóa can_fire = false, chạy $FireCooldown.start() và phát $ShootSFX.play()", check: (r) => r.env.can_fire === false && r.callsLog.includes("FireCooldown.start()") && r.callsLog.some(c => c.includes("ShootSFX.play")) }
         ]
       },
+        {
+          title: "Bài tập 2: Lật súng flip_v khi nhắm sang bên trái",
+          stageType: "path_nav_pool",
+          prompt: "Viết hàm <code class=\"inline\">aim_at_angle(deg)</code>: nếu <code class=\"inline\">abs(deg) &gt; 90.0</code> thì đặt <code class=\"inline\">$GunSprite.flip_v = true</code>, ngược lại đặt <code class=\"inline\">false</code>; đồng thời gán <code class=\"inline\">$WeaponPivot.rotation = deg_to_rad(deg)</code>. Gọi <code class=\"inline\">aim_at_angle(150.0)</code> trong <code class=\"inline\">_ready()</code>.",
+          starterCode: `extends Node2D\n\nfunc _ready():\n\taim_at_angle(150.0)\n\nfunc aim_at_angle(deg):\n\tpass`,
+          hint: "$WeaponPivot.rotation = deg_to_rad(deg)\n$GunSprite.flip_v = abs(deg) > 90.0",
+          solution: `extends Node2D\n\nfunc _ready():\n\taim_at_angle(150.0)\n\nfunc aim_at_angle(deg):\n\t$WeaponPivot.rotation = deg_to_rad(deg)\n\t$GunSprite.flip_v = abs(deg) > 90.0`,
+          simConfig: {},
+          tests: [
+            { label: "$GunSprite.flip_v bật true khi góc 150 độ", check: (r) => r.mockNodes.get("$GunSprite")?.flip_v === true },
+            { label: "$WeaponPivot xoay đúng rad của 150 độ", check: (r) => Math.abs((r.mockNodes.get("$WeaponPivot")?.rotation ?? 0) - 2.6179) < 0.02 }
+          ]
+        }
+      ],
       quizzes: [
         {
           question: "Nếu cây súng nằm ở góc xoay 'rotation', biểu thức nào cho vector đơn vị chỉ hướng thẳng từ đầu nòng súng ra ngoài?",
@@ -805,7 +958,10 @@ func _ready() -> void:
         title: "Chạy trong Editor trên Windows bình thường nhưng xuất ra Web/APK bị lỗi thiếu Scene hoặc Texture",
         detail: "100% do gõ sai chữ hoa/thường trong preload(\"res://Scenes/player.tscn\") khi tên thư mục thật là \"scenes\"! Luôn thống nhất đặt tên file/thư mục chữ thường snake_case."
       },
-      challenge: {
+      challenges: [
+        {
+          title: "Bài tập 1: Thực hành cốt lõi",
+
         prompt: "Viết hàm kiểm tra an toàn đường dẫn tài nguyên <code class=\"inline\">validate_project_paths(paths)</code> nhận vào một mảng các đường dẫn, duyệt qua từng đường dẫn để kiểm tra 2 tiêu chí: (1) tất cả tệp cấu hình/tài nguyên game phải bắt đầu bằng <code class=\"inline\">\"res://\"</code> hoặc <code class=\"inline\">\"user://\"</code> và (2) không có chữ in hoa trong đường dẫn (kiểm tra bằng cách so sánh <code class=\"inline\">p == p.to_lower()</code> — chú ý trong bài tập này dùng biến mô phỏng mảng kiểm tra hoặc kiểm tra chuỗi không chứa khoảng trắng và dùng <code class=\"inline\">p.begins_with(...)</code>; cụ thể hãy viết vòng lặp kiểm tra từng đường dẫn trong <code class=\"inline\">var test_paths = [\"res://scenes/player.tscn\", \"res://Scenes/Enemy.tscn\", \"user://save.json\"]</code> đếm xem có bao nhiêu đường dẫn hợp lệ chỉ bắt đầu bằng <code class=\"inline\">\"res://\"</code> hoặc <code class=\"inline\">\"user://\"</code> và KHÔNG chứa ký tự khoảng trắng, lưu vào <code class=\"inline\">var valid_count</code>).",
         starterCode: `extends Node\n\nvar test_paths: Array = ["res://scenes/player.tscn", "res://assets/hero.png", "C:/Users/save.json", "user://save.json"]\nvar valid_count: int = 0\n\nfunc _ready():\n\tvalidate_paths()\n\nfunc validate_paths():\n\t# Dem so duong dan bat dau bang res:// hoac user://\n\tpass`,
         hint: "Dùng vòng lặp for p in test_paths: kiểm tra if \"res://\" in p or \"user://\" in p: (hoặc slice chuỗi đầu p[0] == \"r\" or p[0] == \"u\") để đếm đúng 3 đường dẫn hợp lệ!",
@@ -816,6 +972,20 @@ func _ready() -> void:
           { label: "Đã in kết quả kiểm tra ra Output", check: (r) => r.logs.length > 0 }
         ]
       },
+        {
+          title: "Bài tập 2: Hiển thị nút cảm ứng trên Web / Mobile trước Export",
+          stageType: "path_nav_pool",
+          prompt: "Trong <code class=\"inline\">_ready()</code>, kiểm tra nếu chạy trên trình duyệt bằng <code class=\"inline\">if OS.has_feature(\"web\"):</code> thì bật <code class=\"inline\">$TouchControlsHUD.visible = true</code> và đặt <code class=\"inline\">web_ready = true</code>.",
+          starterCode: `extends Node\n\nvar web_ready: bool = false\n\nfunc _ready():\n\tpass`,
+          hint: "if OS.has_feature(\"web\"):\n\t$TouchControlsHUD.visible = true\n\tweb_ready = true",
+          solution: `extends Node\n\nvar web_ready: bool = false\n\nfunc _ready():\n\tif OS.has_feature("web"):\n\t\t$TouchControlsHUD.visible = true\n\t\tweb_ready = true`,
+          simConfig: { features: ["web"] },
+          tests: [
+            { label: "Kiểm tra OS.has_feature('web')", check: (r, src) => src.includes("OS.has_feature") },
+            { label: "$TouchControlsHUD.visible == true và web_ready == true", check: (r) => r.mockNodes.get("$TouchControlsHUD")?.visible === true && r.env.web_ready === true }
+          ]
+        }
+      ],
       quizzes: [
         {
           question: "Cài đặt Stretch Mode nào trong Project Settings phù hợp nhất cho game Pixel Art giữ nguyên điểm ảnh sắc nét?",

@@ -145,118 +145,171 @@
 
   // 3. Delta Time Race (B04)
   global.SIM_BUILDERS.delta_loop = function (root) {
-    const st = { x60NoDelta: 40, x144NoDelta: 40, x60Delta: 40, x144Delta: 40, running: true, speed: 120 };
-    const { controls, legend } = buildScaffold(root, "So sánh _process(delta) giữa máy 60 FPS và 144 FPS", () => {
-      st.x60NoDelta = 40; st.x144NoDelta = 40; st.x60Delta = 40; st.x144Delta = 40;
+    const st = {
+      x30NoDelta: 40,
+      x144NoDelta: 40,
+      x30Delta: 40,
+      x144Delta: 40,
+      t30: 0,
+      t144: 0,
+      running: true,
+      speed: 130,
+      fpsDrop: false
+    };
+    const { controls, legend } = buildScaffold(root, "So sánh _process(delta): 30 FPS vs 144 FPS", () => {
+      st.x30NoDelta = 40; st.x144NoDelta = 40; st.x30Delta = 40; st.x144Delta = 40;
+      st.t30 = 0; st.t144 = 0;
     });
     addToggle(controls, "Chạy vòng lặp", true, v => st.running = v);
-    addSlider(controls, "Tốc độ (px/s)", 60, 220, 120, 10, v => st.speed = v);
-    addButton(controls, "Đua lại từ vạch xuất phát", "btn-primary", () => {
-      st.x60NoDelta = 40; st.x144NoDelta = 40; st.x60Delta = 40; st.x144Delta = 40;
+    addSlider(controls, "Tốc độ chuẩn (px/s)", 60, 220, 130, 10, v => st.speed = v);
+    addToggle(controls, "Giả lập giật 24 FPS", false, v => st.fpsDrop = v);
+    addButton(controls, "Đua lại từ đầu", "btn-primary", () => {
+      st.x30NoDelta = 40; st.x144NoDelta = 40; st.x30Delta = 40; st.x144Delta = 40;
+      st.t30 = 0; st.t144 = 0;
     });
 
-    legend.innerHTML = `<strong>Bí mật của delta:</strong> Hai xe trên cùng KHÔNG nhân <code class="inline">delta</code> nên máy 144 FPS chạy nhanh gấp 2.4 lần máy 60 FPS! Hai xe dưới CÓ nhân <code class="inline">speed * delta</code> nên luôn về đích cùng lúc!`;
+    legend.innerHTML = `<strong>Ý nghĩa thực tế của delta:</strong> Code viết cứng "mỗi frame đi 2px" (được thiết kế ở 60Hz) sẽ chạy <strong>chậm 50% ở 30 FPS</strong> và <strong>nhanh gấp 2.4 lần ở 144 FPS</strong>! Hai xe phía dưới nhân <code class="inline">speed * delta</code> nên dù 30 FPS hay 144 FPS vẫn đi được quãng đường <strong>bằng nhau từng giây</strong>!`;
 
     return {
       cleanup: () => {},
       draw(ctx, w, h, dt) {
         drawGrid(ctx, w, h, 32, 40, h / 2);
         const endX = w - 45;
-        ctx.strokeStyle = "#ffbf3c"; ctx.setLineDash([5, 5]);
+        ctx.strokeStyle = "#ffca63"; ctx.setLineDash([5, 5]);
         ctx.beginPath(); ctx.moveTo(endX, 16); ctx.lineTo(endX, h - 16); ctx.stroke(); ctx.setLineDash([]);
 
         if (st.running) {
-          const perFramePx = st.speed / 60; // assumes 60fps in buggy code
-          st.x60NoDelta += perFramePx * (dt * 60);
-          st.x144NoDelta += perFramePx * (dt * 144);
-          st.x60Delta += st.speed * dt;
-          st.x144Delta += st.speed * dt;
-          if (st.x144NoDelta > endX && st.x60Delta > endX) {
-            st.x60NoDelta = 40; st.x144NoDelta = 40; st.x60Delta = 40; st.x144Delta = 40;
+          const perFramePx = st.speed / 60;
+          const lowFps = st.fpsDrop ? 20 : 30;
+          const step30 = 1 / lowFps;
+          const step144 = 1 / 144;
+
+          st.t30 += dt;
+          while (st.t30 >= step30) {
+            st.t30 -= step30;
+            st.x30NoDelta += perFramePx;
+            st.x30Delta += st.speed * step30;
+          }
+
+          st.t144 += dt;
+          while (st.t144 >= step144) {
+            st.t144 -= step144;
+            st.x144NoDelta += perFramePx;
+            st.x144Delta += st.speed * step144;
+          }
+
+          if (st.x144NoDelta > endX && st.x30Delta > endX) {
+            st.x30NoDelta = 40; st.x144NoDelta = 40; st.x30Delta = 40; st.x144Delta = 40;
           }
         }
 
+        const lowLbl = st.fpsDrop ? "20 FPS (Lag)" : "30 FPS";
         const lanes = [
-          { y: h * 0.2, x: Math.min(endX, st.x60NoDelta), color: "#ff6b6b", lbl: "60 FPS (KHÔNG nhân delta)" },
-          { y: h * 0.4, x: Math.min(endX, st.x144NoDelta), color: "#ff9f43", lbl: "144 FPS (KHÔNG nhân delta — Sai tốc độ!)" },
-          { y: h * 0.65, x: Math.min(endX, st.x60Delta), color: "#3bf39f", lbl: "60 FPS (CÓ nhân delta)" },
-          { y: h * 0.85, x: Math.min(endX, st.x144Delta), color: "#57b3ff", lbl: "144 FPS (CÓ nhân delta — Khớp 100%!)" }
+          { y: h * 0.2, x: Math.min(endX, st.x30NoDelta), color: "#ff7085", lbl: `${lowLbl} KHÔNG nhân delta — Bị rùa bò (${Math.round(st.x30NoDelta - 40)} px)` },
+          { y: h * 0.41, x: Math.min(endX, st.x144NoDelta), color: "#ffb373", lbl: `144 FPS KHÔNG nhân delta — Lao quá nhanh (${Math.round(st.x144NoDelta - 40)} px)` },
+          { y: h * 0.66, x: Math.min(endX, st.x30Delta), color: "#42ffc2", lbl: `${lowLbl} CÓ * delta — Đúng chuẩn (${Math.round(st.x30Delta - 40)} px)` },
+          { y: h * 0.87, x: Math.min(endX, st.x144Delta), color: "#63b3ed", lbl: `144 FPS CÓ * delta — Khớp 100% với ${lowLbl} (${Math.round(st.x144Delta - 40)} px)` }
         ];
         lanes.forEach(ln => {
           ctx.strokeStyle = "rgba(255,255,255,0.1)";
           ctx.beginPath(); ctx.moveTo(40, ln.y); ctx.lineTo(endX, ln.y); ctx.stroke();
-          drawGobot(ctx, ln.x, ln.y, 0, 0.85, 0.85, ln.color);
-          ctx.fillStyle = ln.color; ctx.font = "bold 11.5px Consolas, monospace";
-          ctx.fillText(ln.lbl, 52, ln.y - 17);
+          drawGobot(ctx, ln.x, ln.y, 0, 0.88, 0.88, ln.color);
+          ctx.fillStyle = ln.color; ctx.font = "bold 12px Consolas, monospace";
+          ctx.fillText(ln.lbl, 52, ln.y - 18);
         });
       }
     };
   };
 
-  // 4. Array & Dictionary Inventory Lab (B05)
+  // 4. Array, Dictionary & Match Inventory Lab (B05)
   global.SIM_BUILDERS.array_dict_lab = function (root) {
     const st = {
       bag: ["Kiếm gỗ", "Bình máu", "Khiên sắt"],
       stats: { hp: 100, atk: 25, crit: 15 },
-      highlightIdx: -1
+      highlightIdx: -1,
+      matchState: "IDLE",
+      matchMap: {
+        IDLE: { desc: "Hồi thể lực (+5/s)", color: "#8da5f3", mult: "0x" },
+        RUN: { desc: "Tăng tốc chạy", color: "#42ffc2", mult: "1.2x" },
+        ATTACK: { desc: "Tung đòn chí mạng", color: "#ff7085", mult: "2.0x" }
+      }
     };
-    const { controls, legend } = buildScaffold(root, "Mô phỏng Array (Túi đồ) & Dictionary (Chỉ số nhân vật)", () => {
+    const { controls, legend } = buildScaffold(root, "Mô phỏng Array (Túi đồ), Dictionary (Chỉ số) & match Trạng thái", () => {
       st.bag = ["Kiếm gỗ", "Bình máu", "Khiên sắt"];
       st.stats = { hp: 100, atk: 25, crit: 15 };
       st.highlightIdx = -1;
+      st.matchState = "IDLE";
     });
     const extraItems = ["Cung tên", "Ngọc lửa", "Chìa khóa", "Áo giáp"];
-    addButton(controls, "+ bag.append(item)", "btn-primary", () => {
+    addButton(controls, "+ bag.append()", "btn-primary", () => {
       if (st.bag.length < 6) st.bag.push(extraItems[st.bag.length % extraItems.length]);
     });
     addButton(controls, "- bag.pop_back()", "", () => { if (st.bag.length > 0) st.bag.pop(); });
-    addButton(controls, "for i in bag (Duyệt mảng)", "btn-gold", () => {
+    addButton(controls, "for item in bag", "btn-gold", () => {
       st.highlightIdx = st.bag.length ? (st.highlightIdx + 1) % st.bag.length : -1;
     });
     addButton(controls, "stats['atk'] += 5", "btn-success", () => { st.stats.atk += 5; });
+    addButton(controls, "Đổi nhánh match", "btn-primary", () => {
+      const keys = ["IDLE", "RUN", "ATTACK"];
+      st.matchState = keys[(keys.indexOf(st.matchState) + 1) % keys.length];
+    });
 
-    legend.innerHTML = `<strong>Array vs Dictionary:</strong> <code class="inline">Array</code> lưu danh sách theo chỉ số <code class="inline">[0, 1, 2...]</code>; <code class="inline">Dictionary</code> lưu cặp khóa-giá trị <code class="inline">{"hp": 100, "atk": 25}</code> dễ đọc.`;
+    legend.innerHTML = `<strong>Array vs Dictionary vs match:</strong> <code class="inline">Array</code> lưu danh sách theo chỉ số <code class="inline">[0, 1, 2...]</code>; <code class="inline">Dictionary</code> lưu cặp khóa-giá trị <code class="inline">{"hp": 100, "atk": 25}</code>; còn <code class="inline">match</code> rẽ nhánh sạch sẽ theo từng trạng thái.`;
 
     return {
       cleanup: () => {},
       draw(ctx, w, h) {
         drawGrid(ctx, w, h, 36, w / 2, h / 2);
         // Left Panel: Array
-        roundRectPath(ctx, 18, 20, w * 0.54 - 24, h - 40, 10);
-        ctx.fillStyle = "#1f2036"; ctx.fill();
-        ctx.strokeStyle = "#57b3ff"; ctx.lineWidth = 2; ctx.stroke();
-        ctx.fillStyle = "#57b3ff"; ctx.font = "bold 13px Consolas, monospace";
+        const lw = w * 0.46;
+        roundRectPath(ctx, 18, 20, lw, h - 40, 10);
+        ctx.fillStyle = "#222831"; ctx.fill();
+        ctx.strokeStyle = "#63b3ed"; ctx.lineWidth = 2; ctx.stroke();
+        ctx.fillStyle = "#63b3ed"; ctx.font = "bold 13px Consolas, monospace";
         ctx.fillText(`var bag: Array = [${st.bag.length} phan tu]`, 32, 46);
 
         st.bag.forEach((item, idx) => {
-          const y = 64 + idx * 38;
+          const y = 64 + idx * 40;
           const active = idx === st.highlightIdx;
-          roundRectPath(ctx, 32, y, w * 0.54 - 52, 31, 6);
-          ctx.fillStyle = active ? "rgba(255, 191, 60, 0.25)" : "#14152a"; ctx.fill();
-          ctx.strokeStyle = active ? "#ffbf3c" : "#35385c"; ctx.lineWidth = active ? 2 : 1; ctx.stroke();
-          ctx.fillStyle = "#ffbf3c"; ctx.font = "bold 12px Consolas, monospace";
+          roundRectPath(ctx, 32, y, lw - 28, 32, 6);
+          ctx.fillStyle = active ? "rgba(255, 202, 99, 0.25)" : "#181c23"; ctx.fill();
+          ctx.strokeStyle = active ? "#ffca63" : "#39424f"; ctx.lineWidth = active ? 2 : 1; ctx.stroke();
+          ctx.fillStyle = "#ffca63"; ctx.font = "bold 12px Consolas, monospace";
           ctx.fillText(`[${idx}]`, 42, y + 20);
-          ctx.fillStyle = "#eef2ff"; ctx.font = "12.5px Segoe UI, sans-serif";
+          ctx.fillStyle = "#eef3f8"; ctx.font = "12.5px Segoe UI, sans-serif";
           ctx.fillText(`"${item}"`, 78, y + 20);
         });
 
-        // Right Panel: Dictionary
-        const rx = w * 0.56;
-        roundRectPath(ctx, rx, 20, w * 0.42, h - 40, 10);
-        ctx.fillStyle = "#1f2036"; ctx.fill();
-        ctx.strokeStyle = "#3bf39f"; ctx.lineWidth = 2; ctx.stroke();
-        ctx.fillStyle = "#3bf39f"; ctx.font = "bold 13px Consolas, monospace";
+        // Right Top: Dictionary
+        const rx = 34 + lw;
+        const rw = w - rx - 18;
+        roundRectPath(ctx, rx, 20, rw, h * 0.56, 10);
+        ctx.fillStyle = "#222831"; ctx.fill();
+        ctx.strokeStyle = "#42ffc2"; ctx.lineWidth = 2; ctx.stroke();
+        ctx.fillStyle = "#42ffc2"; ctx.font = "bold 13px Consolas, monospace";
         ctx.fillText("var stats: Dictionary", rx + 14, 46);
 
         Object.entries(st.stats).forEach(([k, v], idx) => {
-          const y = 68 + idx * 48;
-          roundRectPath(ctx, rx + 14, y, w * 0.42 - 28, 38, 7);
-          ctx.fillStyle = "#14152a"; ctx.fill(); ctx.strokeStyle = "#35385c"; ctx.stroke();
-          ctx.fillStyle = "#ffe580"; ctx.font = "12px Consolas, monospace";
-          ctx.fillText(`"${k}":`, rx + 24, y + 23);
+          const y = 62 + idx * 42;
+          roundRectPath(ctx, rx + 14, y, rw - 28, 34, 7);
+          ctx.fillStyle = "#181c23"; ctx.fill(); ctx.strokeStyle = "#39424f"; ctx.stroke();
+          ctx.fillStyle = "#ffeda1"; ctx.font = "12px Consolas, monospace";
+          ctx.fillText(`"${k}":`, rx + 24, y + 21);
           ctx.fillStyle = "#a1ffdf"; ctx.font = "bold 13px Consolas, monospace";
-          ctx.fillText(String(v), rx + 95, y + 23);
+          ctx.fillText(String(v), rx + 95, y + 21);
         });
+
+        // Right Bottom: match branch visualizer
+        const my = 34 + h * 0.56;
+        const mh = h - my - 20;
+        const mInfo = st.matchMap[st.matchState];
+        roundRectPath(ctx, rx, my, rw, mh, 10);
+        ctx.fillStyle = "#222831"; ctx.fill();
+        ctx.strokeStyle = mInfo.color; ctx.lineWidth = 2; ctx.stroke();
+        ctx.fillStyle = "#ff8ccc"; ctx.font = "bold 12.5px Consolas, monospace";
+        ctx.fillText(`match state_name:  ("${st.matchState}")`, rx + 14, my + 24);
+        ctx.fillStyle = mInfo.color; ctx.font = "bold 13px Segoe UI, sans-serif";
+        ctx.fillText(`Nhánh khớp -> ${mInfo.desc} (He so: ${mInfo.mult})`, rx + 14, my + 52);
       }
     };
   };

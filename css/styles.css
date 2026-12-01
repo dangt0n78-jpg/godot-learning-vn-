@@ -1,31 +1,34 @@
 /* =========================================================
-   Godot 2D Learning — YouTube-Clean UI + GDQuest Studio
-   Zero emojis; adjustable font size; airy reading layout
+   Godot 2D Learning — Official Godot 4 Editor Theme + Full-Web YouTube-Clean UI
+   Zero emojis; adjustable font size; airy full-width layout; Godot IDE syntax colors
    ========================================================= */
 
 :root {
-  --bg-app: #0f111f;
-  --bg-panel: #191b2e;
-  --bg-card: #22253d;
-  --bg-card-hover: #2c3050;
-  --bg-code: #0c0d1a;
-  --bg-input: #141629;
+  /* Authentic Godot 4 Editor Dark Steel-Slate Palette */
+  --bg-app: #1d2229;
+  --bg-panel: #252b34;
+  --bg-card: #2d3540;
+  --bg-card-hover: #36404d;
+  --bg-code: #181c23;
+  --bg-input: #1a1f26;
 
-  --border: #2e3252;
-  --border-light: #434873;
+  --border: #39424f;
+  --border-light: #4b5668;
 
-  --text-main: #f1f4ff;
-  --text-muted: #aeb6d9;
-  --text-dim: #7b84ad;
+  --text-main: #eef3f8;
+  --text-muted: #b3becd;
+  --text-dim: #7f8b9c;
 
   --godot-blue: #478cbf;
-  --godot-blue-bright: #57b3ff;
-  --gd-gold: #ffbf3c;
-  --gd-mint: #3bf39f;
-  --gd-coral: #ff6b6b;
-  --gd-purple: #a78bfa;
+  --godot-blue-bright: #63b3ed;
+  --gd-gold: #ffca63;
+  --gd-mint: #42ffc2;
+  --gd-coral: #ff7085;
+  --gd-purple: #c59cff;
   --gd-orange: #ffb373;
 
+  /* Godot Node Type Colors */
+  --node-base: #e0e5eb;
   --node-2d: #8da5f3;
   --node-3d: #fc7f7f;
   --node-ui: #8eef97;
@@ -33,14 +36,14 @@
   --reader-size: 16px;
   --reader-code-size: 14px;
 
-  --radius-sm: 8px;
-  --radius-md: 12px;
-  --radius-lg: 16px;
+  --radius-sm: 6px;
+  --radius-md: 10px;
+  --radius-lg: 12px;
 
-  --shadow-card: 0 8px 28px rgba(4, 5, 14, 0.45);
-  --shadow-glow: 0 0 0 2px rgba(87, 179, 255, 0.35);
+  --shadow-card: 0 6px 24px rgba(0, 0, 0, 0.42);
+  --shadow-glow: 0 0 0 2px rgba(71, 140, 191, 0.45);
 
-  --font-sans: "Segoe UI", "Nunito", "Inter", system-ui, -apple-system, sans-serif;
+  --font-sans: "Segoe UI", "Inter", system-ui, -apple-system, sans-serif;
   --font-mono: "Cascadia Code", "Fira Code", "Consolas", "Courier New", monospace;
 }
 
@@ -73,19 +76,19 @@ html, body {
 }
 
 /* =========================================================
-   YOUTUBE-STYLE COMPACT TOP NAVIGATION BAR
+   YOUTUBE-STYLE COMPACT TOP NAVIGATION BAR (GODOT SLATE)
    ========================================================= */
 .topbar {
   position: sticky;
   top: 0;
   z-index: 120;
-  height: 58px;
+  height: 56px;
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 14px;
-  padding: 0 18px;
-  background: rgba(15, 17, 31, 0.96);
+  padding: 0 20px;
+  background: rgba(29, 34, 41, 0.96);
   backdrop-filter: blur(10px);
   border-bottom: 1px solid var(--border);
 }
@@ -116,7 +119,7 @@ html, body {
   display: block;
 }
 .brand-title {
-  font-size: 16.5px;
+  font-size: 16px;
   font-weight: 800;
   color: #fff;
   letter-spacing: -0.2px;
@@ -151,8 +154,9 @@ html, body {
   color: #fff;
 }
 .nav-tab.active {
-  background: #f1f4ff;
-  color: #0f111f;
+  background: var(--godot-blue);
+  border-color: var(--godot-blue-bright);
+  color: #fff;
 }
 
 .topbar-right {
@@ -177,8 +181,8 @@ html, body {
 }
 
 .icon-btn {
-  width: 38px;
-  height: 38px;
+  width: 36px;
+  height: 36px;
   border-radius: 99px;
   border: 1px solid transparent;
   background: transparent;
@@ -195,7 +199,7 @@ html, body {
 .settings-anchor { position: relative; }
 .settings-panel {
   position: absolute;
-  top: 46px;
+  top: 44px;
   right: 0;
   width: 300px;
   background: var(--bg-panel);
@@ -251,12 +255,12 @@ html, body {
 }
 
 /* =========================================================
-   SLIDE-OUT YOUTUBE COURSE DRAWER
+   SLIDE-OUT YOUTUBE COURSE DRAWER (PART 1 & PART 2)
    ========================================================= */
 .drawer-backdrop {
   position: fixed;
   inset: 0;
-  background: rgba(5, 6, 15, 0.65);
+  background: rgba(10, 12, 16, 0.65);
   z-index: 480;
 }
 .drawer-backdrop[hidden] { display: none; }
@@ -265,8 +269,8 @@ html, body {
   position: fixed;
   top: 0;
   left: 0;
-  width: 340px;
-  max-width: 88vw;
+  width: 380px;
+  max-width: 90vw;
   height: 100vh;
   background: var(--bg-panel);
   border-right: 1px solid var(--border-light);
@@ -274,11 +278,11 @@ html, body {
   z-index: 500;
   display: flex;
   flex-direction: column;
-  animation: slideInLeft 0.18s ease;
+  animation: slideInLeft 0.16s ease;
 }
 .course-drawer[hidden] { display: none; }
 @keyframes slideInLeft {
-  from { transform: translateX(-24px); opacity: 0.4; }
+  from { transform: translateX(-20px); opacity: 0.4; }
   to { transform: translateX(0); opacity: 1; }
 }
 
@@ -302,11 +306,30 @@ html, body {
   padding: 12px;
 }
 
+.drawer-part-header {
+  margin: 14px 2px 8px;
+  padding: 7px 10px;
+  border-radius: 7px;
+  background: rgba(71, 140, 191, 0.16);
+  border-left: 3px solid var(--godot-blue-bright);
+  font-size: 11.5px;
+  font-weight: 800;
+  color: var(--godot-blue-bright);
+  text-transform: uppercase;
+  letter-spacing: 0.4px;
+}
+.drawer-part-header:first-child { margin-top: 2px; }
+.drawer-part-header.part-editor {
+  background: rgba(142, 239, 151, 0.12);
+  border-left-color: var(--node-ui);
+  color: var(--node-ui);
+}
+
 .sidebar-course-group {
-  margin-bottom: 10px;
+  margin-bottom: 9px;
   border: 1px solid var(--border);
-  border-radius: 10px;
-  background: rgba(12, 13, 26, 0.5);
+  border-radius: 9px;
+  background: var(--bg-input);
   overflow: hidden;
 }
 .sidebar-course-toggle {
@@ -352,28 +375,56 @@ html, body {
 }
 .sidebar-lesson-btn:hover { background: var(--bg-card); color: #fff; }
 .sidebar-lesson-btn.active {
-  background: rgba(87, 179, 255, 0.18);
+  background: rgba(71, 140, 191, 0.25);
   border-color: var(--godot-blue-bright);
   color: #fff;
 }
-.sidebar-lesson-btn .done-dot {
+.sidebar-lesson-title {
+  flex: 1;
+  min-width: 0;
+  overflow: hidden;
+  text-overflow: ellipsis;
+}
+.lesson-right-tags {
   margin-left: auto;
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  flex-shrink: 0;
+}
+.done-dot {
   color: var(--gd-mint);
   font-weight: 800;
   font-size: 11px;
   white-space: nowrap;
 }
+.update-pill {
+  padding: 1px 6px;
+  border-radius: 99px;
+  font-size: 10px;
+  font-weight: 800;
+  background: rgba(255, 202, 99, 0.18);
+  border: 1px solid rgba(255, 202, 99, 0.55);
+  color: var(--gd-gold);
+  white-space: nowrap;
+}
+.update-pill.new-pill {
+  background: rgba(99, 179, 237, 0.2);
+  border-color: rgba(99, 179, 237, 0.6);
+  color: var(--godot-blue-bright);
+}
 
 /* =========================================================
-   MAIN CONTAINER & REUSABLE COMPONENTS
+   FULL-WEB MAIN CONTAINER & REUSABLE COMPONENTS
    ========================================================= */
 .main-container {
-  max-width: 1320px;
-  width: calc(100% - 32px);
-  margin: 20px auto 56px;
+  width: 100%;
+  max-width: none;
+  margin: 0;
+  padding: 16px 24px 48px;
 }
 .app-view { display: none; }
-.app-view.active { display: block; animation: fadeIn 0.16s ease; }
+.app-view.active { display: block; animation: fadeIn 0.15s ease; }
 @keyframes fadeIn { from { opacity: 0; } to { opacity: 1; } }
 
 .btn {
@@ -381,8 +432,8 @@ html, body {
   align-items: center;
   justify-content: center;
   gap: 7px;
-  padding: 9px 16px;
-  border-radius: 9px;
+  padding: 8px 15px;
+  border-radius: 8px;
   border: 1px solid var(--border-light);
   background: var(--bg-card);
   color: var(--text-main);
@@ -391,11 +442,11 @@ html, body {
   font-weight: 700;
   cursor: pointer;
   white-space: nowrap;
-  transition: all 0.14s ease;
+  transition: all 0.13s ease;
 }
-.btn:hover:not(:disabled) { background: var(--bg-card-hover); transform: translateY(-1px); }
+.btn:hover:not(:disabled) { background: var(--bg-card-hover); border-color: var(--godot-blue-bright); }
 .btn:disabled { opacity: 0.45; cursor: not-allowed; }
-.btn-lg { padding: 12px 24px; font-size: 15px; border-radius: 11px; }
+.btn-lg { padding: 11px 22px; font-size: 15px; border-radius: 10px; }
 .btn-primary { background: var(--godot-blue); border-color: var(--godot-blue-bright); color: #fff; }
 .btn-primary:hover:not(:disabled) { background: #529bd1; }
 .btn-success { background: #1e9e68; border-color: var(--gd-mint); color: #fff; }
@@ -414,12 +465,13 @@ html, body {
   white-space: nowrap;
   flex-shrink: 0;
 }
-.badge-beginner { background: rgba(59, 243, 159, 0.15); color: var(--gd-mint); border: 1px solid rgba(59, 243, 159, 0.38); }
-.badge-intermediate { background: rgba(255, 191, 60, 0.16); color: var(--gd-gold); border: 1px solid rgba(255, 191, 60, 0.38); }
-.badge-advanced { background: rgba(167, 139, 250, 0.18); color: var(--gd-purple); border: 1px solid rgba(167, 139, 250, 0.42); }
-.badge-3d { background: rgba(252, 127, 127, 0.18); color: var(--node-3d); border: 1px solid rgba(252, 127, 127, 0.42); }
-.badge-2d { background: rgba(141, 165, 243, 0.18); color: var(--node-2d); border: 1px solid rgba(141, 165, 243, 0.42); }
-.badge-done { background: rgba(59, 243, 159, 0.22); color: #7dffbe; border: 1px solid rgba(59, 243, 159, 0.5); }
+.badge-beginner { background: rgba(66, 255, 194, 0.14); color: var(--gd-mint); border: 1px solid rgba(66, 255, 194, 0.38); }
+.badge-intermediate { background: rgba(255, 202, 99, 0.15); color: var(--gd-gold); border: 1px solid rgba(255, 202, 99, 0.4); }
+.badge-advanced { background: rgba(197, 156, 255, 0.16); color: var(--gd-purple); border: 1px solid rgba(197, 156, 255, 0.42); }
+.badge-3d { background: rgba(252, 127, 127, 0.16); color: var(--node-3d); border: 1px solid rgba(252, 127, 127, 0.42); }
+.badge-2d { background: rgba(141, 165, 243, 0.16); color: var(--node-2d); border: 1px solid rgba(141, 165, 243, 0.42); }
+.badge-editor { background: rgba(142, 239, 151, 0.15); color: var(--node-ui); border: 1px solid rgba(142, 239, 151, 0.42); }
+.badge-done { background: rgba(66, 255, 194, 0.2); color: #8fffe0; border: 1px solid rgba(66, 255, 194, 0.55); }
 
 code.inline {
   font-family: var(--font-mono);
@@ -432,15 +484,16 @@ code.inline {
 }
 
 /* =========================================================
-   LESSON STEP 1: AIRY DETAILED THEORY READER
+   LESSON STEP 1: FULL-WEB THEORY READER + GODOT SCENE DOCK
    ========================================================= */
 .lesson-reader {
-  max-width: 860px;
-  margin: 0 auto;
+  width: 100%;
+  max-width: none;
+  margin: 0;
   background: var(--bg-panel);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
-  padding: 28px 34px;
+  padding: 24px 30px;
   box-shadow: var(--shadow-card);
   font-size: var(--reader-size);
   line-height: 1.85;
@@ -466,97 +519,212 @@ code.inline {
 }
 
 .lesson-title {
-  margin: 0 0 12px;
+  margin: 0 0 10px;
   font-size: calc(var(--reader-size) + 8px);
   color: #fff;
   line-height: 1.32;
 }
 
 .lesson-subtitle {
-  margin: 0 0 22px;
+  margin: 0 0 20px;
   color: var(--text-muted);
   font-size: var(--reader-size);
+}
+
+.docs-source-link {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 5px 12px;
+  margin-bottom: 16px;
+  border-radius: 7px;
+  background: rgba(71, 140, 191, 0.16);
+  border: 1px solid rgba(99, 179, 237, 0.4);
+  color: var(--godot-blue-bright);
+  font-size: 13px;
+  font-weight: 700;
+  text-decoration: none;
+}
+.docs-source-link:hover { background: rgba(71, 140, 191, 0.28); text-decoration: underline; }
+
+.reader-overview-grid {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 20px;
+  margin-bottom: 26px;
+  align-items: stretch;
 }
 
 .what-learning-box {
   background: rgba(71, 140, 191, 0.13);
   border-left: 4px solid var(--godot-blue-bright);
-  padding: 16px 20px;
+  padding: 18px 22px;
   border-radius: 0 10px 10px 0;
-  margin-bottom: 26px;
+  display: flex;
+  flex-direction: column;
+  justify-content: center;
+  gap: 12px;
 }
-.what-learning-box div + div { margin-top: 10px; }
 .what-learning-box strong { color: var(--godot-blue-bright); }
 
-.theory-section {
-  margin-bottom: 28px;
+/* Authentic Godot 4 Scene Dock Component */
+.godot-scene-dock {
+  background: var(--bg-input);
+  border: 1px solid var(--border-light);
+  border-radius: 10px;
+  overflow: hidden;
+  display: flex;
+  flex-direction: column;
 }
+.scene-dock-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 7px 12px;
+  background: var(--bg-card);
+  border-bottom: 1px solid var(--border);
+  font-size: 12px;
+  font-weight: 800;
+  color: var(--text-main);
+}
+.scene-dock-tabs {
+  display: inline-flex;
+  align-items: center;
+  gap: 8px;
+}
+.scene-dock-tab-active {
+  color: var(--godot-blue-bright);
+  border-bottom: 2px solid var(--godot-blue-bright);
+  padding-bottom: 2px;
+}
+.scene-dock-filter {
+  font-size: 11px;
+  color: var(--text-dim);
+  padding: 2px 8px;
+  border-radius: 4px;
+  background: var(--bg-code);
+  border: 1px solid var(--border);
+}
+.scene-tree-body {
+  padding: 10px 12px;
+  font-family: var(--font-sans);
+  font-size: 13px;
+  line-height: 1.55;
+}
+.scene-tree-row {
+  display: flex;
+  align-items: center;
+  flex-wrap: wrap;
+  gap: 7px;
+  padding: 4px 8px;
+  border-radius: 5px;
+  border-left: 2px solid transparent;
+}
+.scene-tree-row:first-child {
+  background: rgba(71, 140, 191, 0.14);
+}
+.scene-tree-row:hover {
+  background: rgba(71, 140, 191, 0.2);
+}
+.scene-indent-guides {
+  display: inline-flex;
+  align-items: center;
+  height: 18px;
+  flex-shrink: 0;
+}
+.scene-guide-step {
+  width: 16px;
+  height: 18px;
+  border-left: 1px solid #444e5e;
+  display: inline-block;
+}
+.scene-branch-caret {
+  color: var(--text-dim);
+  font-size: 10px;
+  margin-right: 2px;
+  width: 10px;
+  text-align: center;
+}
+.godot-node-icon {
+  width: 16px;
+  height: 16px;
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+.scene-node-name {
+  font-weight: 700;
+  color: var(--text-main);
+}
+.scene-node-type {
+  font-family: var(--font-mono);
+  font-size: 11px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--bg-card);
+  color: var(--text-muted);
+  border: 1px solid var(--border);
+}
+.scene-node-note {
+  color: var(--text-muted);
+  font-size: 12px;
+  margin-left: auto;
+}
+
+.theory-section {
+  margin-bottom: 24px;
+  padding: 20px 24px;
+  background: rgba(29, 34, 41, 0.45);
+  border: 1px solid var(--border);
+  border-radius: 10px;
+}
+.theory-section.has-code {
+  display: grid;
+  grid-template-columns: 1fr 1fr;
+  gap: 22px;
+  align-items: start;
+}
+.theory-section.has-code .theory-prose { min-width: 0; }
+.theory-section.has-code .code-block { margin: 0; }
 .theory-section h3 {
-  font-size: calc(var(--reader-size) + 2.5px);
+  font-size: calc(var(--reader-size) + 2px);
   color: var(--gd-gold);
   margin: 0 0 12px;
   line-height: 1.4;
 }
 .theory-section p {
-  margin: 0 0 14px;
+  margin: 0 0 13px;
   color: var(--text-main);
 }
 .theory-section ul, .theory-section ol {
-  margin: 10px 0 16px;
-  padding-left: 24px;
+  margin: 8px 0 14px;
+  padding-left: 22px;
 }
 .theory-section li {
-  margin-bottom: 10px;
+  margin-bottom: 9px;
   color: var(--text-main);
-}
-
-.scene-tree-box {
-  background: var(--bg-code);
-  border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 14px 18px;
-  font-family: var(--font-mono);
-  font-size: var(--reader-code-size);
-  line-height: 1.75;
-  margin: 12px 0;
-}
-.tree-row {
-  display: flex;
-  align-items: baseline;
-  flex-wrap: wrap;
-  gap: 8px 10px;
-  padding: 3px 0;
-}
-.tree-row > span:first-child { white-space: nowrap; flex-shrink: 0; }
-.tree-tag {
-  font-size: 11.5px;
-  padding: 1px 7px;
-  border-radius: 5px;
-  background: rgba(255, 255, 255, 0.08);
-  color: var(--text-muted);
-  white-space: nowrap;
-  flex-shrink: 0;
 }
 
 .code-block {
   position: relative;
   background: var(--bg-code);
   border: 1px solid var(--border);
-  border-radius: 10px;
+  border-radius: 9px;
   padding: 16px 18px;
   font-family: var(--font-mono);
   font-size: var(--reader-code-size);
-  line-height: 1.68;
+  line-height: 1.65;
   overflow-x: auto;
-  color: #e4ecff;
-  margin: 14px 0;
+  color: #cdd8e5;
+  margin: 12px 0;
   white-space: pre;
   tab-size: 4;
 }
 .copy-code-btn {
   position: absolute;
-  top: 9px;
-  right: 9px;
+  top: 8px;
+  right: 8px;
   padding: 4px 10px;
   font-size: 11.5px;
   border-radius: 6px;
@@ -568,26 +736,26 @@ code.inline {
 .copy-code-btn:hover { border-color: var(--godot-blue-bright); }
 
 .bug-callout {
-  background: rgba(255, 107, 107, 0.1);
-  border: 1px solid rgba(255, 107, 107, 0.36);
+  background: rgba(255, 112, 133, 0.1);
+  border: 1px solid rgba(255, 112, 133, 0.36);
   border-radius: 10px;
   padding: 16px 20px;
-  margin: 22px 0;
+  margin: 20px 0;
 }
-.bug-callout strong { color: #ff9e9e; display: block; margin-bottom: 6px; }
+.bug-callout strong { color: #ff9eab; display: block; margin-bottom: 6px; }
 
 .tip-callout {
-  background: rgba(59, 243, 159, 0.1);
-  border: 1px solid rgba(59, 243, 159, 0.36);
+  background: rgba(66, 255, 194, 0.09);
+  border: 1px solid rgba(66, 255, 194, 0.34);
   border-radius: 10px;
   padding: 14px 18px;
-  margin: 16px 0;
+  margin: 14px 0;
 }
 .tip-callout strong { color: var(--gd-mint); display: block; margin-bottom: 5px; }
 
 .reader-bottom-cta {
-  margin-top: 32px;
-  padding-top: 24px;
+  margin-top: 26px;
+  padding-top: 20px;
   border-top: 1px solid var(--border);
   display: flex;
   align-items: center;
@@ -597,15 +765,16 @@ code.inline {
 }
 
 /* =========================================================
-   LESSON STEP 2: PRACTICE WORKSPACE (BELOW THEORY)
+   LESSON STEP 2: FULL-WEB PRACTICE WORKSPACE
    ========================================================= */
 .lesson-practice-wrap {
-  max-width: 1140px;
-  margin: 0 auto;
+  width: 100%;
+  max-width: none;
+  margin: 0;
   background: var(--bg-panel);
   border: 1px solid var(--border);
   border-radius: var(--radius-lg);
-  padding: 22px 26px;
+  padding: 20px 24px;
   box-shadow: var(--shadow-card);
 }
 
@@ -615,7 +784,7 @@ code.inline {
   justify-content: space-between;
   gap: 12px;
   flex-wrap: wrap;
-  margin-bottom: 16px;
+  margin-bottom: 14px;
   padding-bottom: 12px;
   border-bottom: 1px solid var(--border);
 }
@@ -627,7 +796,7 @@ code.inline {
   flex-wrap: wrap;
 }
 .lab-tab-btn {
-  padding: 8px 15px;
+  padding: 8px 16px;
   border-radius: 99px;
   border: 1px solid var(--border);
   background: var(--bg-card);
@@ -644,26 +813,98 @@ code.inline {
   color: #fff;
 }
 
+/* Multi-Exercise Sub-Stepper inside Chạy Code */
+.challenge-stepper {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  flex-wrap: wrap;
+  margin-bottom: 14px;
+  padding: 10px 14px;
+  border-radius: 9px;
+  background: var(--bg-input);
+  border: 1px solid var(--border);
+}
+.challenge-step-pills {
+  display: flex;
+  align-items: center;
+  gap: 7px;
+  flex-wrap: wrap;
+}
+.challenge-pill-btn {
+  padding: 6px 12px;
+  border-radius: 7px;
+  border: 1px solid var(--border-light);
+  background: var(--bg-card);
+  color: var(--text-muted);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 700;
+  cursor: pointer;
+}
+.challenge-pill-btn:hover { color: #fff; border-color: var(--godot-blue-bright); }
+.challenge-pill-btn.active {
+  background: var(--godot-blue);
+  border-color: var(--godot-blue-bright);
+  color: #fff;
+}
+.challenge-pill-btn.solved {
+  border-color: var(--gd-mint);
+  color: var(--gd-mint);
+}
+.challenge-pill-btn.active.solved {
+  background: #1e9e68;
+  color: #fff;
+}
+
+/* Full-Web Studio Split (Editor on Left, Practice Stage + Checks + Output on Right) */
+.practice-code-studio {
+  display: grid;
+  grid-template-columns: 1.15fr 0.85fr;
+  gap: 16px;
+  align-items: start;
+}
+
+.next-challenge-banner {
+  margin-top: 12px;
+  padding: 12px 16px;
+  border-radius: 9px;
+  background: rgba(66, 255, 194, 0.14);
+  border: 1px solid rgba(66, 255, 194, 0.45);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 12px;
+  flex-wrap: wrap;
+}
+.next-challenge-banner strong { color: var(--gd-mint); font-size: 13.5px; }
+
 .next-lesson-banner {
-  margin-top: 20px;
+  margin-top: 18px;
   padding: 16px 20px;
-  border-radius: 12px;
-  background: rgba(59, 243, 159, 0.12);
-  border: 1px solid rgba(59, 243, 159, 0.48);
+  border-radius: 10px;
+  background: rgba(66, 255, 194, 0.12);
+  border: 1px solid rgba(66, 255, 194, 0.48);
   display: flex;
   align-items: center;
   justify-content: space-between;
   gap: 14px;
   flex-wrap: wrap;
 }
+.next-lesson-banner.locked {
+  background: rgba(255, 202, 99, 0.1);
+  border-color: rgba(255, 202, 99, 0.38);
+}
 .next-lesson-banner strong { color: var(--gd-mint); font-size: 15px; }
+.next-lesson-banner.locked strong { color: var(--gd-gold); }
 
 /* =========================================================
-   GODOT IDE-STYLE CODE EDITOR & GDQUEST STAGE
+   GODOT 4 IDE CODE EDITOR & SYNTAX COLORS + PRACTICE STAGE
    ========================================================= */
 .gd-editor-wrap {
   border: 1px solid var(--border-light);
-  border-radius: 10px;
+  border-radius: 9px;
   overflow: hidden;
   background: var(--bg-code);
 }
@@ -681,16 +922,16 @@ code.inline {
 .gd-editor-shell {
   display: flex;
   position: relative;
-  height: 255px;
+  height: 360px;
   background: var(--bg-code);
   overflow: hidden;
 }
 .gd-gutter {
   width: 46px;
   padding: 12px 8px 12px 0;
-  background: #090a14;
+  background: #14181f;
   border-right: 1px solid var(--border);
-  color: #5b638a;
+  color: #627084;
   font-family: var(--font-mono);
   font-size: var(--reader-code-size);
   line-height: 22px;
@@ -720,7 +961,7 @@ code.inline {
   letter-spacing: 0;
   word-spacing: 0;
 }
-.gd-highlight-layer { pointer-events: none; color: #e6ebff; z-index: 1; }
+.gd-highlight-layer { pointer-events: none; color: #cdd8e5; z-index: 1; }
 .gd-textarea {
   width: 100%;
   height: 100%;
@@ -730,123 +971,126 @@ code.inline {
   resize: none;
   z-index: 2;
 }
-.gd-textarea::selection { background: rgba(87, 179, 255, 0.32); color: transparent; }
+.gd-textarea::selection { background: rgba(71, 140, 191, 0.38); color: transparent; }
 
+/* Official Godot 4 IDE Syntax Colors */
 .tok-kw { color: #ff7085; font-weight: 600; }
+.tok-ctrl { color: #ff8ccc; font-weight: 600; }
 .tok-ann { color: #ffb373; font-weight: 600; }
-.tok-type { color: #8fffe0; }
+.tok-type { color: #42ffc2; }
+.tok-nodepath { color: #63c7ff; font-weight: 600; }
 .tok-fn { color: #57b3ff; }
-.tok-str { color: #ffe580; }
+.tok-bifn { color: #a3a3f5; }
+.tok-const { color: #a1ffe0; }
+.tok-str { color: #ffeda1; }
 .tok-num { color: #a1ffdf; }
-.tok-cmt { color: #677099; font-style: italic; }
+.tok-cmt { color: #7a8494; font-style: italic; }
 
 .challenge-goal {
-  background: rgba(255, 191, 60, 0.1);
-  border: 1px solid rgba(255, 191, 60, 0.35);
-  border-radius: 10px;
+  background: rgba(255, 202, 99, 0.1);
+  border: 1px solid rgba(255, 202, 99, 0.35);
+  border-radius: 9px;
   padding: 13px 16px;
   font-size: var(--reader-size);
-  line-height: 1.75;
-  margin-bottom: 14px;
+  line-height: 1.7;
+  margin-bottom: 12px;
 }
 .editor-actions {
   display: flex;
   flex-wrap: wrap;
   gap: 8px;
-  margin-top: 11px;
+  margin-top: 10px;
 }
 
-.gdquest-practice-grid {
-  display: grid;
-  grid-template-columns: 1fr 1fr;
+.gdquest-right-pane {
+  display: flex;
+  flex-direction: column;
   gap: 12px;
-  margin-top: 14px;
 }
 .gdquest-boy-frame {
   background: var(--gd-gold);
-  border-radius: 12px;
-  padding: 8px 8px 6px;
+  border-radius: 10px;
+  padding: 7px 7px 5px;
   display: flex;
   flex-direction: column;
 }
-.gdquest-boy-screen { background: #0e1022; border-radius: 8px; overflow: hidden; }
-.gdquest-boy-screen canvas { display: block; width: 100%; height: 195px; }
-.gdquest-boy-label { text-align: center; font-size: 11px; font-weight: 900; letter-spacing: 1.4px; color: #1c1708; margin-top: 4px; }
+.gdquest-boy-screen { background: #141920; border-radius: 7px; overflow: hidden; }
+.gdquest-boy-screen canvas { display: block; width: 100%; height: 255px; }
+.gdquest-boy-label { text-align: center; font-size: 11px; font-weight: 900; letter-spacing: 1.3px; color: #1c1708; margin-top: 4px; }
 
-.gdquest-right-stack { display: flex; flex-direction: column; gap: 10px; }
 .gdquest-box {
   background: var(--bg-code);
   border: 1px solid var(--border);
-  border-radius: 10px;
-  padding: 10px 13px;
-  font-size: 12.5px;
+  border-radius: 9px;
+  padding: 11px 14px;
+  font-size: 13px;
 }
 .gdquest-box-title {
   font-size: 11px;
   font-weight: 800;
   color: var(--text-muted);
   text-transform: uppercase;
-  margin-bottom: 6px;
+  margin-bottom: 7px;
   letter-spacing: 0.4px;
 }
-.output-console { font-family: var(--font-mono); font-size: 12.5px; min-height: 60px; max-height: 105px; overflow-y: auto; white-space: pre-wrap; }
-.checks-list { display: flex; flex-direction: column; gap: 5px; min-height: 64px; }
+.output-console { font-family: var(--font-mono); font-size: 12.5px; min-height: 64px; max-height: 130px; overflow-y: auto; white-space: pre-wrap; }
+.checks-list { display: flex; flex-direction: column; gap: 6px; min-height: 60px; }
 .check-row { display: flex; align-items: center; gap: 7px; font-size: 12.5px; }
 .check-row.pass { color: var(--gd-mint); font-weight: 700; }
 .check-row.fail { color: var(--gd-coral); }
 .check-row.idle { color: var(--text-muted); }
 
-/* Simulator Box + Godot Dock */
+/* Simulator Box + Godot Dock (Full Web) */
 .sim-box { background: var(--bg-code); border: 1px solid var(--border); border-radius: var(--radius-md); overflow: hidden; }
 .sim-toolbar { display: flex; align-items: center; justify-content: space-between; gap: 10px; padding: 10px 14px; background: var(--bg-card); border-bottom: 1px solid var(--border); flex-wrap: wrap; }
 .sim-toolbar-title { font-size: 13.5px; font-weight: 800; color: var(--gd-gold); }
-.sim-canvas-wrap { position: relative; width: 100%; background: #0d1020; }
-.sim-canvas-wrap canvas { display: block; width: 100%; height: 340px; cursor: crosshair; }
-.sim-controls { display: flex; flex-wrap: wrap; gap: 10px 14px; padding: 11px 14px; background: var(--bg-panel); border-top: 1px solid var(--border); align-items: center; }
-.sim-control-item { display: flex; flex-direction: column; gap: 3px; min-width: 130px; font-size: 11.5px; color: var(--text-muted); }
+.sim-canvas-wrap { position: relative; width: 100%; background: #161b22; }
+.sim-canvas-wrap canvas { display: block; width: 100%; height: 430px; cursor: crosshair; }
+.sim-controls { display: flex; flex-wrap: wrap; gap: 10px 16px; padding: 12px 16px; background: var(--bg-panel); border-top: 1px solid var(--border); align-items: center; }
+.sim-control-item { display: flex; flex-direction: column; gap: 3px; min-width: 145px; font-size: 11.5px; color: var(--text-muted); }
 .sim-control-item label { display: flex; justify-content: space-between; font-weight: 700; }
 .sim-control-item input[type="range"] { accent-color: var(--godot-blue-bright); cursor: pointer; }
-.sim-legend { padding: 10px 14px; font-size: 13px; color: var(--text-muted); border-top: 1px solid var(--border); background: rgba(12, 13, 26, 0.9); line-height: 1.65; }
+.sim-legend { padding: 11px 16px; font-size: 13.5px; color: var(--text-muted); border-top: 1px solid var(--border); background: var(--bg-input); line-height: 1.7; }
 
-.godot-dock-split { display: grid; grid-template-columns: 235px 1fr; border-bottom: 1px solid var(--border); }
-.godot-dock-panel { background: #16182c; border-right: 1px solid var(--border); padding: 10px; font-size: 12px; max-height: 340px; overflow-y: auto; }
-.godot-dock-title { font-size: 11px; font-weight: 800; text-transform: uppercase; color: var(--godot-blue-bright); margin-bottom: 7px; }
-.godot-node-btn { display: flex; align-items: center; gap: 6px; width: 100%; text-align: left; padding: 5px 8px; margin-bottom: 3px; border-radius: 6px; border: 1px solid transparent; background: transparent; color: var(--text-main); font-family: var(--font-mono); font-size: 11.5px; cursor: pointer; }
+.godot-dock-split { display: grid; grid-template-columns: 270px 1fr; border-bottom: 1px solid var(--border); }
+.godot-dock-panel { background: var(--bg-input); border-right: 1px solid var(--border); padding: 12px; font-size: 12px; max-height: 430px; overflow-y: auto; }
+.godot-dock-title { font-size: 11px; font-weight: 800; text-transform: uppercase; color: var(--godot-blue-bright); margin-bottom: 8px; }
+.godot-node-btn { display: flex; align-items: center; gap: 6px; width: 100%; text-align: left; padding: 6px 8px; margin-bottom: 3px; border-radius: 6px; border: 1px solid transparent; background: transparent; color: var(--text-main); font-family: var(--font-mono); font-size: 11.5px; cursor: pointer; }
 .godot-node-btn:hover { background: var(--bg-card); }
 .godot-node-btn.selected { background: rgba(71, 140, 191, 0.28); border-color: var(--godot-blue-bright); }
-.godot-inspector-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; padding: 5px 0; border-bottom: 1px solid rgba(53, 56, 92, 0.5); font-size: 11.5px; }
+.godot-inspector-row { display: flex; justify-content: space-between; align-items: center; gap: 6px; padding: 6px 0; border-bottom: 1px solid var(--border); font-size: 12px; }
 
 /* Multi-Quiz */
-.quiz-box { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 20px; font-size: var(--reader-size); }
+.quiz-box { background: var(--bg-card); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 22px 26px; font-size: var(--reader-size); }
 .quiz-header-bar { display: flex; justify-content: space-between; align-items: center; gap: 8px; margin-bottom: 14px; flex-wrap: wrap; }
 .quiz-dots { display: flex; gap: 7px; flex-wrap: wrap; }
 .quiz-dot-btn { padding: 5px 11px; border-radius: 8px; border: 1px solid var(--border-light); background: var(--bg-panel); color: var(--text-muted); font-size: 12px; font-weight: 700; cursor: pointer; }
-.quiz-dot-btn.active { border-color: var(--gd-gold); color: #fff; background: rgba(255, 191, 60, 0.16); }
+.quiz-dot-btn.active { border-color: var(--gd-gold); color: #fff; background: rgba(255, 202, 99, 0.16); }
 .quiz-dot-btn.solved { border-color: var(--gd-mint); color: var(--gd-mint); }
-.quiz-q { font-weight: 700; margin-bottom: 14px; line-height: 1.6; }
+.quiz-q { font-weight: 700; margin-bottom: 14px; line-height: 1.65; }
 .quiz-options { display: flex; flex-direction: column; gap: 9px; }
-.quiz-opt { text-align: left; padding: 11px 14px; border-radius: 9px; border: 1px solid var(--border-light); background: var(--bg-panel); color: var(--text-main); font-family: inherit; font-size: calc(var(--reader-size) - 1px); cursor: pointer; line-height: 1.55; }
+.quiz-opt { text-align: left; padding: 12px 15px; border-radius: 9px; border: 1px solid var(--border-light); background: var(--bg-panel); color: var(--text-main); font-family: inherit; font-size: calc(var(--reader-size) - 1px); cursor: pointer; line-height: 1.55; }
 .quiz-opt:hover { border-color: var(--godot-blue-bright); background: var(--bg-card-hover); }
-.quiz-opt.correct { border-color: var(--gd-mint); background: rgba(59, 243, 159, 0.18); }
-.quiz-opt.wrong { border-color: var(--gd-coral); background: rgba(255, 107, 107, 0.18); }
-.quiz-feedback { margin-top: 13px; padding: 11px 14px; border-radius: 8px; font-size: calc(var(--reader-size) - 1.5px); line-height: 1.65; display: none; }
+.quiz-opt.correct { border-color: var(--gd-mint); background: rgba(66, 255, 194, 0.16); }
+.quiz-opt.wrong { border-color: var(--gd-coral); background: rgba(255, 112, 133, 0.16); }
+.quiz-feedback { margin-top: 13px; padding: 12px 15px; border-radius: 8px; font-size: calc(var(--reader-size) - 1.5px); line-height: 1.65; display: none; }
 .quiz-feedback.show { display: block; }
-.quiz-feedback.ok { background: rgba(59, 243, 159, 0.14); border: 1px solid var(--gd-mint); color: #a7f3d0; }
-.quiz-feedback.bad { background: rgba(255, 107, 107, 0.14); border: 1px solid var(--gd-coral); color: #fecaca; }
+.quiz-feedback.ok { background: rgba(66, 255, 194, 0.14); border: 1px solid var(--gd-mint); color: #b7ffea; }
+.quiz-feedback.bad { background: rgba(255, 112, 133, 0.14); border: 1px solid var(--gd-coral); color: #ffd1d9; }
 
 /* =========================================================
-   NODE DICTIONARY, PLAYGROUND & BUG GUIDE
+   NODE DICTIONARY, PLAYGROUND & BUG GUIDE (FULL WEB)
    ========================================================= */
 .nodes-toolbar { display: flex; flex-wrap: wrap; gap: 10px; align-items: center; justify-content: space-between; background: var(--bg-panel); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 14px; margin-bottom: 16px; }
-.search-input { flex: 1; min-width: 240px; padding: 9px 13px; border-radius: 9px; border: 1px solid var(--border-light); background: var(--bg-input); color: var(--text-main); font-family: inherit; font-size: 13.5px; outline: none; }
+.search-input { flex: 1; min-width: 240px; padding: 9px 13px; border-radius: 8px; border: 1px solid var(--border-light); background: var(--bg-input); color: var(--text-main); font-family: inherit; font-size: 13.5px; outline: none; }
 .search-input:focus { border-color: var(--godot-blue-bright); box-shadow: var(--shadow-glow); }
 .filter-chips { display: flex; flex-wrap: wrap; gap: 6px; }
 .chip-btn { padding: 6px 11px; border-radius: 99px; border: 1px solid var(--border); background: var(--bg-card); color: var(--text-muted); font-family: inherit; font-size: 12px; font-weight: 700; cursor: pointer; }
 .chip-btn.active { background: var(--godot-blue); border-color: var(--godot-blue-bright); color: #fff; }
 
-.nodes-split { display: grid; grid-template-columns: 1.1fr 1fr; gap: 16px; align-items: start; }
+.nodes-split { display: grid; grid-template-columns: 1.15fr 0.85fr; gap: 16px; align-items: start; }
 .nodes-list-grid { display: grid; grid-template-columns: repeat(auto-fill, minmax(225px, 1fr)); gap: 10px; }
-.node-card { text-align: left; padding: 12px; border-radius: 10px; border: 1px solid var(--border); background: var(--bg-panel); color: var(--text-main); font-family: inherit; cursor: pointer; display: flex; flex-direction: column; gap: 5px; }
+.node-card { text-align: left; padding: 12px; border-radius: 9px; border: 1px solid var(--border); background: var(--bg-panel); color: var(--text-main); font-family: inherit; cursor: pointer; display: flex; flex-direction: column; gap: 5px; }
 .node-card:hover { border-color: var(--godot-blue-bright); background: var(--bg-card); }
 .node-card.selected { border-color: var(--gd-gold); background: var(--bg-card-hover); }
 .node-card-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
@@ -856,7 +1100,7 @@ code.inline {
 .node-name.type-companion { color: var(--node-ui); }
 .node-summary { font-size: 12.5px; color: var(--text-muted); line-height: 1.5; }
 
-.node-detail-pane { position: sticky; top: 72px; background: var(--bg-panel); border: 1px solid var(--border-light); border-radius: var(--radius-md); padding: 20px; box-shadow: var(--shadow-card); max-height: calc(100vh - 92px); overflow-y: auto; font-size: var(--reader-size); line-height: 1.75; }
+.node-detail-pane { position: sticky; top: 70px; background: var(--bg-panel); border: 1px solid var(--border-light); border-radius: var(--radius-md); padding: 20px; box-shadow: var(--shadow-card); max-height: calc(100vh - 88px); overflow-y: auto; font-size: var(--reader-size); line-height: 1.75; }
 .inherit-chain { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin: 8px 0 12px; font-family: var(--font-mono); font-size: 12px; }
 .inherit-pill { padding: 2px 7px; border-radius: 5px; background: var(--bg-code); border: 1px solid var(--border); color: var(--text-muted); }
 .prop-table { width: 100%; border-collapse: collapse; margin: 8px 0 14px; font-size: 12.5px; }
@@ -864,24 +1108,24 @@ code.inline {
 .prop-table th { color: var(--gd-gold); background: var(--bg-card); }
 .prop-table code { font-family: var(--font-mono); color: var(--godot-blue-bright); }
 
-.playground-grid { display: grid; grid-template-columns: 280px 1fr; gap: 16px; }
-.playground-menu { display: flex; flex-direction: column; gap: 7px; max-height: 75vh; overflow-y: auto; padding-right: 4px; }
-.pg-btn { text-align: left; padding: 9px 12px; border-radius: 9px; border: 1px solid var(--border); background: var(--bg-panel); color: var(--text-main); font-family: inherit; cursor: pointer; }
+.playground-grid { display: grid; grid-template-columns: 300px 1fr; gap: 16px; }
+.playground-menu { display: flex; flex-direction: column; gap: 7px; max-height: 80vh; overflow-y: auto; padding-right: 4px; }
+.pg-btn { text-align: left; padding: 9px 12px; border-radius: 8px; border: 1px solid var(--border); background: var(--bg-panel); color: var(--text-main); font-family: inherit; cursor: pointer; }
 .pg-btn:hover { background: var(--bg-card); }
-.pg-btn.active { border-color: var(--gd-gold); background: rgba(255, 191, 60, 0.12); }
+.pg-btn.active { border-color: var(--gd-gold); background: rgba(255, 202, 99, 0.14); }
 .pg-btn strong { display: block; font-size: 12.5px; }
 .pg-btn small { color: var(--text-muted); font-size: 11.5px; }
 
-.bugs-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(380px, 1fr)); gap: 16px; }
+.bugs-grid { display: grid; grid-template-columns: repeat(auto-fit, minmax(420px, 1fr)); gap: 16px; }
 .bug-card { background: var(--bg-panel); border: 1px solid var(--border); border-radius: var(--radius-md); padding: 18px; font-size: var(--reader-size); line-height: 1.75; }
-.bug-card h3 { margin: 0 0 8px; font-size: 16px; color: #ff9e9e; }
+.bug-card h3 { margin: 0 0 8px; font-size: 16px; color: #ff9eab; }
 .bug-diff { display: grid; grid-template-columns: 1fr; gap: 9px; margin-top: 10px; }
-.diff-bad { background: rgba(255, 107, 107, 0.1); border: 1px solid rgba(255, 107, 107, 0.35); border-radius: 8px; padding: 10px; font-family: var(--font-mono); font-size: var(--reader-code-size); white-space: pre-wrap; }
-.diff-good { background: rgba(59, 243, 159, 0.1); border: 1px solid rgba(59, 243, 159, 0.35); border-radius: 8px; padding: 10px; font-family: var(--font-mono); font-size: var(--reader-code-size); white-space: pre-wrap; }
+.diff-bad { background: rgba(255, 112, 133, 0.1); border: 1px solid rgba(255, 112, 133, 0.35); border-radius: 8px; padding: 10px; font-family: var(--font-mono); font-size: var(--reader-code-size); white-space: pre-wrap; }
+.diff-good { background: rgba(66, 255, 194, 0.1); border: 1px solid rgba(66, 255, 194, 0.35); border-radius: 8px; padding: 10px; font-family: var(--font-mono); font-size: var(--reader-code-size); white-space: pre-wrap; }
 
 /* Toast */
-.toast-container { position: fixed; top: 68px; right: 18px; z-index: 9998; display: flex; flex-direction: column; gap: 6px; pointer-events: none; }
-.toast { padding: 9px 14px; border-radius: 9px; background: var(--bg-card); border: 1px solid var(--godot-blue-bright); color: #fff; font-size: 12.5px; font-weight: 700; box-shadow: var(--shadow-card); }
+.toast-container { position: fixed; top: 66px; right: 18px; z-index: 9998; display: flex; flex-direction: column; gap: 6px; pointer-events: none; }
+.toast { padding: 9px 14px; border-radius: 8px; background: var(--bg-card); border: 1px solid var(--godot-blue-bright); color: #fff; font-size: 12.5px; font-weight: 700; box-shadow: var(--shadow-card); }
 
 @media (max-width: 1120px) {
   .topbar { padding: 0 12px; gap: 8px; }
@@ -892,21 +1136,25 @@ code.inline {
   .nav-tab { padding: 6px 10px; font-size: 12px; gap: 5px; }
   .nav-tab svg { width: 14px; height: 14px; }
   .stat-pill { padding: 5px 10px; font-size: 12px; }
+  .theory-section.has-code { grid-template-columns: 1fr; }
+}
+@media (max-width: 1050px) {
+  .reader-overview-grid, .practice-code-studio, .nodes-split, .playground-grid { grid-template-columns: 1fr; }
+  .node-detail-pane { position: static; max-height: none; }
 }
 @media (max-width: 1020px) {
   .brand-title { font-size: 13.5px; }
   .nav-tab svg { display: none; }
   .nav-tab { padding: 6px 10px; font-size: 12px; }
 }
-@media (max-width: 1050px) {
-  .nodes-split, .playground-grid { grid-template-columns: 1fr; }
-  .node-detail-pane { position: static; max-height: none; }
-}
 @media (max-width: 760px) {
+  .main-container { padding: 12px 10px 40px; }
   .topbar { padding: 0 8px; gap: 6px; }
   .brand-title { display: none; }
   .nav-tab { padding: 6px 9px; font-size: 11.5px; }
-  .lesson-reader { padding: 20px 18px; }
-  .lesson-practice-wrap { padding: 16px; }
-  .gdquest-practice-grid, .godot-dock-split, .bugs-grid { grid-template-columns: 1fr; }
+  .lesson-reader { padding: 18px 14px; }
+  .theory-section { padding: 14px 16px; }
+  .lesson-practice-wrap { padding: 14px; }
+  .sim-canvas-wrap canvas { height: 340px; }
+  .godot-dock-split, .bugs-grid { grid-template-columns: 1fr; }
 }
