@@ -4,7 +4,7 @@
 (function (global) {
   "use strict";
 
-  const { clamp, lerp, roundRectPath, drawGrid, drawArrow, drawGobot, buildScaffold, addSlider, addToggle, addButton } = global.SimShared;
+  const { clamp, lerp, roundRectPath, drawGrid, drawArrow, drawGobot, buildScaffold, addSlider, addToggle, addButton, nodeIcon } = global.SimShared;
 
   // 1. Scene Tree & Node2D Transform (B01, B02)
   global.SIM_BUILDERS.scene_transform = function (root) {
@@ -79,7 +79,7 @@
     }, true);
 
     function renderDock() {
-      dockPanel.innerHTML = `<div class="godot-dock-title">Inspector (Hero.gd)</div>`;
+      dockPanel.innerHTML = `<div class="godot-dock-title">${nodeIcon("Script", 14)}<span>Inspector (Hero.gd)</span></div>`;
       const addField = (lbl, el) => {
         const r = document.createElement("div"); r.className = "godot-inspector-row";
         const s = document.createElement("span"); s.textContent = lbl;
@@ -612,7 +612,7 @@
     }, true);
 
     function renderDock() {
-      dockPanel.innerHTML = `<div class="godot-dock-title">Inspector > CollisionObject2D</div>`;
+      dockPanel.innerHTML = `<div class="godot-dock-title">${nodeIcon("CollisionObject2D", 14)}<span>Inspector &gt; CollisionObject2D</span></div>`;
       const mkMatrix = (title, getVal, setVal) => {
         const box = document.createElement("div");
         box.style.cssText = "margin-bottom:10px;padding:6px;background:#111224;border-radius:6px;border:1px solid #35385c;";

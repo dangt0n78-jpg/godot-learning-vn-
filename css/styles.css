@@ -597,7 +597,15 @@ code.inline {
   border-bottom: 2px solid var(--godot-blue-bright);
   padding-bottom: 2px;
 }
+.scene-dock-tools {
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+}
 .scene-dock-filter {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
   font-size: 11px;
   color: var(--text-dim);
   padding: 2px 8px;
@@ -652,6 +660,19 @@ code.inline {
   align-items: center;
   justify-content: center;
   flex-shrink: 0;
+  line-height: 0;
+  vertical-align: middle;
+}
+.godot-node-svg {
+  display: block;
+  width: 100%;
+  height: 100%;
+  flex-shrink: 0;
+}
+.scene-script-badge {
+  display: inline-flex;
+  align-items: center;
+  opacity: 0.88;
 }
 .scene-node-name {
   font-weight: 700;
@@ -1054,7 +1075,7 @@ code.inline {
 
 .godot-dock-split { display: grid; grid-template-columns: 270px 1fr; border-bottom: 1px solid var(--border); }
 .godot-dock-panel { background: var(--bg-input); border-right: 1px solid var(--border); padding: 12px; font-size: 12px; max-height: 430px; overflow-y: auto; }
-.godot-dock-title { font-size: 11px; font-weight: 800; text-transform: uppercase; color: var(--godot-blue-bright); margin-bottom: 8px; }
+.godot-dock-title { display: flex; align-items: center; gap: 6px; font-size: 11px; font-weight: 800; text-transform: uppercase; color: var(--godot-blue-bright); margin-bottom: 8px; }
 .godot-node-btn { display: flex; align-items: center; gap: 6px; width: 100%; text-align: left; padding: 6px 8px; margin-bottom: 3px; border-radius: 6px; border: 1px solid transparent; background: transparent; color: var(--text-main); font-family: var(--font-mono); font-size: 11.5px; cursor: pointer; }
 .godot-node-btn:hover { background: var(--bg-card); }
 .godot-node-btn.selected { background: rgba(71, 140, 191, 0.28); border-color: var(--godot-blue-bright); }
@@ -1094,15 +1115,16 @@ code.inline {
 .node-card:hover { border-color: var(--godot-blue-bright); background: var(--bg-card); }
 .node-card.selected { border-color: var(--gd-gold); background: var(--bg-card-hover); }
 .node-card-top { display: flex; align-items: center; justify-content: space-between; gap: 6px; }
-.node-name { font-family: var(--font-mono); font-size: 13px; font-weight: 800; }
+.node-name { display: inline-flex; align-items: center; gap: 6px; font-family: var(--font-mono); font-size: 13px; font-weight: 800; }
 .node-name.type-2d { color: var(--node-2d); }
 .node-name.type-3d { color: var(--node-3d); }
 .node-name.type-companion { color: var(--node-ui); }
+.node-detail-title { margin: 0; display: inline-flex; align-items: center; gap: 9px; font-family: var(--font-mono); }
 .node-summary { font-size: 12.5px; color: var(--text-muted); line-height: 1.5; }
 
 .node-detail-pane { position: sticky; top: 70px; background: var(--bg-panel); border: 1px solid var(--border-light); border-radius: var(--radius-md); padding: 20px; box-shadow: var(--shadow-card); max-height: calc(100vh - 88px); overflow-y: auto; font-size: var(--reader-size); line-height: 1.75; }
 .inherit-chain { display: flex; flex-wrap: wrap; align-items: center; gap: 5px; margin: 8px 0 12px; font-family: var(--font-mono); font-size: 12px; }
-.inherit-pill { padding: 2px 7px; border-radius: 5px; background: var(--bg-code); border: 1px solid var(--border); color: var(--text-muted); }
+.inherit-pill { display: inline-flex; align-items: center; gap: 5px; padding: 2px 7px; border-radius: 5px; background: var(--bg-code); border: 1px solid var(--border); color: var(--text-muted); }
 .prop-table { width: 100%; border-collapse: collapse; margin: 8px 0 14px; font-size: 12.5px; }
 .prop-table th, .prop-table td { text-align: left; padding: 7px 8px; border-bottom: 1px solid var(--border); }
 .prop-table th { color: var(--gd-gold); background: var(--bg-card); }

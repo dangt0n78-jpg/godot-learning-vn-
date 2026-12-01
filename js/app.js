@@ -66,48 +66,11 @@
     return esc(code);
   }
 
-  // Authentic Godot 4 Node Type SVG Icons for Scene Dock
-  function renderGodotNodeIcon(type) {
+  // Authentic Godot 4 Node Type SVG Icons (emanvidmaker/Godot-Node-Icons/editor-icons)
+  function renderGodotNodeIcon(type, size = 16) {
     const t = String(type || "Node");
-    const isUI = /Control|Container|Panel|Margin|Center|VBox|HBox|Grid|Button|Label|ProgressBar|Theme|StyleBox/.test(t);
-    const is3D = /3D$/.test(t);
-    const is2D = !isUI && !is3D && (/2D$|Sprite|TileMap|Parallax|Modulate|Occluder|Particle|Camera|AudioStreamPlayer2D|RayCast|ShapeCast|Path|Navigation|BackBuffer|MultiMesh|VisibleOnScreen/.test(t));
-    const color = isUI ? "#8eef97" : (is3D ? "#fc7f7f" : (is2D ? "#8da5f3" : "#e0e5eb"));
-
-    let pathSvg = `<circle cx="8" cy="8" r="5" fill="none" stroke="${color}" stroke-width="1.8"/>`;
-    if (t.includes("Sprite") || t === "Texture2D") {
-      pathSvg = `<rect x="2.2" y="2.5" width="11.6" height="11" rx="2" fill="none" stroke="${color}" stroke-width="1.6"/><circle cx="5.7" cy="6.6" r="1.2" fill="${color}"/><circle cx="10.3" cy="6.6" r="1.2" fill="${color}"/><path d="M5 10.2h6" stroke="${color}" stroke-width="1.5" stroke-linecap="round"/>`;
-    } else if (t.includes("CharacterBody")) {
-      pathSvg = `<circle cx="8" cy="4" r="2.2" fill="${color}"/><path d="M4.5 14v-3.8c0-1.5 1.5-2.6 3.5-2.6s3.5 1.1 3.5 2.6V14" fill="none" stroke="${color}" stroke-width="1.7" stroke-linecap="round"/>`;
-    } else if (t.includes("Collision") || t.includes("Area2D") || t.includes("Occluder")) {
-      pathSvg = `<polygon points="8,2 14,5.5 14,11 8,14.2 2,11 2,5.5" fill="none" stroke="${color}" stroke-width="1.6" ${t.includes("Area") ? 'stroke-dasharray="2.2 1.5"' : ""}/>`;
-    } else if (t.includes("StaticBody") || t.includes("AnimatableBody") || t.includes("RigidBody")) {
-      pathSvg = `<rect x="2.5" y="2.5" width="11" height="11" rx="1.8" fill="rgba(141,165,243,0.22)" stroke="${color}" stroke-width="1.7"/>`;
-    } else if (t.includes("Camera")) {
-      pathSvg = `<rect x="2" y="4.5" width="8.5" height="7" rx="1.4" fill="none" stroke="${color}" stroke-width="1.6"/><polygon points="11,6.5 14.5,4.8 14.5,11.2 11,9.5" fill="${color}"/>`;
-    } else if (t.includes("Light") || t.includes("Modulate")) {
-      pathSvg = `<circle cx="8" cy="7" r="3.4" fill="none" stroke="${color}" stroke-width="1.6"/><path d="M8 1.5v1.3M8 12.2v1.6M2.8 7h1.4M11.8 7h1.4M6 12h4" stroke="${color}" stroke-width="1.5" stroke-linecap="round"/>`;
-    } else if (t.includes("Particles")) {
-      pathSvg = `<circle cx="5" cy="5" r="1.5" fill="${color}"/><circle cx="11" cy="4.5" r="1.3" fill="${color}"/><circle cx="8" cy="9.5" r="1.8" fill="${color}"/><circle cx="11.5" cy="12" r="1.2" fill="${color}"/>`;
-    } else if (t.includes("Timer")) {
-      pathSvg = `<circle cx="8" cy="9" r="5" fill="none" stroke="${color}" stroke-width="1.6"/><path d="M8 6.2V9l2 1.3M6.2 2.2h3.6" stroke="${color}" stroke-width="1.5" stroke-linecap="round"/>`;
-    } else if (t.includes("Audio")) {
-      pathSvg = `<polygon points="2.5,6.2 5.5,6.2 9.2,3 9.2,13 5.5,9.8 2.5,9.8" fill="${color}"/><path d="M11.5 5.3a4 4 0 0 1 0 5.4" fill="none" stroke="${color}" stroke-width="1.5" stroke-linecap="round"/>`;
-    } else if (t.includes("Animation")) {
-      pathSvg = `<rect x="2.2" y="3.2" width="11.6" height="9.6" rx="1.6" fill="none" stroke="${color}" stroke-width="1.6"/><polygon points="6.4,5.7 11,8 6.4,10.3" fill="${color}"/>`;
-    } else if (t.includes("TileMap") || t.includes("Grid") || t.includes("MultiMesh")) {
-      pathSvg = `<rect x="2.5" y="2.5" width="4.8" height="4.8" fill="none" stroke="${color}" stroke-width="1.5"/><rect x="8.7" y="2.5" width="4.8" height="4.8" fill="none" stroke="${color}" stroke-width="1.5"/><rect x="2.5" y="8.7" width="4.8" height="4.8" fill="none" stroke="${color}" stroke-width="1.5"/><rect x="8.7" y="8.7" width="4.8" height="4.8" fill="none" stroke="${color}" stroke-width="1.5"/>`;
-    } else if (t.includes("RayCast") || t.includes("ShapeCast") || t.includes("Path") || t.includes("Navigation")) {
-      pathSvg = `<path d="M2.5 12.5 13 3.5" stroke="${color}" stroke-width="1.8" stroke-linecap="round"/><polygon points="13.5,3 9,3.5 12.5,7.2" fill="${color}"/>`;
-    } else if (isUI) {
-      pathSvg = `<rect x="2.2" y="3.2" width="11.6" height="9.6" rx="2" fill="rgba(142,239,151,0.16)" stroke="${color}" stroke-width="1.6"/><line x1="4.8" y1="8" x2="11.2" y2="8" stroke="${color}" stroke-width="1.6" stroke-linecap="round"/>`;
-    } else if (t === "CanvasLayer") {
-      pathSvg = `<polygon points="8,2.2 14,5.5 8,8.8 2,5.5" fill="none" stroke="${color}" stroke-width="1.5"/><polyline points="2,8.5 8,11.8 14,8.5" fill="none" stroke="${color}" stroke-width="1.5"/><polyline points="2,11.2 8,14.5 14,11.2" fill="none" stroke="${color}" stroke-width="1.5"/>`;
-    } else if (is2D) {
-      pathSvg = `<circle cx="8" cy="8" r="4.5" fill="none" stroke="${color}" stroke-width="1.6"/><path d="M8 1.5v2.2M8 12.3v2.2M1.5 8h2.2M12.3 8h2.2" stroke="${color}" stroke-width="1.5" stroke-linecap="round"/>`;
-    }
-
-    return `<span class="godot-node-icon" title="${esc(t)}"><svg viewBox="0 0 16 16" width="15" height="15">${pathSvg}</svg></span>`;
+    const svg = global.GodotNodeIcons ? global.GodotNodeIcons.getGodotIconSvg(t, size) : "";
+    return `<span class="godot-node-icon" style="width:${size}px;height:${size}px" title="${esc(t)}">${svg}</span>`;
   }
 
   function applySettings() {
@@ -498,12 +461,14 @@
 
     const treeHtml = (lesson.sceneTree || []).map(row => {
       const guides = Array.from({ length: row.indent }, () => `<span class="scene-guide-step"></span>`).join("");
+      const hasScript = /\.gd\b|script/i.test(row.note || "") || (!lesson.isEditorOnly && row.indent === 0);
       return `
         <div class="scene-tree-row">
           <span class="scene-indent-guides">${guides}</span>
           <span class="scene-branch-caret">${row.indent > 0 ? "▾" : "▾"}</span>
-          ${renderGodotNodeIcon(row.type)}
+          ${renderGodotNodeIcon(row.type, 16)}
           <span class="scene-node-name">${esc(row.name)}</span>
+          ${hasScript ? `<span class="scene-script-badge" title="Attached GDScript">${renderGodotNodeIcon("Script", 12)}</span>` : ""}
           <span class="scene-node-type">${esc(row.type)}</span>
           <span class="scene-node-note">${esc(row.note)}</span>
         </div>
@@ -561,7 +526,10 @@
                 <span class="scene-dock-tab-active">Scene</span>
                 <span style="color:var(--text-dim);">Import</span>
               </div>
-              <span class="scene-dock-filter">Filter Nodes</span>
+              <div class="scene-dock-tools">
+                <span class="scene-dock-filter">${renderGodotNodeIcon("Add", 12)} Add Node</span>
+                <span class="scene-dock-filter">${renderGodotNodeIcon("Search", 12)} Filter Nodes</span>
+              </div>
             </div>
             <div class="scene-tree-body">${treeHtml}</div>
           </div>
@@ -1104,7 +1072,7 @@
       return `
         <button type="button" class="node-card ${n.name === selected.name ? "selected" : ""}" data-select-node="${esc(n.name)}">
           <div class="node-card-top">
-            <span class="node-name ${typeCls}">${renderGodotNodeIcon(n.name)} ${esc(n.name)}</span>
+            <span class="node-name ${typeCls}">${renderGodotNodeIcon(n.name, 16)} <span>${esc(n.name)}</span></span>
             <span class="badge ${badgeCls}">${esc(n.dim)}</span>
           </div>
           <div class="node-summary">${esc(n.summary)}</div>
@@ -1113,7 +1081,7 @@
     }).join("") : `<div class="tip-callout">Không tìm thấy Node nào khớp từ khóa "${esc(AppState.nodeSearch)}".</div>`;
 
     const inheritHtml = selected.inherits.map((cls, i) =>
-      `<span class="inherit-pill">${esc(cls)}</span>${i < selected.inherits.length - 1 ? "<span>&gt;</span>" : ""}`
+      `<span class="inherit-pill">${renderGodotNodeIcon(cls, 13)}<span>${esc(cls)}</span></span>${i < selected.inherits.length - 1 ? "<span>&gt;</span>" : ""}`
     ).join("");
 
     const propsRows = (selected.props || []).map(([p, t, d]) => `
@@ -1125,8 +1093,8 @@
 
       <aside class="node-detail-pane">
         <div style="display:flex;justify-content:space-between;align-items:center;gap:10px;flex-wrap:wrap;">
-          <h2 style="margin:0;display:flex;align-items:center;gap:8px;font-family:var(--font-mono);color:${selected.dim === "3D" ? "var(--node-3d)" : (selected.dim === "Companion" ? "var(--node-ui)" : "var(--node-2d)")}">
-            ${renderGodotNodeIcon(selected.name)} [${esc(selected.dim)}] ${esc(selected.name)}
+          <h2 class="node-detail-title" style="color:${selected.dim === "3D" ? "var(--node-3d)" : (selected.dim === "Companion" ? "var(--node-ui)" : "var(--node-2d)")}">
+            ${renderGodotNodeIcon(selected.name, 22)} <span>[${esc(selected.dim)}] ${esc(selected.name)}</span>
           </h2>
           <button type="button" class="btn btn-sm btn-primary" id="try-node-sim-btn">Thử trực quan trong Lab</button>
         </div>

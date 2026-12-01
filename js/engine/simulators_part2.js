@@ -4,7 +4,7 @@
 (function (global) {
   "use strict";
 
-  const { clamp, lerp, roundRectPath, drawGrid, drawArrow, drawGobot, buildScaffold, addSlider, addToggle, addButton } = global.SimShared;
+  const { clamp, lerp, roundRectPath, drawGrid, drawArrow, drawGobot, buildScaffold, addSlider, addToggle, addButton, nodeIcon } = global.SimShared;
 
   // 13. Camera2D: Drag Margins, Limits, Smoothing & Trauma Shake (B15)
   global.SIM_BUILDERS.camera2d_lab = function (root) {
@@ -222,7 +222,7 @@
     }, true);
 
     function renderDock() {
-      dockPanel.innerHTML = `<div class="godot-dock-title">Audio Bus Dock (Editor)</div>`;
+      dockPanel.innerHTML = `<div class="godot-dock-title">${nodeIcon("AudioStreamPlayer", 14)}<span>Audio Bus Dock (Editor)</span></div>`;
       addSlider(dockPanel, "Master Bus", 0, 1, st.masterVol, 0.05, v => st.masterVol = v);
       addSlider(dockPanel, "SFX Bus", 0, 1, st.sfxVol, 0.05, v => st.sfxVol = v);
       addSlider(dockPanel, "BGM Bus", 0, 1, st.bgmVol, 0.05, v => st.bgmVol = v);
@@ -352,14 +352,16 @@
     }, true);
 
     function renderDock() {
-      dockPanel.innerHTML = `<div class="godot-dock-title">Inspector > PauseMenu</div>`;
+      dockPanel.innerHTML = `<div class="godot-dock-title">${nodeIcon("CanvasLayer", 14)}<span>Inspector &gt; PauseMenu</span></div>`;
       const lbl = document.createElement("div"); lbl.style.cssText = "font-size:11.5px;color:#aab2d6;margin-bottom:6px;";
       lbl.textContent = "Node -> Process -> Mode:";
       dockPanel.appendChild(lbl);
       [["INHERIT", "Inherit (Đóng băng khi Pause)"], ["PAUSABLE", "Pausable (Đóng băng)"], ["ALWAYS", "Always (Vẫn bấm được!)"]].forEach(([m, t]) => {
         const b = document.createElement("button"); b.type = "button";
         b.className = "godot-node-btn" + (st.pauseMenuMode === m ? " selected" : "");
-        b.textContent = t;
+        const txt = document.createElement("span"); txt.textContent = t;
+        b.innerHTML = nodeIcon("Control", 14);
+        b.appendChild(txt);
         b.onclick = () => { st.pauseMenuMode = m; renderDock(); };
         dockPanel.appendChild(b);
       });
@@ -473,10 +475,12 @@
     }, true);
 
     function renderDock() {
-      dockPanel.innerHTML = `<div class="godot-dock-title">Resource (.tres) Files</div>`;
+      dockPanel.innerHTML = `<div class="godot-dock-title">${nodeIcon("Resource", 14)}<span>Resource (.tres) Files</span></div>`;
       resources.forEach(r => {
         const b = document.createElement("button"); b.type = "button"; b.className = "godot-node-btn";
-        b.textContent = `+ ${r.id} (dmg:${r.damage})`;
+        const txt = document.createElement("span"); txt.textContent = `+ ${r.id} (dmg:${r.damage})`;
+        b.innerHTML = nodeIcon("Object", 14);
+        b.appendChild(txt);
         b.onclick = () => { if (st.inv.length < 4) st.inv.push(r.id); };
         dockPanel.appendChild(b);
       });
@@ -526,19 +530,21 @@
     }, true);
 
     function renderDock() {
-      dockPanel.innerHTML = `<div class="godot-dock-title">SceneTree (/root)</div>`;
+      dockPanel.innerHTML = `<div class="godot-dock-title">${nodeIcon("Node", 14)}<span>SceneTree (/root)</span></div>`;
       const tree = [
-        { id: "root", lbl: "root (Window)", indent: 0, tag: "Root" },
-        { id: "GameManager", lbl: "GameManager", indent: 1, tag: "Autoload" },
-        { id: "EventBus", lbl: "EventBus", indent: 1, tag: "Autoload" },
-        { id: st.currentLevel, lbl: `${st.currentLevel} (CurrentScene)`, indent: 1, tag: "Scene" },
-        { id: "Player", lbl: "Player", indent: 2, tag: "Node2D" }
+        { id: "root", lbl: "root (Window)", indent: 0, tag: "Root", icon: "Window" },
+        { id: "GameManager", lbl: "GameManager", indent: 1, tag: "Autoload", icon: "Node", hasScript: true },
+        { id: "EventBus", lbl: "EventBus", indent: 1, tag: "Autoload", icon: "Signals" },
+        { id: st.currentLevel, lbl: `${st.currentLevel} (CurrentScene)`, indent: 1, tag: "Scene", icon: "Node2D" },
+        { id: "Player", lbl: "Player", indent: 2, tag: "Node2D", icon: "CharacterBody2D" }
       ];
       tree.forEach(n => {
         const b = document.createElement("button"); b.type = "button";
         b.className = "godot-node-btn" + (st.selectedNode === n.id ? " selected" : "");
         b.style.paddingLeft = `${8 + n.indent * 14}px`;
-        b.textContent = `${n.lbl} [${n.tag}]`;
+        const txt = document.createElement("span"); txt.textContent = `${n.lbl} [${n.tag}]`;
+        b.innerHTML = nodeIcon(n.icon, 15) + (n.hasScript ? nodeIcon("Script", 12) : "");
+        b.appendChild(txt);
         b.onclick = () => { st.selectedNode = n.id; renderDock(); };
         dockPanel.appendChild(b);
       });
@@ -585,15 +591,17 @@
     }, true);
 
     function renderDock() {
-      dockPanel.innerHTML = `<div class="godot-dock-title">Scene Tree (LevelAI)</div>`;
+      dockPanel.innerHTML = `<div class="godot-dock-title">${nodeIcon("Node2D", 14)}<span>Scene Tree (LevelAI)</span></div>`;
       [
-        ["NAV", "NavigationRegion2D (Bake NavMesh)"],
-        ["OBS", "NavigationObstacle2D (Tường chắn)"],
-        ["PATH", "Path2D -> PathFollow2D (Tuần tra)"]
-      ].forEach(([k, t]) => {
+        ["NAV", "NavigationRegion2D (Bake NavMesh)", "NavigationRegion2D"],
+        ["OBS", "NavigationObstacle2D (Tường chắn)", "NavigationObstacle2D"],
+        ["PATH", "Path2D -> PathFollow2D (Tuần tra)", "Path2D"]
+      ].forEach(([k, t, icon]) => {
         const b = document.createElement("button"); b.type = "button";
         b.className = "godot-node-btn" + (st.mode === k ? " selected" : "");
-        b.textContent = t;
+        const txt = document.createElement("span"); txt.textContent = t;
+        b.innerHTML = nodeIcon(icon, 15);
+        b.appendChild(txt);
         b.onclick = () => { st.mode = k; renderDock(); };
         dockPanel.appendChild(b);
       });
@@ -742,11 +750,17 @@
     }, true);
 
     function renderDock() {
-      dockPanel.innerHTML = `<div class="godot-dock-title">Scene Tree & Material</div>`;
-      [["HeroSprite", "Sprite2D (Hero)"], ["BackBufferCopy", "BackBufferCopy"], ["GlassSprite", "Sprite2D (Mặt nước)"]].forEach(([id, lbl]) => {
+      dockPanel.innerHTML = `<div class="godot-dock-title">${nodeIcon("CanvasItem", 14)}<span>Scene Tree &amp; Material</span></div>`;
+      [
+        ["HeroSprite", "Sprite2D (Hero)", "Sprite2D"],
+        ["BackBufferCopy", "BackBufferCopy", "BackBufferCopy"],
+        ["GlassSprite", "Sprite2D (Mặt nước)", "Sprite2D"]
+      ].forEach(([id, lbl, icon]) => {
         const b = document.createElement("button"); b.type = "button";
         b.className = "godot-node-btn" + (st.selectedNode === id ? " selected" : "");
-        b.textContent = lbl;
+        const txt = document.createElement("span"); txt.textContent = lbl;
+        b.innerHTML = nodeIcon(icon, 15);
+        b.appendChild(txt);
         b.onclick = () => { st.selectedNode = id; renderDock(); };
         dockPanel.appendChild(b);
       });

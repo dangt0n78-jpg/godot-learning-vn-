@@ -177,9 +177,15 @@
     return b;
   }
 
+  /** Wrap official Godot 4 editor SVG icon for simulator dock labels and buttons. */
+  function nodeIcon(type, size = 15) {
+    const svg = global.GodotNodeIcons ? global.GodotNodeIcons.getGodotIconSvg(type, size) : "";
+    return `<span class="godot-node-icon" style="width:${size}px;height:${size}px">${svg}</span>`;
+  }
+
   global.SimShared = {
     clamp, lerp, roundRectPath, drawGrid, drawArrow, drawGobot,
-    buildScaffold, addSlider, addToggle, addButton
+    buildScaffold, addSlider, addToggle, addButton, nodeIcon
   };
   global.SIM_BUILDERS = global.SIM_BUILDERS || {};
 })(window);

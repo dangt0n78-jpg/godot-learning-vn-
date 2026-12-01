@@ -6,7 +6,7 @@
 (function (global) {
   "use strict";
 
-  const { clamp, lerp, roundRectPath, drawGrid, drawArrow, drawGobot, buildScaffold, addSlider, addToggle, addButton } = global.SimShared;
+  const { clamp, lerp, roundRectPath, drawGrid, drawArrow, drawGobot, buildScaffold, addSlider, addToggle, addButton, nodeIcon } = global.SimShared;
 
   // 26. Hollow Knight Game Feel Interactive Sandbox (B35 - B38)
   global.SIM_BUILDERS.hollow_knight_feel = function (root) {
@@ -297,7 +297,7 @@
 
     function renderDock() {
       dockPanel.innerHTML = `
-        <div class="godot-dock-title">2D Toolbar &amp; Import Dock</div>
+        <div class="godot-dock-title">${nodeIcon("Node2D", 14)}<span>2D Toolbar &amp; Import Dock</span></div>
         <div style="display:flex;gap:4px;flex-wrap:wrap;margin-bottom:10px;">
           ${[["Q", "Select (Q)"], ["W", "Move (W)"], ["E", "Rotate (E)"], ["R", "Scale (R)"]].map(([k, lbl]) => `
             <button type="button" class="btn btn-sm ${st.tool === k ? "btn-primary" : ""}" data-tool="${k}">${lbl}</button>
@@ -397,7 +397,7 @@
 
     function renderDock() {
       dockPanel.innerHTML = `
-        <div class="godot-dock-title">Inspector Dock</div>
+        <div class="godot-dock-title">${nodeIcon("Node", 14)}<span>Inspector Dock</span></div>
         <div class="godot-inspector-row">
           <span>Z Index: <strong>${st.zIndex}</strong></span>
           <div style="display:flex;gap:4px;">
